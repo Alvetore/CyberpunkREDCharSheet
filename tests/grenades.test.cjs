@@ -53,7 +53,7 @@ test('a real App throw consumes exactly one on hit or miss and cannot be repeate
     const c=fresh();c.weapons=[ap()];c.luckCurrent=3;storage.saveCharactersToStorage([c]);const view=mount(App,{});
     const attack=()=>nodes(view.render(),n=>n.type===WeaponsSection)[0].props.onRollWeaponAttack;
     randomSequence([0.4],()=>attack()(c.weapons[0],dv,'0–6m'));
-    let owned=view.state.values[0][0]; assert.equal(owned.weapons[0].currentAmmo,0);assert.equal(owned.luckCurrent,3);
+    let owned=nodes(view.render(),n=>n.type===WeaponsSection)[0].props.character; assert.equal(owned.weapons[0].currentAmmo,0);assert.equal(owned.luckCurrent,3);
     const rolls=nodes(view.render(),n=>n.type===DiceRollerModal)[0].props.rollHistory;
     assert.equal(rolls.length,1);assert.equal(rolls[0].isSuccess,dv===1);
     const snapshot=JSON.stringify(view.state.values);

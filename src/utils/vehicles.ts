@@ -51,6 +51,7 @@ export type VehicleBodyType =
 
 /** Resolve the book body type from the catalog label, model name or category. */
 export function vehicleBodyType(vehicle: Vehicle): VehicleBodyType {
+  if (vehicle.catalogId === 'veh-sea-3') return 'cruise';
   const text = `${vehicle.bodyType ?? ''} ${vehicle.name} ${vehicle.model}`.toLowerCase();
   if (/гидроцикл|hydrocycle|jet\s*ski|jet-ski/.test(text)) return 'hydrocycle';
   if (/гирокоптер|gyrocopter|autogyro|gyroplane/.test(text)) return 'gyrocopter';
@@ -59,7 +60,7 @@ export function vehicleBodyType(vehicle: Vehicle): VehicleBodyType {
   if (/av-?4|аэродайн|aerodyne/.test(text)) return 'av4';
   if (/мотоцикл|motorcycle|motorbike|superbike|киберцикл|cybercycle|трайк|trike/.test(text)) return 'motorcycle';
   if (/яхт|yacht/.test(text)) return 'yacht';
-  if (/круизн\w*\s+катер|cruise\w*\s+boat/.test(text)) return 'cruise';
+  if (/круизн\p{L}*\s+катер|cruise\w*\s+boat/u.test(text)) return 'cruise';
   if (/катер|лодк|boat|ship|vessel|submarine|submersible/.test(text)) return 'watercraft';
   if (/фургон|van\b|camper|\brv\b|ambunaught/.test(text)) return 'van';
   if (/автобус|\bbus\b/.test(text)) return 'bus';

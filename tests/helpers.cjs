@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const cache = new Map();
 let current;
 const react = {
+  lazy: require('react').lazy,
   useState(initial) {
     const state = current, i = state.cursor++;
     if (!(i in state.values)) state.values[i] = typeof initial === 'function' ? initial() : initial;
@@ -15,7 +16,7 @@ const react = {
   },
   useEffect() {},
   useMemo(fn) { return fn(); },
-  useRef(value) { return { current: value }; },
+  useRef(value) { return react.useState(() => ({ current: value }))[0]; },
   useCallback(fn) { return fn; },
 };
 react.default = react;

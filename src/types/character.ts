@@ -268,6 +268,7 @@ export interface Lifepath {
 }
 
 export interface GearItem {
+  storage?: 'home'|'vehicle';
   id: string;
   name: string;
   category: string;
@@ -351,7 +352,33 @@ export interface RoleAbilities {
   medtechKnownPharmaceuticals?: string[];
 }
 
+export type Resource = 'hpCurrent'|'cashEb'|'bankEb'|'luckCurrent'|'humanityCurrent'|'ip'|'head'|'body';
+export interface JournalEntry {
+  at: number;
+  session?: string;
+  kind: 'start'|'end'|'note'|'roll'|'change'|'undo'|'action';
+  title: string;
+  changes?: { resource: Resource; before: number; after: number }[];
+  roll?: RollResult;
+}
+
+export type ContactKind='ally'|'enemy'|'organization'|'contact';
+export type Dossier = {
+  contacts:{id:string; kind:ContactKind; name:string; details:string}[];
+  missions:{id:string; title:string; contact?:string; done:boolean; details:string}[];
+  timeline:{id:string; date:string; text:string}[];
+  progress:{at:number; delta:number; reason:string}[];
+};
+
 export interface Character {
+  dossier?:Dossier;
+  accent?:string;
+  wishlist?: string[];
+  journal?: JournalEntry[];
+  session?: string;
+  ip?: number;
+  favorites?: string[];
+  shortcuts?: { id: string; name: string; base?: number }[];
   id: string;
   name: string;
   handle: string; // Nickname / Handle in Night City

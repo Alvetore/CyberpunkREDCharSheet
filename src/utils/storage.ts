@@ -6,7 +6,7 @@ import { syncCyberwareWeapons } from './cyberware';
 import { consolidateGrenadeWeapons } from './backpack';
 import { maxHP } from './rules';
 
-const CHARACTERS_STORAGE_KEY = 'cpr_characters_v1';
+export const CHARACTERS_STORAGE_KEY = 'cpr_characters_v1';
 const ACTIVE_CHAR_ID_KEY = 'cpr_active_char_id_v1';
 const THEME_STORAGE_KEY = 'cpr_theme_v1';
 const SOUND_STORAGE_KEY = 'cpr_sound_enabled_v1';
@@ -108,8 +108,9 @@ export const hasStorageRecovery = () => {
 };
 export function exportStorageRecovery(): void {
   try {
-    const raw = localStorage.getItem(RECOVERY_STORAGE_KEY) || localStorage.getItem(PREVIOUS_STORAGE_KEY);
-    if (raw) downloadTextFile('CPR_Storage_Recovery.json', raw);
+    const raw = localStorage.getItem(RECOVERY_STORAGE_KEY)
+      ?? (recoveredStorage ? localStorage.getItem(CHARACTERS_STORAGE_KEY) : localStorage.getItem(PREVIOUS_STORAGE_KEY));
+    if (raw !== null) downloadTextFile('CPR_Storage_Recovery.json', raw);
   } catch (err) {
     console.error('Failed to export storage recovery', err);
   }
@@ -121,17 +122,15 @@ export function clearStorageRecovery(): void {
   } catch (err) { console.error('Failed to clear storage recovery', err); }
 }
 export function restorePreviousCharacters(): Character[] | null {
-  try {
-    for (const key of [RECOVERY_STORAGE_KEY, PREVIOUS_STORAGE_KEY]) {
+  for (const key of [RECOVERY_STORAGE_KEY, PREVIOUS_STORAGE_KEY]) {
+    try {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) continue;
-      const normalized = parsed.map(normalizeStoredCharacter);
-      if (isCharacterCollection(normalized)) return normalized;
+      return decodeStoredCharacters(raw);
+    } catch {
+      // Recovery contains the damaged original. Always try the independent backup.
+      continue;
     }
-  } catch (err) {
-    console.error('Failed to restore previous characters', err);
   }
   return null;
 }
@@ -184,37 +183,15 @@ export function saveStoredLayoutMode(mode: UILayoutMode): void {
 }
 
 export function loadStoredCharacters(): Character[] {
+  return readCharacterSnapshot().characters;
+}
+
+export function readCharacterSnapshot() {
+  let raw: string | null = null;
+  recoveredStorage = false;
   try {
-    const raw = localStorage.getItem(CHARACTERS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        const normalized = parsed.map(normalizeStoredCharacter);
-        if (!isCharacterCollection(normalized)) throw new Error('Invalid character collection');
-        return normalized.map((char: Character) => {
-          const maxAllowed = calculateHumanityStats(char).maxRecoverableHumanity;
-          let updated = { ...char, legacyMartialArtsStyle: char.legacyMartialArtsStyle || char.martialArtsStyle || 'Karate' as const };
-          if (typeof char.humanityCurrent === 'number' && char.humanityCurrent > maxAllowed) {
-            updated.humanityCurrent = maxAllowed;
-          }
-          if (updated.armor) {
-            const headName = updated.armor.head?.name;
-            const bodyName = updated.armor.body?.name;
-            if (headName === 'Лёгкий арморджек (Шлем)' || headName === 'Light Armorjack Helmet') {
-              updated.armor = { ...updated.armor, head: { ...updated.armor.head, name: 'Лёгкий арморджек (Light Armorjack)' } };
-            }
-            if (bodyName === 'Лёгкий арморджек (Жилет)' || bodyName === 'Light Armorjack Vest') {
-              updated.armor = { ...updated.armor, body: { ...updated.armor.body, name: 'Лёгкий арморджек (Light Armorjack)' } };
-            }
-          }
-          if (updated.weapons) {
-            updated.weapons = consolidateGrenadeWeapons(updated.weapons);
-          }
-          return syncCyberwareWeapons(updated);
-        });
-      }
-      throw new Error('Invalid character collection');
-    }
+    raw = localStorage.getItem(CHARACTERS_STORAGE_KEY);
+    if (raw !== null) return { raw, characters: decodeStoredCharacters(raw) };
   } catch (err) {
     console.error('Failed to load characters from localStorage', err);
     recoveredStorage = true;
@@ -228,30 +205,58 @@ export function loadStoredCharacters(): Character[] {
   netrunnerChar.roleRank = 4;
   netrunnerChar.stats.INT = 8;
   netrunnerChar.stats.TECH = 7;
-  const chars = [defaultChar, netrunnerChar];
-  return chars;
+  return { raw, characters: [defaultChar, netrunnerChar] };
+}
+
+export function decodeStoredCharacters(raw: string): Character[] {
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error('Invalid character collection');
+  const normalized = parsed.map(normalizeStoredCharacter);
+  if (!isCharacterCollection(normalized)) throw new Error('Invalid character collection');
+  return normalized.map(char => {
+    const maxAllowed = calculateHumanityStats(char).maxRecoverableHumanity;
+    char.legacyMartialArtsStyle ||= char.martialArtsStyle || 'Karate';
+    char.humanityCurrent = Math.min(char.humanityCurrent, maxAllowed);
+    const { head, body } = char.armor;
+    if (head.name === 'Лёгкий арморджек (Шлем)' || head.name === 'Light Armorjack Helmet') {
+      head.name = 'Лёгкий арморджек (Light Armorjack)';
+    }
+    if (body.name === 'Лёгкий арморджек (Жилет)' || body.name === 'Light Armorjack Vest') {
+      body.name = 'Лёгкий арморджек (Light Armorjack)';
+    }
+    char.weapons = consolidateGrenadeWeapons(char.weapons);
+    return syncCyberwareWeapons(char);
+  });
 }
 
 export function saveCharactersToStorage(characters: Character[]): boolean {
+  return writeCharacterSnapshot(characters).status === 'saved';
+}
+
+export function writeCharacterSnapshot(characters: Character[], expected?: string | null) {
   try {
     if (!isCharacterCollection(characters)) throw new Error('Refusing to save an invalid collection');
     const json = JSON.stringify(characters);
     const previous = localStorage.getItem(CHARACTERS_STORAGE_KEY);
-    if (previous && previous !== json) {
+    if (expected !== undefined && previous !== expected && previous !== json) {
+      return { status: 'conflict' } as const;
+    }
+    if (previous !== null && previous !== json) {
       let valid = false;
       try { valid = isCharacterCollection(JSON.parse(previous)); } catch {}
       const backupKey = valid ? PREVIOUS_STORAGE_KEY : RECOVERY_STORAGE_KEY;
-      // Keep the first damaged original intact across subsequent saves.
-      if (valid || !localStorage.getItem(backupKey)) {
+      // Do not rotate the last good copy away while recovery is unresolved.
+      if (localStorage.getItem(RECOVERY_STORAGE_KEY) === null) {
         localStorage.setItem(backupKey, previous);
         if (localStorage.getItem(backupKey) !== previous) throw new Error('Backup verification failed');
       }
     }
-    localStorage.setItem(CHARACTERS_STORAGE_KEY, json);
-    return true;
+    if (previous !== json) localStorage.setItem(CHARACTERS_STORAGE_KEY, json);
+    recoveredStorage = false;
+    return { status: 'saved', raw: json } as const;
   } catch (err) {
     console.error('Failed to save characters to localStorage', err);
-    return false;
+    return { status: 'failed' } as const;
   }
 }
 
@@ -275,8 +280,8 @@ export function downloadJsonFile(filename: string, data: unknown): void {
   downloadTextFile(filename, JSON.stringify(data, null, 2));
 }
 
-function downloadTextFile(filename: string, text: string): void {
-  const blob = new Blob([text], { type: 'application/json' });
+export function downloadTextFile(filename: string, text: string, type = 'application/json'): void {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

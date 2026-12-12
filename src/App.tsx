@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Character, RollResult, Skill, Weapon, ProgramItem, StatKey } from './types/character';
 import { Language, translations } from './locales/i18n';
-import { 
-  loadStoredCharacters, 
-  saveCharactersToStorage, 
+import { useCharacterCollection } from './useCharacterCollection';
+import {
   getActiveCharacterId, 
   setActiveCharacterId,
   getStoredTheme,
@@ -17,18 +16,23 @@ import {
   exportSingleCharacter,
   exportAllCharacters,
   parseImportedJson,
-  hasStorageRecovery,
   exportStorageRecovery,
-  restorePreviousCharacters,
-  clearStorageRecovery
+  restorePreviousCharacters
 } from './utils/storage';
 import { createEmptyCharacter } from './data/initialData';
 import { executeCyberpunkCheck, executeDamageRoll, executeDeathSave } from './utils/dice';
 import { sfx } from './utils/audio';
-import { effectiveStat, initiativeBase, injuryDeathPenalty, netActionBase, selectedWeaponProfile, updateWeaponAmmo, weaponAttackBase, weaponPenetration } from './utils/rules';
+import { effectiveStat, initiativeBase, injuryDeathPenalty, maxHP, netActionBase, selectedWeaponProfile, updateWeaponAmmo, weaponAttackBase, weaponPenetration } from './utils/rules';
 import { syncCyberwareWeapons } from './utils/cyberware';
 
 import { Header } from './components/Header';
+import { GameView } from './components/GameView';
+import { Journal } from './components/Journal';
+import { OfflineStatus } from './components/OfflineStatus';
+import { PrintSheet } from './components/PrintSheet';
+import { sessionBackups, type Backup } from './utils/backups';
+import { record, recordChange } from './utils/journal';
+import type { JournalEntry } from './types/character';
 import { StatsSection } from './components/StatsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { WeaponsSection } from './components/WeaponsSection';
@@ -41,7 +45,7 @@ import { GearSection } from './components/GearSection';
 import { DiceRollerModal } from './components/DiceRollerModal';
 import { DamageCalculatorModal } from './components/DamageCalculatorModal';
 import { CharacterWizardModal } from './components/CharacterWizardModal';
-import { NotesSection } from './components/NotesSection';
+import { NotesPanel } from './components/NotesPanel';
 import { DataPoolShopModal } from './components/DataPoolShopModal';
 import { VehiclesSection } from './components/VehiclesSection';
 import { SectionNav, NavigationTab } from './components/SectionNav';
@@ -61,9 +65,10 @@ import {
   Car
 } from 'lucide-react';
 
-export const App: React.FC = () => {
-  const [characters, setCharacters] = useState<Character[]>(() => loadStoredCharacters());
-  const [saveFailed, setSaveFailed] = useState(false);
+export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}={}) => {
+  const { characters, setCharacters, replaceCollection, status, saving, recovery, documentVersion } = useCharacterCollection();
+  const [backupError,setBackupError]=useState(false);
+  const [backupVersion,setBackupVersion]=useState(0);
   const [activeCharId, setActiveId] = useState<string>(() => {
     const saved = getActiveCharacterId();
     if (saved && characters.some((c) => c.id === saved)) return saved;
@@ -123,14 +128,39 @@ export const App: React.FC = () => {
 
   // Active navigation tab
   const [activeTab, setActiveTab] = useState<NavigationTab>('main');
+  const [playing, setPlaying] = useState(() => {
+    try { return localStorage.getItem('cpr_play') === 'true'; } catch { return false; }
+  });
+  const [positions] = useState(() => new Map<string, number>());
+  const [quickRoll, setQuickRoll] = useState<RollResult>();
+  useEffect(() => {
+    if (!quickRoll) return;
+    const timer = setTimeout(() => setQuickRoll(undefined), 5000);
+    return () => clearTimeout(timer);
+  }, [quickRoll]);
+  function navigate(play: boolean, tab = activeTab) {
+    if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
+      const key = activeChar.id + ':';
+      if (!playing) positions.set(key + activeTab, window.scrollY);
+      requestAnimationFrame(() => window.scrollTo(0, play ? 0 : positions.get(key + tab) ?? window.scrollY));
+    }
+    if (playing !== play) {
+      try { localStorage.setItem('cpr_play', String(play)); } catch { /* session only */ }
+    }
+    setQuickRoll(undefined);
+    setPlaying(play);
+    setActiveTab(tab);
+  }
 
   // Dice Roller Modal state
   const [isDiceModalOpen, setIsDiceModalOpen] = useState(false);
-  const [rollHistory, setRollHistory] = useState<RollResult[]>([]);
+  const [initialPage,setInitialPage] = useState('play');
+  const [lastEdit,setLastEdit] = useState<{before:Character; version:number}>();
 
   // Damage Calculator & Character Wizard Modals
   const [isDamageCalcOpen, setIsDamageCalcOpen] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [draftVersion,setDraftVersion] = useState(0);
 
   // DataPool Shop Modal state
   const [isShopOpen, setIsShopOpen] = useState(false);
@@ -145,11 +175,8 @@ export const App: React.FC = () => {
 
   // Current active character
   const activeChar = characters.find((c) => c.id === activeCharId) || characters[0];
-
-  // Save characters to storage on change
-  useEffect(() => {
-    setSaveFailed(!saveCharactersToStorage(characters));
-  }, [characters]);
+  const rollHistory = (activeChar?.journal??[]).flatMap(e=>e.roll?[e.roll]:[]).slice(0,50);
+  const ru=lang==='ru';
 
   // Update active character ID in storage
   useEffect(() => {
@@ -164,14 +191,58 @@ export const App: React.FC = () => {
     saveStoredSoundEnabled(soundEnabled);
   }, [soundEnabled]);
 
-  const handleUpdateActiveCharacter = (updated: Character) => {
-    const updatedWithTimestamp = { ...syncCyberwareWeapons(updated), updatedAt: Date.now() };
-    setCharacters((prev) =>
-      prev.map((c) => (c.id === updated.id ? updatedWithTimestamp : c))
-    );
+  const handleUpdateActiveCharacter = (updated: Character,reason='') => {
+    // A single click can both roll and edit resources. Merge only the fields
+    // changed by this editor so neither callback overwrites the other.
+    const patch=Object.fromEntries((Object.keys({...activeChar,...updated}) as (keyof Character)[])
+      .filter(k=>k!=='journal'&&k!=='session'&&updated[k]!==activeChar[k]).map(k=>[k,updated[k]]));
+    if(!Object.keys(patch).length)return;
+    setCharacters(prev=>prev.map(c=>{
+      if(c.id!==updated.id)return c;
+      const after={...syncCyberwareWeapons({...c,...patch}),updatedAt:Date.now()};
+      after.hpCurrent=Math.min(after.hpCurrent,maxHP(after));
+      setLastEdit({before:c,version:documentVersion});
+      return recordChange(c,after,ru,reason);
+    }));
+  };
+
+  const append = (event:Omit<JournalEntry,'at'|'session'>) =>
+    setCharacters(prev=>prev.map(c=>c.id===activeChar.id?record(c,event):c));
+  const toggleSession = (name?:string) => {
+    const snapshot:Backup={id:crypto.randomUUID(),at:Date.now(),boundary:name?'start':'end',character:activeChar};
+    setCharacters(prev=>prev.map(c=>{
+      if (c.id!==activeChar.id)return c;
+      snapshot.character=name?record({...c,session:name},{kind:'start',title:ru?'Начало сессии':'Session started'}):
+        {...record(c,{kind:'end',title:ru?'Конец сессии':'Session ended'}),session:undefined};
+      return snapshot.character;
+    }),()=>{
+      void sessionBackups(activeChar.id,snapshot).then(()=>{
+        setBackupError(false);setBackupVersion(v=>v+1);
+      }).catch(()=>setBackupError(true));
+    });
+    setLastEdit(undefined);
+  };
+  const restoreCopy=(snapshot:Character)=>{
+    const copy={...snapshot,id:crypto.randomUUID(),session:undefined,name:snapshot.name+(ru?' (Восстановлен)':' (Restored)')};
+    setCharacters(prev=>[...prev,copy]);
+    setActiveId(copy.id);
+  };
+  const canUndo = lastEdit && lastEdit.version===documentVersion && lastEdit.before.id===activeChar?.id;
+  const undo = canUndo && <button className="text-sm underline px-2 py-1" onClick={()=>{
+    setCharacters(prev=>prev.map(c=>{
+      if(c.id!==activeChar.id)return c;
+      const restored={...lastEdit.before,notes:c.notes,journal:c.journal,session:c.session};
+      return recordChange(c,restored,ru,'',true);
+    }));
+    setLastEdit(undefined);
+  }}>{ru?'Отменить последнее изменение':'Undo last change'}</button>;
+
+  const handleUpdateNotes = (id: string, notes: string) => {
+    setCharacters(prev => prev.map(c => c.id === id ? { ...c, notes, updatedAt: Date.now() } : c));
   };
 
   const handleSelectCharacter = (id: string) => {
+    setQuickRoll(undefined);
     setActiveId(id);
   };
 
@@ -185,6 +256,7 @@ export const App: React.FC = () => {
     if (!activeChar) return;
     const duplicated: Character = {
       ...JSON.parse(JSON.stringify(activeChar)),
+      session:undefined, journal:[],
       id: 'char-' + Date.now(),
       name: `${activeChar.name} (${lang === 'ru' ? 'Копия' : 'Copy'})`,
       handle: `${activeChar.handle || 'Ghost'} Copy`,
@@ -199,6 +271,8 @@ export const App: React.FC = () => {
     if (characters.length <= 1) return;
     const confirmed = window.confirm(lang === 'ru' ? `Удалить персонажа "${activeChar.name}"?` : `Delete character "${activeChar.name}"?`);
     if (!confirmed) return;
+    setLastEdit(undefined);
+    setQuickRoll(undefined);
 
     const remaining = characters.filter((c) => c.id !== activeChar.id);
     setCharacters(remaining);
@@ -222,9 +296,8 @@ export const App: React.FC = () => {
         : 'Restore the previous character collection? The current collection will be replaced.'
     );
     if (!confirmed) return;
-    setCharacters(restored);
+    replaceCollection(restored, true);
     setActiveId(restored[0]?.id || '');
-    clearStorageRecovery();
   };
 
   const handleImportCharacter = (jsonText: string) => {
@@ -242,16 +315,13 @@ export const App: React.FC = () => {
           : `The file contains a collection of ${parsed.length} characters.\n\n• Click "OK" to REPLACE the current character collection.\n• Click "Cancel" to MERGE imported characters with existing ones.`
       );
       if (shouldReplace) {
-        setCharacters(parsed);
+        replaceCollection(parsed);
         setActiveId(parsed[0]?.id || '');
       } else {
-        const existingIds = new Set(characters.map((c) => c.id));
-        const merged = [
-          ...characters,
-          ...parsed.map((c, idx) => existingIds.has(c.id) ? { ...c, id: 'imported-' + Date.now() + '-' + idx } : c)
-        ];
-        setCharacters(merged);
-        setActiveId(parsed[0]?.id || characters[0]?.id || '');
+        const existingIds = new Set(characters.map(c => c.id));
+        const imported = parsed.map(c => existingIds.has(c.id) ? { ...c, id: crypto.randomUUID() } : c);
+        setCharacters(prev => [...prev, ...imported]);
+        setActiveId(imported[0].id);
       }
       alert(lang === 'ru' ? `Успешно импортировано ${parsed.length} персонажей!` : `Successfully imported ${parsed.length} characters!`);
     } else {
@@ -269,8 +339,8 @@ export const App: React.FC = () => {
   };
 
   const addRollResult = (res: RollResult) => {
-    setRollHistory((prev) => [res, ...prev.slice(0, 49)]); // keep last 50
-    setIsDiceModalOpen(true);
+    append({kind:'roll',title:res.title,roll:res});
+    if (!playing) setQuickRoll(res);
   };
 
   // Roll Handlers
@@ -436,8 +506,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-rajdhani selection:bg-red-600 selection:text-white overflow-x-hidden w-full max-w-full">
+      <OfflineStatus ru={ru} enabled={offlineEnabled}
+        saved={status==='saved'&&!saving&&!isShopOpen&&!isWizardOpen&&!isDiceModalOpen&&!isDamageCalcOpen}/>
+      {backupError&&<p role="alert" className="p-3 text-amber-500">{ru?'Не удалось сохранить копию сессии. Выгрузите JSON.':'Session backup failed. Export a JSON copy.'}</p>}
       {/* Top Navbar */}
-      <Header
+      {!playing && <Header
+        onPlay={() => {setInitialPage('play');navigate(true);}}
         characters={characters}
         activeChar={activeChar}
         onSelectCharacter={handleSelectCharacter}
@@ -460,14 +534,16 @@ export const App: React.FC = () => {
         onToggleDualTerms={() => setDualTerms(!dualTerms)}
         layoutMode={layoutMode}
         onToggleLayoutMode={handleToggleLayoutMode}
-      />
+      />}
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 md:p-5 space-y-4 pb-24 sm:pb-8 min-w-0">
-        {(saveFailed || hasStorageRecovery()) && (
+        {(status !== 'saved' || recovery) && (
           <div role="alert" className="p-3 border border-red-500 bg-red-950/40 text-red-300 rounded text-sm flex items-center justify-between flex-wrap gap-2">
             <div>
-              {saveFailed
+              {status === 'conflict'
+                ? (lang === 'ru' ? 'Другая вкладка изменила коллекцию. Сохранение остановлено. Экспортируйте свои правки и перезагрузите страницу.' : 'Another tab changed the collection. Saving paused. Export your edits and reload the page.')
+                : status === 'failed'
                 ? (lang === 'ru' ? 'Не удалось сохранить лист в браузере. Экспортируйте данные перед закрытием страницы.' : 'Saving failed. Export your data before closing this page.')
                 : (lang === 'ru' ? 'Повреждённое сохранение сохранено отдельно для восстановления.' : 'The damaged save was preserved separately for recovery.')}
             </div>
@@ -479,7 +555,7 @@ export const App: React.FC = () => {
               >
                 {lang === 'ru' ? 'Экспортировать всех' : 'Export all'}
               </button>
-              {hasStorageRecovery() && (
+              {recovery && (
                 <>
                   <button type="button" className="underline hover:text-red-200" onClick={exportStorageRecovery}>
                     {lang === 'ru' ? 'Выгрузить резервную копию' : 'Download recovery copy'}
@@ -489,12 +565,40 @@ export const App: React.FC = () => {
                       {lang === 'ru' ? 'Восстановить предыдущую коллекцию' : 'Restore previous collection'}
                     </button>
                   )}
+                  {status === 'saved' && (
+                    <button type="button" className="underline hover:text-red-200" onClick={() => {
+                      if (window.confirm(lang === 'ru'
+                        ? 'Оставить текущую коллекцию и удалить повреждённую копию? Предыдущая коллекция будет заменяться при следующих сохранениях.'
+                        : 'Keep this collection and remove the damaged copy? Future saves will rotate the previous backup.')) {
+                        replaceCollection(characters, true);
+                      }
+                    }}>
+                      {lang === 'ru' ? 'Оставить текущую коллекцию' : 'Keep current collection'}
+                    </button>
+                  )}
                 </>
               )}
             </div>
           </div>
         )}
-        {/* Core Stats always visible on top */}
+        {playing ? <GameView
+          key={`${documentVersion}:${activeChar.id}`}
+          c={activeChar} characters={characters} lang={lang} saved={status==='saved'}
+          onSelect={handleSelectCharacter} onSheet={() => navigate(false)}
+          onShop={() => handleOpenShop()} onDice={() => setIsDiceModalOpen(true)}
+          update={handleUpdateActiveCharacter} onRoll={addRollResult} onNotes={handleUpdateNotes}
+          rolls={rollHistory}
+          initialPage={initialPage} undo={undo}
+          onAction={title=>append({kind:'action',title})}
+          journal={<Journal c={activeChar} ru={ru} undo={undo} append={append} onSession={toggleSession}
+            backupVersion={backupVersion} restore={restoreCopy}/>}
+        /> : <>
+        <div className="flex items-center justify-end text-sm gap-2">
+          {undo}
+          <button className="px-3 py-1 border border-zinc-700 rounded" onClick={()=>{setInitialPage('history');navigate(true);}}>
+            {ru?'Журнал сессий':'Session journal'}
+          </button>
+        </div>
         <StatsSection
           character={activeChar}
           onUpdateCharacter={handleUpdateActiveCharacter}
@@ -509,7 +613,7 @@ export const App: React.FC = () => {
         {/* Modern Categorized Navigation Hub (Zero horizontal overflow) */}
         <SectionNav
           activeTab={activeTab}
-          onChangeTab={setActiveTab}
+          onChangeTab={tab => navigate(false, tab)}
           character={activeChar}
           lang={lang}
         />
@@ -539,6 +643,7 @@ export const App: React.FC = () => {
 
           {activeTab === 'skills' && (
             <SkillsSection
+              key={activeChar.id}
               character={activeChar}
               onUpdateCharacter={handleUpdateActiveCharacter}
               onRollSkill={handleRollSkill}
@@ -578,6 +683,7 @@ export const App: React.FC = () => {
 
           {activeTab === 'gear' && (
             <GearSection
+              key={`${documentVersion}:${activeChar.id}`}
               character={activeChar}
               onUpdateCharacter={handleUpdateActiveCharacter}
               lang={lang}
@@ -603,17 +709,23 @@ export const App: React.FC = () => {
           )}
 
           {activeTab === 'notes' && (
-            <NotesSection
+            <NotesPanel
+              key={`${documentVersion}:${activeChar.id}`}
               character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
+              onUpdateNotes={handleUpdateNotes}
+              saved={status === 'saved'}
               lang={lang}
             />
           )}
         </div>
+        </>}
       </main>
 
       {/* Floating Action Button for Dice Roller (bottom right) */}
-      <div className="fixed bottom-4 right-4 z-40 no-print">
+      {!playing && <div className="fixed bottom-4 right-4 z-40 no-print">
+        {quickRoll && <button className="quick-feedback" role="status" onClick={()=>setQuickRoll(undefined)}>
+          <b>{quickRoll.title} · {quickRoll.total}</b> {quickRoll.summary}
+        </button>}
         <button
           onClick={() => {
             sfx.playClick();
@@ -624,7 +736,7 @@ export const App: React.FC = () => {
         >
           <Dice6 size={26} className="group-hover:rotate-45 transition-transform" />
         </button>
-      </div>
+      </div>}
 
       {/* Dice Roller Modal */}
       <DiceRollerModal
@@ -634,8 +746,14 @@ export const App: React.FC = () => {
         onUpdateCharacter={handleUpdateActiveCharacter}
         lang={lang}
         rollHistory={rollHistory}
-        onAddRollResult={(res) => setRollHistory((prev) => [res, ...prev.slice(0, 49)])}
-        onClearHistory={() => setRollHistory([])}
+        onAddRollResult={roll=>append({kind:'roll',title:roll.title,roll})}
+        onClearHistory={()=>{
+          if(!window.confirm(ru?'Удалить броски из всех сессий этого персонажа? Остальные записи останутся.':
+            'Delete rolls from all sessions for this character? Other entries will be kept.'))return;
+          setCharacters(prev=>prev.map(c=>c.id===activeChar.id?
+            {...c,journal:c.journal?.filter(e=>!e.roll),updatedAt:Date.now()}:c));
+          setQuickRoll(undefined);
+        }}
       />
 
       {/* Damage Calculator & Armor Ablation Modal */}
@@ -651,10 +769,12 @@ export const App: React.FC = () => {
       {/* Character Creation Wizard Modal */}
       {isWizardOpen && (
         <CharacterWizardModal
+          key={draftVersion}
+          onRestart={()=>setDraftVersion(v=>v+1)}
           isOpen={isWizardOpen}
           onClose={() => setIsWizardOpen(false)}
-          onCharacterCreated={(newChar) => {
-            setCharacters((prev) => [...prev, newChar]);
+          onCharacterCreated={(newChar,onSaved) => {
+            setCharacters((prev) => [...prev, newChar],onSaved);
             setActiveId(newChar.id);
           }}
           lang={lang}
@@ -664,6 +784,7 @@ export const App: React.FC = () => {
       {/* DataPool Market & Store Modal */}
       {isShopOpen && (
         <DataPoolShopModal
+          key={`${documentVersion}:${activeChar.id}`}
           isOpen={isShopOpen}
           onClose={() => setIsShopOpen(false)}
           character={activeChar}
@@ -674,12 +795,13 @@ export const App: React.FC = () => {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-zinc-900 bg-zinc-950 py-3 text-center text-xs text-zinc-600 font-mono no-print">
+      {!playing && <footer className="border-t border-zinc-900 bg-zinc-950 py-3 text-center text-xs text-zinc-600 font-mono no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
           <span>CYBERPUNK RED &copy; R. Talsorian Games. Client-side Interactive Character Sheet for GitHub Pages.</span>
-          <span>100% Offline • LocalStorage • Auto-save</span>
+          <span>{ru?'Локальное хранение · Автосохранение':'Local storage · Autosave'}</span>
         </div>
-      </footer>
+      </footer>}
+      <PrintSheet c={activeChar} lang={lang}/>
     </div>
   );
 };

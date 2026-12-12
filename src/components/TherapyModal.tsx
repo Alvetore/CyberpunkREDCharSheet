@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Character } from '../types/character';
 import { Language, translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
-import { executeCyberpunkCheck } from '../utils/dice';
+import { beatsDv, executeCyberpunkCheck } from '../utils/dice';
 import { calculateHumanityStats } from '../utils/roleUtils';
 import { RollResult } from '../types/character';
 import { 
@@ -63,8 +63,8 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
 
   const checkTotal = Number.parseInt(medtechCheck, 10);
   const hasCheck = Number.isFinite(checkTotal);
-  const standardReady = hasCheck && checkTotal >= 15;
-  const extremeReady = hasCheck && checkTotal >= 17;
+  const standardReady = hasCheck && beatsDv(checkTotal, 15);
+  const extremeReady = hasCheck && beatsDv(checkTotal, 17);
 
   const rollMedtechCheck = () => {
     const base = Number.parseInt(medtechBase, 10);
@@ -89,8 +89,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
   };
 
   const executeTherapy = (diceCount: number, costEb: number, therapyNameRu: string, therapyNameEn: string, checkDv: number) => {
-    const check = Number.parseInt(medtechCheck, 10);
-    if (!Number.isFinite(check) || check < checkDv) {
+    if (!hasCheck || !beatsDv(checkTotal, checkDv)) {
       alert(
         lang === 'ru'
           ? `Провал проверки Медтеха: требуется СЛ${checkDv}. Неделя и материалы потеряны, человечность не восстановлена.`

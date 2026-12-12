@@ -15,7 +15,7 @@ export interface RolePackage {
   equipment: {
     weapons: { name: string; category: Weapon['category']; damage: string; rof: number; mag: number; ammo: string; skillId: string }[];
     armor: { head: { name: string; sp: number; penalty: number }; body: { name: string; sp: number; penalty: number } };
-    cyberware: { name: string; category: CyberwareItem['category']; loc: string; hl: number; desc: string }[];
+    cyberware: { catalogId: string; name: string; category: CyberwareItem['category']; loc: string; hl: number; desc: string }[];
     gear: { name: string; category: string; quantity: number; notes: string }[];
     pocketCashEb: number;
   };
@@ -64,9 +64,9 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
-        { name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
-        { name: 'Sandevistan', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Активация действием: +3 Initiative на 1 минуту; перезарядка 1 час (Core p. 112)' },
+        { catalogId: 'cat-cyber-1', name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
+        { catalogId: 'cat-cyber-12', name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
+        { catalogId: 'cat-cyber-18', name: 'Sandevistan', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Активация действием: +3 Initiative на 1 минуту; перезарядка 1 час (Core p. 112)' },
       ],
       gear: [
         { name: 'Very Heavy Pistol Ammo', category: 'Ammo', quantity: 30, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -119,9 +119,9 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
-        { name: 'Interface Plugs', category: 'Neuralware', loc: 'Wrists', hl: 7, desc: 'Подключение к устройствам; требуется Neural Link (Core p. 112)' },
-        { name: 'Shift Tacts', category: 'Fashionware', loc: 'Eyes', hl: 0, desc: 'Меняющие цвет контактные линзы (Core p. 111)' },
+        { catalogId: 'cat-cyber-12', name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
+        { catalogId: 'cat-cyber-16', name: 'Interface Plugs', category: 'Neuralware', loc: 'Wrists', hl: 7, desc: 'Подключение к устройствам; требуется Neural Link (Core p. 112)' },
+        { catalogId: 'cat-cyber-5', name: 'Shift Tacts', category: 'Fashionware', loc: 'Eyes', hl: 0, desc: 'Меняющие цвет контактные линзы (Core p. 111)' },
       ],
       gear: [
         { name: 'Very Heavy Pistol Ammo', category: 'Ammo', quantity: 30, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -179,10 +179,10 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Cybereye', category: 'Cyberoptics', loc: 'Eye', hl: 7, desc: 'Основа кибероптики, 3 слота (Core p. 112)' },
-        { name: 'MicroOptics', category: 'Cyberoptics', loc: 'Eye', hl: 2, desc: 'Увеличение до 400×; требуется Cybereye (Core p. 112)' },
-        { name: 'Subdermal Watch', category: 'Fashionware', loc: 'Wrist', hl: 0, desc: 'Подкожные часы (Core p. 111)' },
-        { name: 'Tool Hand', category: 'Cyberlimb', loc: 'Hand', hl: 3, desc: 'Инструменты в пальцах; можно установить в обычную руку (Core p. 115)' },
+        { catalogId: 'cat-cyber-31', name: 'Cybereye', category: 'Cyberoptics', loc: 'Eye', hl: 7, desc: 'Основа кибероптики, 3 слота (Core p. 112)' },
+        { catalogId: 'cat-cyber-38', name: 'MicroOptics', category: 'Cyberoptics', loc: 'Eye', hl: 2, desc: 'Увеличение до 400×; требуется Cybereye (Core p. 112)' },
+        { catalogId: 'cat-cyber-6', name: 'Subdermal Watch', category: 'Fashionware', loc: 'Wrist', hl: 0, desc: 'Подкожные часы (Core p. 111)' },
+        { catalogId: 'cat-cyber-119', name: 'Tool Hand', category: 'Cyberlimb', loc: 'Hand', hl: 3, desc: 'Инструменты в пальцах; можно установить в обычную руку (Core p. 115)' },
       ],
       gear: [
         { name: 'Shotgun Shells', category: 'Ammo', quantity: 100, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -239,9 +239,9 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
-        { name: 'Cybereye', category: 'Cyberoptics', loc: 'Eye', hl: 7, desc: 'Основа кибероптики, 3 слота (Core p. 112)' },
-        { name: 'Nasal Filters', category: 'Internal', loc: 'Head', hl: 2, desc: 'Иммунитет к ядовитым газам и испарениям (Core p. 114)' },
+        { catalogId: 'cat-cyber-1', name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
+        { catalogId: 'cat-cyber-31', name: 'Cybereye', category: 'Cyberoptics', loc: 'Eye', hl: 7, desc: 'Основа кибероптики, 3 слота (Core p. 112)' },
+        { catalogId: 'cat-cyber-71', name: 'Nasal Filters', category: 'Internal', loc: 'Head', hl: 2, desc: 'Иммунитет к ядовитым газам и испарениям (Core p. 114)' },
       ],
       gear: [
         { name: 'Shotgun Shells', category: 'Ammo', quantity: 100, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -301,10 +301,10 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
-        { name: 'Audio Recorder', category: 'Cyberaudio', loc: 'Head', hl: 2, desc: 'Запись звука; требуется Cyberaudio Suite (Core p. 113)' },
-        { name: 'Chemskin', category: 'Fashionware', loc: 'Skin', hl: 0, desc: 'В сочетании с Techhair: +2 Personal Grooming (Core p. 111)' },
-        { name: 'Techhair', category: 'Fashionware', loc: 'Head', hl: 0, desc: 'В сочетании с Chemskin: +2 Personal Grooming (Core p. 111)' },
+        { catalogId: 'cat-cyber-48', name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
+        { catalogId: 'cat-cyber-50', name: 'Audio Recorder', category: 'Cyberaudio', loc: 'Head', hl: 2, desc: 'Запись звука; требуется Cyberaudio Suite (Core p. 113)' },
+        { catalogId: 'cat-cyber-2', name: 'Chemskin', category: 'Fashionware', loc: 'Skin', hl: 0, desc: 'В сочетании с Techhair: +2 Personal Grooming (Core p. 111)' },
+        { catalogId: 'cat-cyber-7', name: 'Techhair', category: 'Fashionware', loc: 'Head', hl: 0, desc: 'В сочетании с Chemskin: +2 Personal Grooming (Core p. 111)' },
       ],
       gear: [
         { name: 'Very Heavy Pistol Ammo', category: 'Ammo', quantity: 50, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -366,9 +366,9 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
-        { name: 'Amplified Hearing', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: '+2 Perception при слуховом восприятии; требуется Cyberaudio Suite (Core p. 113)' },
-        { name: 'Light Tattoo', category: 'Fashionware', loc: 'Skin', hl: 0, desc: 'Одна светотатуировка (Core p. 111)' },
+        { catalogId: 'cat-cyber-48', name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
+        { catalogId: 'cat-cyber-49', name: 'Amplified Hearing', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: '+2 Perception при слуховом восприятии; требуется Cyberaudio Suite (Core p. 113)' },
+        { catalogId: 'cat-cyber-4', name: 'Light Tattoo', category: 'Fashionware', loc: 'Skin', hl: 0, desc: 'Одна светотатуировка (Core p. 111)' },
       ],
       gear: [
         { name: 'Heavy Pistol Ammo', category: 'Ammo', quantity: 50, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -429,8 +429,8 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Hidden Holster', category: 'External', loc: 'Body', hl: 7, desc: 'Внутренняя кобура для скрываемого оружия (Core p. 114)' },
-        { name: 'Subdermal Pocket', category: 'External', loc: 'Body', hl: 3, desc: 'Подкожный отсек (Core p. 114)' },
+        { catalogId: 'cat-cyber-93', name: 'Hidden Holster', category: 'External', loc: 'Body', hl: 7, desc: 'Внутренняя кобура для скрываемого оружия (Core p. 114)' },
+        { catalogId: 'cat-cyber-90', name: 'Subdermal Pocket', category: 'External', loc: 'Body', hl: 3, desc: 'Подкожный отсек (Core p. 114)' },
       ],
       gear: [
         { name: 'Rifle Ammo', category: 'Ammo', quantity: 100, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -491,10 +491,10 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
-        { name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
-        { name: 'Internal Agent', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: 'Встроенный агент; требуется Cyberaudio Suite (Core p. 113)' },
-        { name: 'Toxin Binders', category: 'Internal', loc: 'Body', hl: 2, desc: '+2 Resist Torture/Drugs (Core p. 114)' },
+        { catalogId: 'cat-cyber-1', name: 'Biomonitor', category: 'Fashionware', loc: 'Body', hl: 0, desc: 'Монитор жизненных функций (Core p. 111)' },
+        { catalogId: 'cat-cyber-48', name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
+        { catalogId: 'cat-cyber-53', name: 'Internal Agent', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: 'Встроенный агент; требуется Cyberaudio Suite (Core p. 113)' },
+        { catalogId: 'cat-cyber-78', name: 'Toxin Binders', category: 'Internal', loc: 'Body', hl: 2, desc: '+2 Resist Torture/Drugs (Core p. 114)' },
       ],
       gear: [
         { name: 'Very Heavy Pistol Ammo', category: 'Ammo', quantity: 50, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -548,10 +548,10 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
-        { name: 'Internal Agent', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: 'Встроенный агент; требуется Cyberaudio Suite (Core p. 113)' },
-        { name: 'Subdermal Pocket', category: 'External', loc: 'Body', hl: 3, desc: 'Подкожный отсек (Core p. 114)' },
-        { name: 'Voice Stress Analyzer', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: '+2 Human Perception и Interrogation; требуется Cyberaudio Suite (Core p. 113)' },
+        { catalogId: 'cat-cyber-48', name: 'Cyberaudio Suite', category: 'Cyberaudio', loc: 'Head', hl: 7, desc: 'Основа кибераудио, 3 слота (Core p. 113)' },
+        { catalogId: 'cat-cyber-53', name: 'Internal Agent', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: 'Встроенный агент; требуется Cyberaudio Suite (Core p. 113)' },
+        { catalogId: 'cat-cyber-90', name: 'Subdermal Pocket', category: 'External', loc: 'Body', hl: 3, desc: 'Подкожный отсек (Core p. 114)' },
+        { catalogId: 'cat-cyber-59', name: 'Voice Stress Analyzer', category: 'Cyberaudio', loc: 'Head', hl: 3, desc: '+2 Human Perception и Interrogation; требуется Cyberaudio Suite (Core p. 113)' },
       ],
       gear: [
         { name: 'Heavy Pistol Ammo', category: 'Ammo', quantity: 100, notes: 'Core p. 98: общее количество патронов, включая заряженные' },
@@ -609,8 +609,8 @@ export const CPR_ROLE_PACKAGES: Record<RoleType, RolePackage> = {
         body: { name: 'Light Armorjack', sp: 11, penalty: 0 },
       },
       cyberware: [
-        { name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
-        { name: 'Interface Plugs', category: 'Neuralware', loc: 'Wrists', hl: 7, desc: 'Подключение к устройствам; требуется Neural Link (Core p. 112)' },
+        { catalogId: 'cat-cyber-12', name: 'Neural Link', category: 'Neuralware', loc: 'Spine', hl: 7, desc: 'Основа нейроимплантов, 5 слотов (Core p. 112)' },
+        { catalogId: 'cat-cyber-16', name: 'Interface Plugs', category: 'Neuralware', loc: 'Wrists', hl: 7, desc: 'Подключение к устройствам; требуется Neural Link (Core p. 112)' },
       ],
       gear: [
         { name: 'Heavy Pistol Ammo', category: 'Ammo', quantity: 100, notes: 'Core p. 98: общее количество патронов, включая заряженные' },

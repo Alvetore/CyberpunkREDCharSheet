@@ -11,6 +11,15 @@ const { DataPoolShopModal } = load('src/components/DataPoolShopModal.tsx');
 const { vehicleFromCatalog, addVehicleToGarage } = load('src/utils/vehicles.ts');
 const { isCharacter } = load('src/utils/characterValidation.ts');
 const storage = load('src/utils/storage.ts');
+test('living quarters fit catalog and custom cruise boats but not speedboats', () => {
+  const { vehicleUpgradeCompatibility } = load('src/utils/vehicles.ts');
+  const living = DATAPOOL_VEHICLE_UPGRADES.find(item => item.id === 'upg-living-quarters');
+  const boat = id => vehicleFromCatalog(DATAPOOL_ALL_VEHICLES.find(item => item.id === id), 'ru');
+  const cruise = boat('veh-sea-3');
+  assert.equal(vehicleUpgradeCompatibility(living, {...cruise, name:'Test', model:'Test'}), 'ok');
+  assert.equal(vehicleUpgradeCompatibility(living, {...cruise, catalogId:undefined}), 'ok');
+  assert.equal(vehicleUpgradeCompatibility(living, boat('veh-sea-2')), 'category');
+});
 const fresh=()=>({...createEmptyCharacter('Garage'),vehicles:[],cashEb:100000});
 const bike=()=>vehicleFromCatalog(DATAPOOL_ALL_VEHICLES.find(v=>v.category==='Bicycle'),'ru');
 beforeEach(()=>{const data=new Map();global.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};global.alert=()=>{};});

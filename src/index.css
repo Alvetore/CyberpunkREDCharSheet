@@ -197,7 +197,16 @@ html.light .scanlines {
 }
 
 /* Print styles */
+.print-sheet { display:none; }
 @media print {
+  @page { margin:12mm; }
+  #root>div { display:block; overflow:visible; min-height:0; }
+  #root>div>:not(.print-sheet) { display:none!important; }
+  .print-sheet { display:block; font:10pt/1.35 system-ui,sans-serif; overflow-wrap:anywhere; }
+  .print-sheet h1 { font-size:16pt; font-weight:800; }
+  .print-sheet h2 { font-size:12pt; font-weight:700; border-bottom:1pt solid; margin:9pt 0 4pt; break-after:avoid; }
+  .paper-cols { columns:3; column-gap:12pt; font-size:9pt; }
+  .paper-cols p { break-inside:avoid; }
   *, *::before, *::after {
     background-color: transparent !important;
     color: #09090b !important;

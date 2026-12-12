@@ -330,6 +330,6 @@ export function placeStartingCyberware(character: Character): Character {
     }
     if (!progress) break;
   }
-  // Packages already deducted the installation HL when computing their starting Humanity.
+  // The caller accounts for Humanity once, using the finished loadout.
   return syncCyberwareWeapons(updated);
 }

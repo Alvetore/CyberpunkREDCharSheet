@@ -10,6 +10,11 @@ export function rollD6(): number {
   return Math.floor(Math.random() * 6) + 1;
 }
 
+// A tie goes to the defender.
+export function beatsDv(total: number, dv: number): boolean {
+  return total > dv;
+}
+
 export interface RollCheckOptions {
   ignoreCriticalFailure?: boolean;
   title: string;
@@ -69,8 +74,7 @@ export function executeCyberpunkCheck(options: RollCheckOptions): RollResult {
   let margin: number | undefined = undefined;
 
   if (options.targetDv !== undefined && options.targetDv !== null) {
-    // The acting character must beat the DV; ties go to the defender.
-    isSuccess = total > options.targetDv;
+    isSuccess = beatsDv(total, options.targetDv);
     margin = total - options.targetDv;
   }
 

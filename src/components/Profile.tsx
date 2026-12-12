@@ -1,0 +1,190 @@
+import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import type { Character, ContactKind, Dossier } from '../types/character';
+import { roleName } from '../locales/roles';
+
+export function localPortrait(c: Character) {
+  return c.avatarUrl?.match(/^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i)?.[0];
+}
+
+async function makePortrait(file: File) {
+  if (file.size > 8 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw Error();
+  const bitmap = await createImageBitmap(file, { resizeWidth: 420, resizeQuality: 'high' });
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 320;
+    const side = Math.min(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx || side === 0) throw Error();
+    ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, 320, 320);
+    ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 320, 320);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } finally { bitmap.close(); }
+}
+
+type Props = {
+  c: Character; lang: 'ru' | 'en'; update: (next: Character, reason?: string) => void;
+  undo: ReactNode; toNotes: (line: string) => void;
+};
+const blankContact = { id: '', name: '', kind: 'contact' as ContactKind, details: '' };
+const blankMission = { id: '', title: '', details: '', done: false, contact: '' };
+
+export function Profile({ c, lang, update, undo, toNotes }: Props) {
+  const ru = lang === 'ru';
+  const d: Dossier = c.dossier ?? { contacts: [], missions: [], timeline: [], progress: [] };
+  const save = (patch: Partial<Dossier>, reason: string) => update({ ...c, dossier: { ...d, ...patch } }, reason);
+  const [contact, setContact] = useState(blankContact);
+  const [task, setTask] = useState(blankMission);
+  const [date, setDate] = useState('');
+  const [event, setEvent] = useState('');
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [portraitError, setPortraitError] = useState(false);
+  const upload = useRef(0);
+  useEffect(() => () => { upload.current++; }, []);
+  const kinds: Record<ContactKind, string> = ru ? { contact: 'Контакт', ally: 'Союзник', enemy: 'Враг', organization: 'Организация' } :
+    { contact: 'Contact', ally: 'Ally', enemy: 'Enemy', organization: 'Organization' };
+  const more = ru ? 'В заметки' : 'To notes';
+  const remove = ru ? 'Удалить' : 'Delete';
+  const edit = ru ? 'Изменить' : 'Edit';
+  const commit = ru ? 'Сохранить' : 'Save';
+  const details = ru ? 'Подробности' : 'Details';
+  const cancel = ru ? 'Отмена' : 'Cancel';
+  const ip = (c.ip ?? 0) + Number(amount);
+  const nameOf = (id?: string) => d.contacts.find(row => row.id === id)?.name;
+  const full = (count: number) => count >= 300 ? <small>{ru ? 'Достигнут предел в 300 записей' : 'Limit of 300 entries reached'}</small> : null;
+  const note = (parts: (string | undefined)[]) => <button onClick={() => toNotes('- ' + parts.filter(Boolean).join(' · '))}><NotebookPen size={14} />{more}</button>;
+  return <div className="dossier">
+    <section className="identity">
+      {localPortrait(c) ? <img className="portrait" src={localPortrait(c)} alt={c.name} /> :
+        <div className="portrait grid place-items-center bg-black/50 text-3xl font-bold">{(c.handle || c.name).slice(0, 2).toUpperCase()}</div>}
+      <div className="min-w-0">
+        <div className="serial">NIGHT CITY　//　RED</div>
+        <h2 className="text-xl font-bold">{c.handle || c.name}</h2>
+        <p>{c.name}</p>
+        <p>{roleName(c.role, lang)} {c.roleRank} · REP {c.reputation ?? 0} · IP {c.ip ?? 0}</p>
+      </div>
+    </section>
+    {undo}
+    <details className="panel">
+      <summary>{ru ? 'Портрет и цвет' : 'Portrait and color'}</summary>
+      <label>{ru ? 'До 8 МБ, квадратная обрезка' : 'Up to 8 MB, square crop'} · JPEG / PNG / WebP
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
+          const file = e.target.files?.[0]; if (!file) return;
+          e.target.value = '';
+          const id = ++upload.current;
+          setPortraitError(false);
+          try {
+            const avatarUrl = await makePortrait(file);
+            if (id === upload.current) update({ ...c, avatarUrl });
+          } catch { if (id === upload.current) setPortraitError(true); }
+        }} />
+      </label>
+      {portraitError && <p role="alert">{ru ? 'Не удалось прочитать изображение. Проверьте формат и размер.' : 'Check file format and size.'}</p>}
+      <div className="tools my-2">
+        {['#fb505d', '#ffb43e', '#46dfb3', '#50c8ff', '#b99bff', '#ff85c8'].map(color =>
+          <button key={color} aria-label={(ru ? 'Цвет ' : 'Color ') + color} aria-pressed={(c.accent ?? '#fb505d') === color}
+            onClick={() => update({ ...c, accent: color })}><span style={{ backgroundColor: color }} className="size-6 rounded-full" /></button>)}
+        {c.avatarUrl && <button onClick={() => { upload.current++; update({ ...c, avatarUrl: '' }); }}>{ru ? 'Убрать фото' : 'Remove photo'}</button>}
+      </div>
+    </details>
+    <section className="panel">
+      <h2>{ru ? 'Связи' : 'Contacts'} · {d.contacts.length}</h2>
+      <form onSubmit={e => {
+        e.preventDefault(); if (!contact.name.trim()) return;
+        const row = { ...contact, id: contact.id || crypto.randomUUID(), name: contact.name.trim() };
+        save({ contacts: contact.id ? d.contacts.map(a => a.id === contact.id ? row : a) : [row, ...d.contacts] }, kinds[row.kind] + ' · ' + row.name);
+        setContact(blankContact);
+      }}>
+        <select aria-label={ru ? 'Отношения' : 'Relationship'} value={contact.kind} onChange={e => setContact({ ...contact, kind: e.target.value as ContactKind })}>
+          {Object.entries(kinds).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+        <input maxLength={100} placeholder={ru ? 'Имя или организация' : 'Name or organization'} value={contact.name} onChange={e => setContact({ ...contact, name: e.target.value })} />
+        <input maxLength={800} placeholder={details} value={contact.details} onChange={e => setContact({ ...contact, details: e.target.value })} />
+        <button disabled={!contact.name.trim() || (!contact.id && d.contacts.length >= 300)}>{contact.id ? commit : ru ? 'Добавить контакт' : 'Add contact'}</button>
+        {contact.id && <button type="button" onClick={() => setContact(blankContact)}>{cancel}</button>}
+      </form>
+      {full(d.contacts.length)}
+      {d.contacts.map(row => <article key={row.id}>
+        <b>{row.name}</b> · {kinds[row.kind]}<p>{row.details}</p>
+        {note([kinds[row.kind], row.name, row.details])}
+        <button aria-label={edit + ' ' + row.name} onClick={() => setContact(row)}><Pencil size={14} /></button>
+        <button aria-label={remove + ' ' + row.name} onClick={() => {
+          if (!confirm(ru ? 'Удалить контакт и отвязать его от заданий?' : 'Remove this contact and unlink missions?')) return;
+          save({ contacts: d.contacts.filter(a => a.id !== row.id), missions: d.missions.map(m => m.contact === row.id ? { ...m, contact: undefined } : m) }, remove + ' · ' + row.name);
+          if (contact.id === row.id) setContact(blankContact);
+          if (task.contact === row.id) setTask({ ...task, contact: '' });
+        }}><Trash2 size={14} /></button>
+      </article>)}
+    </section>
+    <section className="panel">
+      <h2>{ru ? 'Задания' : 'Missions'} · {d.missions.filter(m => !m.done).length}</h2>
+      <form onSubmit={e => {
+        e.preventDefault(); if (!task.title.trim()) return;
+        const row = { ...task, id: task.id || crypto.randomUUID(), title: task.title.trim(), contact: nameOf(task.contact) ? task.contact : undefined };
+        save({ missions: task.id ? d.missions.map(m => m.id === task.id ? row : m) : [row, ...d.missions] }, (ru ? 'Задание · ' : 'Mission · ') + row.title);
+        setTask(blankMission);
+      }}>
+        <input maxLength={150} placeholder={ru ? 'Название задания' : 'Mission title'} value={task.title} onChange={e => setTask({ ...task, title: e.target.value })} />
+        <select aria-label={ru ? 'Связанный контакт' : 'Related contact'} value={task.contact} onChange={e => setTask({ ...task, contact: e.target.value })}>
+          <option value="">{ru ? 'Без контакта' : 'No contact'}</option>
+          {d.contacts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </select>
+        <input maxLength={800} placeholder={details} value={task.details} onChange={e => setTask({ ...task, details: e.target.value })} />
+        <button disabled={!task.title.trim() || (!task.id && d.missions.length >= 300)}>{task.id ? commit : ru ? 'Добавить задание' : 'Add mission'}</button>
+        {task.id && <button type="button" onClick={() => setTask(blankMission)}>{cancel}</button>}
+      </form>
+      {full(d.missions.length)}
+      {[...d.missions].sort((a, b) => Number(a.done) - Number(b.done)).map(row => <article key={row.id}>
+        <label><input type="checkbox" checked={row.done} onChange={() => {
+          save({ missions: d.missions.map(m => m.id === row.id ? { ...m, done: !m.done } : m) }, (row.done ? '↺ ' : '✓ ') + row.title);
+          if (task.id === row.id) setTask({ ...task, done: !row.done });
+        }} /> <b className={row.done ? 'line-through' : ''}>{row.title}</b></label>
+        <p>{[nameOf(row.contact), row.details].filter(Boolean).join(' · ')}</p>
+        {note([row.done ? '[x]' : '[ ]', row.title, nameOf(row.contact), row.details])}
+        <button aria-label={edit + ' ' + row.title} onClick={() => setTask({ ...row, contact: row.contact ?? '' })}><Pencil size={14} /></button>
+        <button aria-label={remove + ' ' + row.title} onClick={() => {
+          if (!confirm(remove + ' ' + row.title + '?')) return;
+          save({ missions: d.missions.filter(m => m.id !== row.id) }, remove + ' · ' + row.title);
+          if (task.id === row.id) setTask(blankMission);
+        }}><Trash2 size={14} /></button>
+      </article>)}
+    </section>
+    <section className="panel">
+      <h2>{ru ? 'Хронология' : 'Timeline'}</h2>
+      <form onSubmit={e => {
+        e.preventDefault(); if (!event.trim()) return;
+        const row = { id: crypto.randomUUID(), date: date.trim() || new Date().toLocaleDateString(lang), text: event.trim() };
+        save({ timeline: [row, ...d.timeline] }, row.date + ' · ' + row.text); setEvent('');
+      }}>
+        <input maxLength={50} placeholder={ru ? 'Дата в мире игры' : 'In-game date'} value={date} onChange={e => setDate(e.target.value)} />
+        <input maxLength={800} placeholder={ru ? 'Что произошло' : 'Event'} value={event} onChange={e => setEvent(e.target.value)} />
+        <button disabled={!event.trim() || d.timeline.length >= 300}>{ru ? 'Добавить событие' : 'Add event'}</button>
+      </form>
+      {full(d.timeline.length)}
+      {d.timeline.map(row => <article key={row.id}><b>{row.date}</b><p>{row.text}</p>
+        {note([row.date, row.text])}
+        <button aria-label={remove + ' ' + row.date} onClick={() => {
+          if (confirm(remove + '?')) save({ timeline: d.timeline.filter(t => t.id !== row.id) }, remove + ' · ' + row.date);
+        }}><Trash2 size={14} /></button>
+      </article>)}
+    </section>
+    <section className="panel">
+      <h2>{ru ? 'Развитие' : 'Progression'} · {c.ip ?? 0} IP</h2>
+      <small>{ru ? 'Начисления со знаком плюс, расходы со знаком минус. Последние 300 операций.' : 'Positive values earn IP, negative values spend it. Last 300 entries.'}</small>
+      <form onSubmit={e => {
+        e.preventDefault();
+        if (!reason.trim() || !Number.isSafeInteger(ip) || ip < 0 || !Number(amount)) return;
+        const entry = { at: Date.now(), delta: Number(amount), reason: reason.trim() };
+        update({ ...c, ip, dossier: { ...d, progress: [entry, ...d.progress].slice(0, 300) } }, entry.reason);
+        setAmount(''); setReason('');
+      }}>
+        <input type="number" step={1} placeholder="+ / − IP" value={amount} onChange={e => setAmount(e.target.value)} />
+        <input maxLength={200} placeholder={ru ? 'За что' : 'Reason'} value={reason} onChange={e => setReason(e.target.value)} />
+        {ip < 0 && <p role="alert">{ru ? 'Недостаточно IP' : 'Insufficient IP'}</p>}
+        <button disabled={!reason.trim() || !Number(amount) || ip < 0 || !Number.isSafeInteger(ip)}>{ru ? 'Записать' : 'Record'} · {ip} IP</button>
+      </form>
+      {d.progress.map((p, i) => <p key={i}>{new Date(p.at).toLocaleDateString(lang)} · <b>{p.delta > 0 ? '+' : ''}{p.delta} IP</b> · {p.reason}</p>)}
+    </section>
+  </div>;
+}

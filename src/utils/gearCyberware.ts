@@ -27,6 +27,7 @@ export function gearForCyberwareHost(character: Character, target?: string) {
 
 export function wearCyberwareGear(character: Character, id: string, site: GearItem['wornOn']): Character {
   const item = character.gear.find(item => item.id === id);
+  if(item?.storage)return character;
   const device = item && gearCyberwareDevice(item);
   if (!item || !device || (site && (item.quantity <= 0 || !(device.sites as readonly string[]).includes(site)))) return character;
   const gear = character.gear.map(gear => gear.id === id ? {...gear,quantity:site ? 1 : gear.quantity,wornOn:site} : site && gear.wornOn === site ? {...gear,wornOn:undefined} : gear);

@@ -2,15 +2,17 @@ import React, { useState } from 'react';
 import { Character, StatKey, RoleType, Skill, Weapon, CyberwareItem, ArmorItem } from '../types/character';
 import { roleName } from '../locales/roles';
 import { Language, translations } from '../locales/i18n';
-import { CPR_SKILLS, CPR_CRITICAL_INJURIES, PRESET_PROGRAMS } from '../data/initialData';
+import { CPR_SKILLS, CPR_CRITICAL_INJURIES, PRESET_PROGRAMS, createEmptyCharacter } from '../data/initialData';
+import { isCharacter } from '../utils/characterValidation';
 import { CPR_ROLE_PACKAGES, RolePackage } from '../data/roleTemplates';
 import { DATAPOOL_CYBERWARE } from '../data/datapoolCatalog';
 import { placeStartingCyberware } from '../utils/cyberware';
+import { calculateHumanityStats } from '../utils/roleUtils';
 import { rollD10 } from '../utils/dice';
 import { sfx } from '../utils/audio';
 import { initializeCyberware } from '../utils/rules';
-import { BASIC_SKILL_IDS, creationErrors } from '../utils/creation';
-import { emptyLifepath } from '../utils/lifepath';
+import { BASIC_SKILL_IDS, creationIssues } from '../utils/creation';
+import { emptyLifepath, generateLifepath } from '../utils/lifepath';
 import { LifepathEditor } from './LifepathEditor';
 import { 
   Wand2, 
@@ -37,7 +39,8 @@ import {
 interface CharacterWizardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCharacterCreated: (character: Character) => void;
+  onCharacterCreated: (character: Character,onSaved:()=>void) => void;
+  onRestart?:()=>void;
   lang: Language;
 }
 
@@ -94,48 +97,87 @@ const SHOP_CYBERWARE: { nameRu: string; nameEn: string; cat: CyberwareItem['cate
   ...DATAPOOL_CYBERWARE.filter(item => item.category === 'Fashionware').map(item => ({ nameRu: item.name, nameEn: item.name, cat: item.category, loc: item.installLocation, cost: item.costEb, hl: item.humanityCost, descRu: item.description, descEn: item.description }))
 ];
 
+const draftKey='cpr_wizard_v1';
+type Draft={
+  currentStep:number; method:CreationMethod; name:string; handle:string; role:RoleType;
+  clothingName:string; clothingCost:number; culturalLanguage:string;
+  rolledStatIndex:number; rolledD10Value:number|null; statRolls:number[];
+  stats:Character['stats']; levels:Record<string,number>; lifepathData:Character['lifepath'];
+  weapons:string[]; armor:string[]; implants:string[]; locked:string[];
+};
+function readDraft(raw:string):Draft|null {
+  try {
+    const d:Draft=JSON.parse(raw);
+    const range=(n:number,min:number,max:number)=>Number.isInteger(n)&&n>=min&&n<=max;
+    if(!range(d.currentStep,1,6)||!['streetrat','edgerunner','pointbuy'].includes(d.method)||
+      typeof d.role!=='string'||!Object.hasOwn(CPR_ROLE_PACKAGES,d.role)||
+      ![d.name,d.handle,d.clothingName,d.culturalLanguage].every(s=>typeof s==='string')||
+      !Number.isFinite(d.clothingCost)||!range(d.rolledStatIndex,0,9)||
+      !(d.rolledD10Value===null||range(d.rolledD10Value,1,10))||
+      !Array.isArray(d.statRolls)||![0,10].includes(d.statRolls.length)||!d.statRolls.every(v=>range(v,1,10))||
+      Object.keys(d.stats).length!==STAT_KEYS.length||!STAT_KEYS.every(k=>range(d.stats[k],2,8))||
+      !CPR_SKILLS.every(s=>range(d.levels[s.id],0,6))||
+      !isCharacter({...createEmptyCharacter('Draft'),lifepath:d.lifepathData}))return null;
+    const known=(names:string[],choices:string[])=>Array.isArray(names)&&new Set(names).size===names.length&&names.every(s=>choices.includes(s));
+    if(!known(d.weapons,SHOP_WEAPONS.map(w=>w.name))||!known(d.armor,SHOP_ARMOR.map(a=>a.nameRu))||
+      !known(d.implants,SHOP_CYBERWARE.map(i=>i.nameRu))||!known(d.locked,['role','stats','life']))return null;
+    const pkg=CPR_ROLE_PACKAGES[d.role];
+    if(d.method==='streetrat'&&!CPR_SKILLS.every(s=>d.levels[s.id]===(pkg.streetratSkills[s.id]??0)))return null;
+    if(d.method!=='pointbuy'&&!STAT_KEYS.every((k,i)=>d.stats[k]===pkg.statTable[d.method==='edgerunner'&&d.statRolls.length?d.statRolls[i]-1:d.rolledStatIndex].stats[k]))return null;
+    return d;
+  } catch { return null; }
+}
+
 export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   isOpen,
   onClose,
   onCharacterCreated,
+  onRestart,
   lang
 }) => {
   const t = translations[lang];
-  const [currentStep, setCurrentStep] = useState<number>(1);
+  const ru=lang==='ru';
+  const [original]=useState(()=>{try{return localStorage.getItem(draftKey);}catch{return null;}});
+  const [draft]=useState(()=>original?readDraft(original):null);
+  const [draftError,setDraftError]=useState(original!==null&&!draft);
+  const written=React.useRef(original);
+  const [locked,setLocked]=useState<string[]>(draft?.locked??[]);
+  const [currentStep, setCurrentStep] = useState<number>(draft?.currentStep??1);
   const [creationError, setCreationError] = useState('');
-  const [culturalLanguage, setCulturalLanguage] = useState('English');
-  const [clothingName, setClothingName] = useState('');
-  const [clothingCost, setClothingCost] = useState(0);
+  const [culturalLanguage, setCulturalLanguage] = useState(draft?.culturalLanguage??'English');
+  const [clothingName, setClothingName] = useState(draft?.clothingName??'');
+  const [clothingCost, setClothingCost] = useState(draft?.clothingCost??0);
 
   // Method & Role
-  const [method, setMethod] = useState<CreationMethod>('streetrat');
-  const [name, setName] = useState(lang === 'ru' ? 'Новый бегущий' : 'New Edgerunner');
-  const [handle, setHandle] = useState('Street-Ghost');
-  const [role, setRole] = useState<RoleType>('Solo');
+  const [method, setMethod] = useState<CreationMethod>(draft?.method??'streetrat');
+  const [name, setName] = useState(draft?.name??(ru?'Новый бегущий':'New Edgerunner'));
+  const [handle, setHandle] = useState(draft?.handle??'Street-Ghost');
+  const [role, setRole] = useState<RoleType>(draft?.role??'Solo');
 
   // Streetrat & Edgerunner 1d10 Stat Roll state
-  const [rolledStatIndex, setRolledStatIndex] = useState<number>(0);
-  const [rolledD10Value, setRolledD10Value] = useState<number | null>(null);
+  const [rolledStatIndex, setRolledStatIndex] = useState<number>(draft?.rolledStatIndex??0);
+  const [rolledD10Value, setRolledD10Value] = useState<number | null>(draft?.rolledD10Value??null);
+  const [statRolls, setStatRolls] = useState<number[]>(draft?.statRolls??[]);
 
   // Stats state
-  const [stats, setStats] = useState<Record<StatKey, number>>({ ...CPR_ROLE_PACKAGES.Solo.statTable[0].stats });
+  const [stats, setStats] = useState<Record<StatKey, number>>(draft?.stats??{ ...CPR_ROLE_PACKAGES.Solo.statTable[0].stats });
 
   // Skills state
   const [skills, setSkills] = useState<Skill[]>(() => {
     const rolePkg = CPR_ROLE_PACKAGES.Solo;
     return CPR_SKILLS.map((s) => ({
       ...s,
-      level: rolePkg.streetratSkills[s.id] || 0
+      level: draft?.levels[s.id]??rolePkg.streetratSkills[s.id]??0
     }));
   });
 
   // Shop selections (for Point-Buy)
-  const [selectedWeapons, setSelectedWeapons] = useState<typeof SHOP_WEAPONS>([]);
-  const [selectedArmor, setSelectedArmor] = useState<typeof SHOP_ARMOR>([]);
-  const [selectedCyberware, setSelectedCyberware] = useState<typeof SHOP_CYBERWARE>([]);
+  const [selectedWeapons, setSelectedWeapons] = useState(()=>SHOP_WEAPONS.filter(w=>draft?.weapons.includes(w.name)));
+  const [selectedArmor, setSelectedArmor] = useState(()=>SHOP_ARMOR.filter(a=>draft?.armor.includes(a.nameRu)));
+  const [selectedCyberware, setSelectedCyberware] = useState(()=>SHOP_CYBERWARE.filter(i=>draft?.implants.includes(i.nameRu)));
 
   // Lifepath state
-  const [lifepathData, setLifepathData] = useState({
+  const [lifepathData, setLifepathData] = useState(draft?.lifepathData??{
     ...emptyLifepath(),
     culturalOrigin: lang === 'ru' ? 'Северная Америка (Английский, Streetslang)' : 'North America (English, Streetslang)',
     personality: lang === 'ru' ? 'Холодный профессионал с ледяным взглядом' : 'Cold professional with an icy stare',
@@ -144,6 +186,31 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
     enemies: lang === 'ru' ? 'Корпоративная служба безопасности' : 'Corporate Security Force'
   });
 
+  const serialized=JSON.stringify({
+    name,handle,currentStep,method,role,culturalLanguage,clothingName,clothingCost,rolledStatIndex,rolledD10Value,statRolls,
+    stats,lifepathData,locked,levels:Object.fromEntries(skills.map(s=>[s.id,s.level])),
+    weapons:selectedWeapons.map(w=>w.name),armor:selectedArmor.map(a=>a.nameRu),implants:selectedCyberware.map(i=>i.nameRu)
+  } satisfies Draft);
+  React.useEffect(()=>{
+    if(!isOpen||original!==null&&!draft)return;
+    try {
+      if(localStorage.getItem(draftKey)!==written.current){setDraftError(true);return;}
+      localStorage.setItem(draftKey,serialized);
+      written.current=serialized;
+      setDraftError(false);
+    }catch{setDraftError(true);}
+  },[serialized,isOpen,draft,original]);
+  function discard() {
+    try {
+      if(localStorage.getItem(draftKey)===written.current)localStorage.removeItem(draftKey);
+    }catch{setDraftError(true);}
+  }
+  const content=React.useRef<HTMLDivElement>(null);
+  React.useEffect(()=>{
+    content.current?.scrollTo(0,0);
+    content.current?.parentElement?.querySelector('[aria-current="step"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  },[currentStep]);
+  React.useEffect(()=>{setCreationError('');},[selectedCyberware,role,method]);
   if (!isOpen) return null;
 
   const rolePackage: RolePackage = CPR_ROLE_PACKAGES[role];
@@ -152,6 +219,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   const handleSelectRole = (newRole: RoleType) => {
     sfx.playClick();
     setRole(newRole);
+    setStatRolls([]);
     const pkg = CPR_ROLE_PACKAGES[newRole];
 
     if (method === 'streetrat') {
@@ -166,6 +234,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   const handleSelectMethod = (newMethod: CreationMethod) => {
     sfx.playClick();
     setMethod(newMethod);
+    setStatRolls([]);
     const pkg = CPR_ROLE_PACKAGES[role];
 
     if (newMethod === 'streetrat') {
@@ -189,12 +258,19 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   // Roll 1d10 on Role's Stat Table
   const handleRollRoleStat = () => {
     sfx.playDiceRoll();
+    if (method === 'edgerunner') {
+      const rolls = STAT_KEYS.map(() => rollD10());
+      setStatRolls(rolls);
+      setStats(Object.fromEntries(STAT_KEYS.map((key, index) =>
+        [key, rolePackage.statTable[rolls[index] - 1].stats[key]]
+      )) as Record<StatKey, number>);
+      return;
+    }
     const die = rollD10();
     setRolledD10Value(die);
-    // Streetrat uses one row; Edgerunner rolls each STAT independently.
     const index = die - 1;
     setRolledStatIndex(index);
-    setStats(method === 'edgerunner' ? Object.fromEntries(STAT_KEYS.map(key => [key, rolePackage.statTable[rollD10() - 1].stats[key]])) as Record<StatKey, number> : { ...rolePackage.statTable[index].stats });
+    setStats({ ...rolePackage.statTable[index].stats });
   };
 
   // Calculations for Point-Buy
@@ -244,20 +320,34 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       })
     );
   };
-  const validationErrors = creationErrors(method, stats, skills, rolePackage.edgerunnerCareerSkills, method === 'pointbuy' ? budgetRemaining : 0);
-  if (!name.trim()) validationErrors.push(lang === 'ru' ? 'Укажите имя персонажа' : 'Character name is required');
-  if (method === 'pointbuy' && (!Number.isInteger(clothingCost) || clothingCost < 0 || clothingCost > 800 || (clothingCost > 0 && !clothingName.trim()))) validationErrors.push('Clothing: name and cost 0–800 eb');
-
-  const handleCompleteCreation = () => {
-    if (!name.trim()) { setCreationError(lang === 'ru' ? 'Укажите имя персонажа.' : 'Character name is required.'); setCurrentStep(1); return; }
-    if (validationErrors.length) { setCreationError(validationErrors.join(' · ')); return; }
-    if (method === 'pointbuy') {
-      const hasLink = selectedCyberware.some(item => item.nameEn === 'Neural Link');
-      const hasEye = selectedCyberware.some(item => item.nameEn === 'Cybereye');
-      if ((!hasLink && selectedCyberware.some(item => ['Interface Plugs','Sandevistan'].includes(item.nameEn))) || (!hasEye && selectedCyberware.some(item => item.nameEn === 'Targeting Scope'))) { setCreationError(lang === 'ru' ? 'Установите базовый Neural Link / Cybereye перед опциями.' : 'Install the foundational Neural Link / Cybereye before its options.'); return; }
+  const randomize=()=>{
+    const roles=Object.keys(CPR_ROLE_PACKAGES) as RoleType[];
+    // A row of STAT values belongs to its role.
+    const next=locked.includes('role')||locked.includes('stats')?role:roles[Math.floor(Math.random()*roles.length)];
+    const pkg=CPR_ROLE_PACKAGES[next];
+    setRole(next);
+    setSkills(CPR_SKILLS.map(s=>({...s,level:pkg.streetratSkills[s.id]??0})));
+    if(!locked.includes('stats')){
+      const row=rollD10()-1;
+      setRolledStatIndex(row);setRolledD10Value(row+1);
+      setStats({...pkg.statTable[row].stats});
     }
-    if (!culturalLanguage.trim()) { setCreationError(lang === 'ru' ? 'Укажите культурный язык.' : 'Choose a cultural language.'); return; }
-    sfx.playCritSuccess();
+    if(!locked.includes('life'))setLifepathData(generateLifepath(emptyLifepath(),lang));
+    setCurrentStep(6);
+  };
+  const issues=creationIssues(method, stats, skills, rolePackage.edgerunnerCareerSkills,method==='pointbuy'?budgetRemaining:0,ru);
+  if(!name.trim())issues.push({step:1,text:ru?'Укажите имя персонажа':'Character name is required'});
+  if(!culturalLanguage.trim())issues.push({step:1,text:ru?'Укажите культурный язык':'Choose a cultural language'});
+  if(method==='pointbuy'){
+    if(!Number.isInteger(clothingCost)||clothingCost<0||clothingCost>800||(clothingCost>0&&!clothingName.trim()))
+      issues.push({step:4,text:ru?'Укажите название одежды и цену от 0 до 800 eb':'Clothing: name and cost 0–800 eb'});
+    const has=(name:string)=>selectedCyberware.some(item=>item.nameEn===name);
+    if(!has('Neural Link')&&(has('Interface Plugs')||has('Sandevistan')))issues.push({step:4,text:ru?'Сначала добавьте Neural Link':'Add Neural Link first'});
+    if(!has('Cybereye')&&has('Targeting Scope'))issues.push({step:4,text:ru?'Сначала добавьте Cybereye':'Add Cybereye first'});
+  }
+  const validationErrors=issues.map(issue=>issue.text);
+  const handleCompleteCreation = () => {
+    if(issues.length){setCurrentStep(issues[0].step);return;}
 
     let finalWeapons: Weapon[] = [];
     let finalArmor: Character['armor'] = {
@@ -322,6 +412,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
 
       finalCyberware = rolePackage.equipment.cyberware.map((c, idx) => ({
         id: 'cyb-pkg-' + idx + '-' + Date.now(),
+        catalogId: c.catalogId,
         name: c.name,
         category: c.category,
         installLocation: c.loc,
@@ -349,7 +440,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       stats: { ...stats },
       statMods: { INT: 0, REF: 0, DEX: 0, TECH: 0, COOL: 0, WILL: 0, LUCK: 0, MOVE: 0, BODY: 0, EMP: 0 },
       hpCurrent: hpMax,
-      humanityCurrent: currentHumanity,
+      humanityCurrent: baseHumanity,
       luckCurrent: stats.LUCK,
       deathSavePenalties: 0,
       armor: finalArmor,
@@ -397,7 +488,18 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       updatedAt: Date.now()
     };
 
-    onCharacterCreated(placeStartingCyberware(newCharacter));
+    const placed = placeStartingCyberware(newCharacter);
+    const unplaced = placed.cyberware.filter(item => !item.isInstalled);
+    if (unplaced.length) {
+      const names = unplaced.map(item => item.name).join(', ');
+      setCreationError(lang === 'ru' ? `Не удалось разместить импланты. Проверьте комплект — ${names}` : `Check the loadout. Cannot install ${names}`);
+      setCurrentStep(4);
+      return;
+    }
+    const humanity = calculateHumanityStats(placed);
+    placed.humanityCurrent = Math.min(humanity.maxRecoverableHumanity, baseHumanity - humanity.totalInstallationHL);
+    sfx.playCritSuccess();
+    onCharacterCreated(placed,discard);
     onClose();
   };
 
@@ -413,6 +515,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
             </span>
           </div>
           <button
+            aria-label={ru?'Закрыть конструктор':'Close wizard'}
             onClick={() => {
               sfx.playClick();
               onClose();
@@ -435,6 +538,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           ].map((tab) => (
             <button
               key={tab.step}
+              aria-current={currentStep===tab.step?'step':undefined}
               onClick={() => {
                 sfx.playClick();
                 setCurrentStep(tab.step);
@@ -447,13 +551,30 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              {tab.title}
+              {tab.title} {issues.some(i=>i.step===tab.step)?<span className="text-amber-500 ml-1">!</span>:tab.step<currentStep?' ✓':''}
             </button>
           ))}
         </div>
 
+        <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 bg-zinc-950 text-xs font-mono border-b border-zinc-800">
+          <span>{ru?'Остаток':'Left'} · STAT {method==='pointbuy'?statsRemaining:'✓'}</span>
+          <span>{ru?'Навыки':'Skills'} {skillsRemaining}</span>
+          <span>{method==='pointbuy'?budgetRemaining:rolePackage.equipment.pocketCashEb} eb</span>
+          <span className={draftError?'text-amber-500':'text-zinc-400'}>{draftError?(ru?'Черновик не сохранён. Проверьте другую вкладку или начните заново.':'Draft not saved. Check other tabs or restart.'):
+            draft?(ru?'Черновик восстановлен':'Draft resumed'):(ru?'Автосохранение':'Autosave')}</span>
+          {onRestart&&<button className="underline" onClick={()=>{if(confirm(ru?'Удалить черновик и начать заново?':'Discard draft and start over?')){discard();onRestart();}}}>{ru?'Заново':'Restart'}</button>}
+        </div>
         {/* Wizard Content Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div ref={content} className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+          {issues.length>0&&<div className="flex gap-2 flex-wrap text-sm">
+            {issues.map(i=><button key={i.text} className="border border-amber-600 text-amber-500 rounded p-2" onClick={()=>{setCurrentStep(i.step);content.current?.scrollTo(0,0);}}>→ {i.step} · {i.text}</button>)}
+          </div>}
+          {method==='streetrat'&&(currentStep===1||currentStep===6)&&<div className="bg-zinc-950 rounded p-3 text-xs flex items-center flex-wrap gap-3">
+            <button className="border border-red-500 p-2 rounded font-semibold" onClick={randomize}>{ru?'Случайный Streetrat':'Random Streetrat'}</button>
+            <span>{ru?'Закрепить':'Lock'}</span>
+            {[['role',ru?'Роль':'Role'],['stats','STAT + '+(ru?'роль':'role')],['life',ru?'Жизненный путь':'Lifepath']].map(([key,title])=>
+              <label key={key}><input type="checkbox" checked={locked.includes(key)} onChange={e=>setLocked(e.target.checked?[...locked,key]:locked.filter(k=>k!==key))}/> {title}</label>)}
+          </div>}
           {/* STEP 1: Method & Role Selection */}
           {creationError && <p role="alert" className="text-red-400 p-2">{creationError}</p>}
           <label className="block text-xs text-zinc-300 mb-3">{lang === 'ru' ? 'Культурный язык (бесплатный ранг 4)' : 'Cultural language (free rank 4)'}<input aria-label="Cultural language" value={culturalLanguage} onChange={event => setCulturalLanguage(event.target.value)} className="ml-2 bg-zinc-950 border border-zinc-700 rounded p-1" /></label>
@@ -641,20 +762,29 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
                       className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded flex items-center gap-2 shadow-md shadow-red-950 transition"
                     >
                       <Dices size={16} />
-                      {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'} {rolledD10Value ? (lang === 'ru' ? `(Выпало: ${rolledD10Value})` : `(Rolled: ${rolledD10Value})`) : ''}
+                      {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'}
+                      {method === 'edgerunner' ? ' × 10' : rolledD10Value ? (lang === 'ru' ? ` (Выпало: ${rolledD10Value})` : ` (Rolled: ${rolledD10Value})`) : ''}
                     </button>
                   </div>
 
-                  {/* Table of rows */}
-                  <div className="space-y-2">
+                  {method === 'edgerunner' ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center" aria-live="polite">
+                      {STAT_KEYS.map((key, index) => (
+                        <div key={key} className="rounded border border-zinc-800 p-2">
+                          <strong>{key} {stats[key]}</strong>
+                          {statRolls.length > 0 && <div className="text-xs text-yellow-400">1d10 → {statRolls[index]}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : <div className="space-y-2">
                     {rolePackage.statTable.map((opt, idx) => (
                       <div
                         key={idx}
                         onClick={() => {
-                          if (method !== 'streetrat') return;
                           sfx.playClick();
+                          setRolledD10Value(null);
                           setRolledStatIndex(idx);
-                          if (method === 'streetrat') setStats({ ...opt.stats });
+                          setStats({ ...opt.stats });
                         }}
                         className={`p-2.5 rounded-lg border cursor-pointer text-xs transition flex flex-wrap items-center justify-between gap-2 ${
                           rolledStatIndex === idx
@@ -681,7 +811,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
                         </div>
                       </div>
                     ))}
-                  </div>
+                  </div>}
                 </div>
               ) : (
                 /* Point-Buy: 62 Points Allocation */
@@ -1060,6 +1190,11 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           {/* STEP 6: Review & Finalize */}
           {currentStep === 6 && (
             <div className="space-y-4 animate-fade-in">
+              <div className="text-sm space-y-2 border border-zinc-700 rounded p-3">
+                <b>{STAT_KEYS.map(k=>k+' '+stats[k]).join(' · ')}</b>
+                <p>{ru?'Сильные навыки':'Top skills'} · {[...skills].sort((a,b)=>b.level+stats[b.stat]-a.level-stats[a.stat]).slice(0,5).map(s=>(ru?s.nameRu:s.nameEn)+' '+(s.level+stats[s.stat])).join(' · ')}</p>
+                <p>{[lifepathData.culturalOrigin,lifepathData.personality,lifepathData.lifeGoals].filter(Boolean).join(' · ')}</p>
+              </div>
               <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
                   <div>
@@ -1092,7 +1227,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
                   <div className="bg-zinc-900 p-2 rounded">
                     <span className="text-zinc-500 block">{lang === 'ru' ? 'Оружие' : 'Weapons'}</span>
                     <span className="font-orbitron font-bold text-zinc-200">
-                      {method === 'pointbuy' ? selectedWeapons.length || 1 : rolePackage.equipment.weapons.length} {lang === 'ru' ? 'шт.' : 'items'}
+                      {method === 'pointbuy' ? selectedWeapons.length : rolePackage.equipment.weapons.length} {lang === 'ru' ? 'шт.' : 'items'}
                     </span>
                   </div>
                   <div className="bg-zinc-900 p-2 rounded">

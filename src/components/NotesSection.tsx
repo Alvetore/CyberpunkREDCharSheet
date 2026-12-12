@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { TaskList } from '@tiptap/extension-task-list';
@@ -36,50 +36,20 @@ import {
 
 interface NotesSectionProps {
   character: Character;
-  onUpdateCharacter: (char: Character) => void;
+  onUpdateNotes: (id: string, notes: string) => void;
+  saved: boolean;
   lang: Language;
 }
 
 export const NotesSection: React.FC<NotesSectionProps> = ({
   character,
-  onUpdateCharacter,
+  onUpdateNotes,
+  saved,
   lang
 }) => {
   const t = translations[lang];
   const [copied, setCopied] = useState(false);
   const [isRawSourceMode, setIsRawSourceMode] = useState(false);
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingNotesRef = useRef<{ characterId: string; notes: string; snapshot: Character } | null>(null);
-  const latestCharacterRef = useRef(character);
-  const updateCharacterRef = useRef(onUpdateCharacter);
-  latestCharacterRef.current = character;
-  updateCharacterRef.current = onUpdateCharacter;
-
-  const clearDebounce = () => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-  };
-
-  /**
-   * Save pending notes to the character they belong to. The snapshot is used
-   * when the active character has already changed, so notes for A can never
-   * be written into B during a switch.
-   */
-  const flushPendingNotes = (target?: Character) => {
-    const pending = pendingNotesRef.current;
-    if (!pending) return;
-    const destination = target && target.id === pending.characterId
-      ? target
-      : latestCharacterRef.current.id === pending.characterId
-      ? latestCharacterRef.current
-      : pending.snapshot;
-    pendingNotesRef.current = null;
-    clearDebounce();
-    if (destination.id !== pending.characterId) return;
-    updateCharacterRef.current({ ...destination, notes: pending.notes });
-  };
 
   // Initialize TipTap with Markdown and TaskList extensions
   const editor = useEditor({
@@ -110,55 +80,9 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
     onUpdate: ({ editor: ed }) => {
       const storage = ed.storage as unknown as { markdown?: { getMarkdown: () => string } };
       const md = storage.markdown ? storage.markdown.getMarkdown() : ed.getHTML();
-      const current = latestCharacterRef.current;
-      pendingNotesRef.current = { characterId: current.id, notes: md, snapshot: current };
-      clearDebounce();
-      debounceTimerRef.current = setTimeout(() => {
-        const pending = pendingNotesRef.current;
-        if (!pending) return;
-        // A character switch flushes through the id-scoped effect below.
-        if (latestCharacterRef.current.id !== pending.characterId) return;
-        pendingNotesRef.current = null;
-        updateCharacterRef.current({ ...latestCharacterRef.current, notes: pending.notes });
-      }, 400);
+      if (md !== character.notes) onUpdateNotes(character.id, md);
     },
   });
-
-  // Flush notes for the character that was active when they were edited.
-  // The cleanup only runs when the character id changes or on unmount.
-  useEffect(() => {
-    const id = character.id;
-    return () => {
-      const pending = pendingNotesRef.current;
-      if (pending?.characterId === id) {
-        pendingNotesRef.current = null;
-        clearDebounce();
-        updateCharacterRef.current({ ...pending.snapshot, notes: pending.notes });
-      }
-    };
-  }, [character.id]);
-
-  // Best-effort save when the page/tab is being closed or hidden.
-  useEffect(() => {
-    const flush = () => flushPendingNotes();
-    window.addEventListener('pagehide', flush);
-    window.addEventListener('beforeunload', flush);
-    return () => {
-      window.removeEventListener('pagehide', flush);
-      window.removeEventListener('beforeunload', flush);
-    };
-  }, []);
-
-  // Sync content when switching characters from the header dropdown
-  useEffect(() => {
-    if (!editor) return;
-    const storage = editor.storage as unknown as { markdown?: { getMarkdown: () => string } };
-    const currentMd = storage.markdown ? storage.markdown.getMarkdown() : '';
-    const incomingMd = character.notes || '';
-    if (incomingMd !== currentMd) {
-      editor.commands.setContent(incomingMd);
-    }
-  }, [character.id, editor]);
 
   // Insert template directly into the editor
   const handleInsertTemplate = (templateMarkdown: string) => {
@@ -192,18 +116,14 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
     );
     if (confirmed) {
       sfx.playClick();
-      if (editor) {
-        editor.commands.clearContent();
-      }
-      onUpdateCharacter({ ...character, notes: '' });
+      editor?.commands.clearContent(false);
+      onUpdateNotes(character.id, '');
     }
   };
 
   const handleRawNotesChange = (newNotes: string) => {
-    onUpdateCharacter({ ...character, notes: newNotes });
-    if (editor) {
-      editor.commands.setContent(newNotes);
-    }
+    editor?.commands.setContent(newNotes, { emitUpdate: false });
+    onUpdateNotes(character.id, newNotes);
   };
 
   const wordCount = (character.notes || '').trim() ? (character.notes || '').trim().split(/\s+/).length : 0;
@@ -588,10 +508,10 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
         {/* Footer info bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 px-1 pt-2 border-t border-zinc-800/60">
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1 text-emerald-400 font-medium">
+            {saved && <span className="flex items-center gap-1 text-emerald-400 font-medium">
               <Check size={12} />
-              {lang === 'ru' ? 'Автосохранение активно' : 'Autosaved'}
-            </span>
+              {lang === 'ru' ? 'Автосохранение активно' : 'Autosave enabled'}
+            </span>}
             <span>
               {lang === 'ru' ? `Слов: ${wordCount}` : `Words: ${wordCount}`}
             </span>

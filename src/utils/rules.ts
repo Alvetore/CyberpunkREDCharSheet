@@ -44,10 +44,22 @@ export function injuryDeathPenalty(character: Character): number {
 export function skillBase(character: Character, skillId: string): number {
   const skill = character.skills.find(item => item.id === skillId);
   if (!skill) return 0;
+  return skillParts(character, skill).reduce((sum, part) => sum + part.value, 0);
+}
+
+export function skillParts(character: Character, skill: Character['skills'][number], lang: 'ru'|'en' = 'ru') {
+  const skillId = skill.id;
   const level = skillId === 'martial_arts' ? martialArtsLevel(character) : skill.level;
-  let penalty = woundPenalty(character) + injuryActionPenalty(character);
-  if (['brawling', 'melee_weapon', 'martial_arts'].includes(skillId) && character.criticalInjuries.some(item => item.isActive && item.location === 'body' && item.rollNumber === 9)) penalty -= 2;
-  return effectiveStat(character, skill.stat) + level + getRoleSkillBonus(character, skillId).bonus + penalty;
+  const role = getRoleSkillBonus(character, skillId);
+  const ru = lang === 'ru';
+  const hand = ['brawling', 'melee_weapon', 'martial_arts'].includes(skillId) && character.criticalInjuries.some(item => item.isActive && item.location === 'body' && item.rollNumber === 9);
+  return [
+    {label:skill.stat, value:effectiveStat(character, skill.stat)},
+    {label:ru?'Навык':'Skill', value:level},
+    {label:(ru?role.badgeRu:role.badgeEn).replace(/\s*\+\d+$/, ''), value:role.bonus},
+    {label:ru?'Ранение':'Wound', value:woundPenalty(character)},
+    {label:ru?'Травмы':'Injuries', value:injuryActionPenalty(character) - (hand ? 2 : 0)},
+  ].filter((part,index) => index < 2 || part.value !== 0);
 }
 
 export function martialArtsLevel(character: Character): number {

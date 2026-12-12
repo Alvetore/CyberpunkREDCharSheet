@@ -1,11 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Character, Weapon, ArmorItem, CyberwareItem } from '../types/character';
+import { Character } from '../types/character';
 import { Language } from '../locales/i18n';
 import { sfx } from '../utils/audio';
-import { initializeCyberware } from '../utils/rules';
-import { addGearToInventory, gearErrorMessage, gearPrice } from '../utils/gear';
-import { addVehicleToGarage, vehicleErrorMessage, vehicleFromCatalog, availableVehicleUpgrades, installVehicleUpgrade, vehicleUpgradeErrorMessage } from '../utils/vehicles';
-import { stowArmor, isGrenadeWeapon, isSameGrenadeType, mergeGrenadeStack } from '../utils/backpack';
+import { availableVehicleUpgrades } from '../utils/vehicles';
+import { gearPrice } from '../utils/gear';
+import { checkout,previewImplant,sourceOf,type UnifiedShopItem,type OrderLine } from '../utils/shop';
 import { 
   DATAPOOL_WEAPONS, 
   DATAPOOL_ARMORS, 
@@ -54,22 +53,6 @@ interface DataPoolShopModalProps {
 
 type ShopTab = 'all' | 'weapons' | 'armor' | 'cyberware' | 'gear' | 'vehicles';
 
-interface UnifiedShopItem {
-  id: string;
-  originalId: string;
-  name: string;
-  type: 'weapon' | 'armor' | 'cyberware' | 'gear' | 'vehicle' | 'vehicle_upgrade';
-  categoryLabel: string;
-  costEb: number;
-  description: string;
-  weaponData?: CatalogWeaponItem;
-  armorData?: CatalogArmorItem;
-  cyberwareData?: CatalogCyberwareItem;
-  gearData?: CatalogGearItem;
-  vehicleData?: CatalogVehicleItem;
-  vehicleUpgradeData?: CatalogVehicleUpgrade;
-}
-
 export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
   isOpen,
   onClose,
@@ -87,6 +70,17 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [purchaseSuccessMessage, setPurchaseSuccessMessage] = useState<string | null>(null);
   const [vehicleUpgradeTargets, setVehicleUpgradeTargets] = useState<Record<string, string>>({});
+  const ru=lang==='ru';
+  const [cart,setCart]=useState<OrderLine[]>([]);
+  const [compare,setCompare]=useState<UnifiedShopItem[]>([]);
+  const [maxPrice,setMaxPrice]=useState('');
+  const [source,setSource]=useState('');
+  const [affordable,setAffordable]=useState(false);
+  const [compatible,setCompatible]=useState(false);
+  const [wished,setWished]=useState(false);
+  const [review,setReview]=useState(false);
+  const wishlist=character.wishlist??[];
+  const total=isFreeMode?0:cart.reduce((sum,row)=>sum+row.item.costEb,0);
 
   const [prevCat, setPrevCat] = useState(initialCategory);
   if (initialCategory !== prevCat) {
@@ -197,6 +191,11 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
     return list;
   }, [lang, isOpen]);
 
+  const sources=useMemo(()=>Array.from(new Set(allItems.map(sourceOf))).sort(),[allItems]);
+  const previews=useMemo(()=>new Map(allItems.flatMap(item=>
+    item.cyberwareData&&(compatible||expandedItemId===item.id||compare.some(i=>i.id===item.id))?
+      [[item.id,previewImplant(character,item.cyberwareData,lang)] as const]:[]
+  )),[allItems,compatible,expandedItemId,compare,character,lang]);
   // Filtered and sorted items
   const filteredItems = useMemo(() => {
     if (!isOpen) return [];
@@ -224,13 +223,21 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
         if (!matchesName && !matchesDesc && !matchesCat) return false;
       }
 
+      if(maxPrice!==''&&item.costEb>Number(maxPrice))return false;
+      if(affordable&&item.costEb>character.cashEb)return false;
+      if(source&&sourceOf(item)!==source)return false;
+      if(wished&&!wishlist.includes(item.id))return false;
+      if(compatible) {
+        if(item.cyberwareData)return previews.get(item.id)?.compatible===true;
+        if(item.vehicleUpgradeData)return character.vehicles?.some(v=>availableVehicleUpgrades(character,v).some(u=>u.id===item.originalId));
+      }
       return true;
     }).sort((a, b) => {
       if (sortBy === 'price_asc') return a.costEb - b.costEb;
       if (sortBy === 'price_desc') return b.costEb - a.costEb;
       return 0;
     });
-  }, [allItems, activeTab, vehicleSubFilter, gearSubFilter, searchQuery, sortBy]);
+  }, [allItems, activeTab, vehicleSubFilter, gearSubFilter, searchQuery, sortBy,maxPrice,affordable,source,wished,character,compatible,previews]);
 
   if (!isOpen) return null;
 
@@ -240,150 +247,24 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
     onUpdateCharacter({ ...character, cashEb: updatedCash });
   };
 
-  const handleBuyItem = (item: UnifiedShopItem) => {
-    const finalPrice = isFreeMode ? 0 : item.costEb;
-
-    if (!isFreeMode && character.cashEb < item.costEb) {
-      alert(lang === 'ru' ? 'Недостаточно евродолларов!' : 'Not enough Eurodollars!');
-      return;
-    }
-
+  const purchase = (lines:OrderLine[]) => {
+    const result=checkout(character,lines,isFreeMode,lang);
+    if(typeof result==='string'){alert(result);return false;}
+    onUpdateCharacter(result);
     sfx.playCritSuccess();
-
-    let updatedChar = { ...character };
-    updatedChar.cashEb = Math.max(0, character.cashEb - finalPrice);
-
-    if (item.type === 'weapon' && item.weaponData) {
-      if (isGrenadeWeapon(item.weaponData)) {
-        const existingGrenade = updatedChar.weapons.find(
-          w => w.isEquipped !== false && !w.sourceCyberwareId && isSameGrenadeType(w, item.weaponData!)
-        );
-        if (existingGrenade) {
-          const addedAmmo = item.weaponData.magCapacity || item.weaponData.currentAmmo || 1;
-          updatedChar.weapons = updatedChar.weapons.map(w =>
-            w.id === existingGrenade.id ? { ...w, ...mergeGrenadeStack(existingGrenade, addedAmmo, addedAmmo) } : w
-          );
-        } else {
-          const newWeap: Weapon = {
-            ...item.weaponData,
-            id: 'weap-dp-' + crypto.randomUUID(),
-            catalogId: item.weaponData.id,
-            name: item.weaponData.name,
-            category: item.weaponData.category,
-            damage: item.weaponData.damage,
-            standardRof: item.weaponData.standardRof,
-            magCapacity: item.weaponData.magCapacity,
-            currentAmmo: item.weaponData.magCapacity,
-            ammoType: item.weaponData.ammoType,
-            concealable: item.weaponData.concealable,
-            notes: item.weaponData.notes,
-            skillId: item.weaponData.skillId,
-            isEquipped: true
-          };
-          updatedChar.weapons = [...updatedChar.weapons, newWeap];
-        }
-      } else {
-        const newWeap: Weapon = {
-          ...item.weaponData,
-          id: 'weap-dp-' + crypto.randomUUID(),
-          catalogId: item.weaponData.id,
-          name: item.weaponData.name,
-          category: item.weaponData.category,
-          damage: item.weaponData.damage,
-          standardRof: item.weaponData.standardRof,
-          magCapacity: item.weaponData.magCapacity,
-          currentAmmo: item.weaponData.magCapacity,
-          ammoType: item.weaponData.ammoType,
-          concealable: item.weaponData.concealable,
-          notes: item.weaponData.notes,
-          skillId: item.weaponData.skillId
-        };
-        updatedChar.weapons = [...updatedChar.weapons, newWeap];
-      }
-    } else if (item.type === 'armor' && item.armorData) {
-      const newArmor: ArmorItem = {
-        ...item.armorData,
-        id: 'armor-dp-' + crypto.randomUUID(),
-        catalogId: item.armorData.id,
-        name: item.armorData.name,
-        location: item.armorData.location,
-        spMax: item.armorData.spMax,
-        spCurrent: item.armorData.spMax,
-        penalty: item.armorData.penalty,
-        notes: item.armorData.notes
-      };
-
-      updatedChar = stowArmor(updatedChar, newArmor.location, lang);
-      if (newArmor.location === 'head') {
-        updatedChar.armor = { ...updatedChar.armor, head: newArmor };
-      } else if (newArmor.location === 'body') {
-        updatedChar.armor = { ...updatedChar.armor, body: newArmor };
-      } else if (newArmor.location === 'shield') {
-        updatedChar.armor = { ...updatedChar.armor, shield: newArmor };
-      }
-    } else if (item.type === 'cyberware' && item.cyberwareData) {
-      const newCyber: CyberwareItem = {
-        ...item.cyberwareData,
-        id: 'cyber-dp-' + crypto.randomUUID(),
-        catalogId: item.cyberwareData.id,
-        name: item.cyberwareData.name,
-        category: item.cyberwareData.category,
-        installLocation: item.cyberwareData.installLocation,
-        humanityCost: item.cyberwareData.humanityCost,
-        humanityLoss: item.cyberwareData.humanityCost,
-        isInstalled: false,
-        description: item.cyberwareData.description
-      };
-      updatedChar.cyberware = [...updatedChar.cyberware, initializeCyberware(newCyber)];
-
-      // Purchase creates inventory. Installation allocates slots and deducts HL separately.
-    } else if (item.type === 'gear' && item.gearData) {
-      // Check if gear with same name exists
-      const result = addGearToInventory(character, item.gearData, 1, !isFreeMode);
-      if (!result.character) { alert(gearErrorMessage(result.error!, lang)); return; }
-      updatedChar.gear = result.character.gear;
-      updatedChar.cashEb = result.character.cashEb;
-    } else if (item.type === 'vehicle' && item.vehicleData) {
-      const result = addVehicleToGarage(character, vehicleFromCatalog(item.vehicleData, lang), !isFreeMode);
-      if (!result.character) { alert(vehicleErrorMessage(result.error!, lang)); return; }
-      updatedChar.vehicles = result.character.vehicles;
-      updatedChar.cashEb = result.character.cashEb;
-    } else if (item.type === 'vehicle_upgrade' && item.vehicleUpgradeData) {
-      const upgrade = item.vehicleUpgradeData;
-      const compatible = (updatedChar.vehicles ?? []).filter(vehicle =>
-        availableVehicleUpgrades(updatedChar, vehicle).some(candidate => candidate.id === upgrade.id));
-      const requested = vehicleUpgradeTargets[item.id];
-      const targetId = compatible.some(vehicle => vehicle.id === requested) ? requested : compatible[0]?.id;
-      if (!targetId) {
-        alert(lang === 'ru' ? 'Сначала купите или добавьте совместимый транспорт.' : 'Buy or add a compatible vehicle first.');
-        return;
-      }
-      const result = installVehicleUpgrade(updatedChar, targetId, upgrade, false, lang);
-      if (!result.character) {
-        alert(vehicleUpgradeErrorMessage(result.error!, lang));
-        return;
-      }
-      updatedChar = result.character;
-    }
-
-    onUpdateCharacter(updatedChar);
-
-    setPurchaseSuccessMessage(
-      lang === 'ru'
-        ? `Куплено: "${item.name}" (-${finalPrice} eb)`
-        : `Purchased: "${item.name}" (-${finalPrice} eb)`
-    );
-
+    setPurchaseSuccessMessage((ru?'Куплено · ':'Purchased · ')+lines.map(l=>l.item.name).join(', ')+' (−'+(character.cashEb-result.cashEb)+' eb)');
+    return true;
   };
+  const handleBuyItem = (item:UnifiedShopItem,target?:string) => purchase([{item,target}]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-zinc-900 border border-red-900/80 rounded-xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div role="dialog" aria-modal="true" aria-label="DataPool" className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-zinc-900 border border-red-900/80 rounded-xl w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-y-auto">
         
         {/* Top Header */}
         <div className="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-red-950/60 border border-red-600 rounded text-red-500">
+            <div className="hidden sm:block p-2 bg-red-950/60 border border-red-600 rounded text-red-500">
               <ShoppingCart size={20} />
             </div>
             <div>
@@ -391,11 +272,11 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                 <h2 className="font-orbitron font-bold text-base sm:text-lg text-red-500 uppercase tracking-wider">
                   {lang === 'ru' ? 'Рынок Найт-Сити · DataPool' : 'Night Market · DataPool'}
                 </h2>
-                <span className="text-[10px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded font-mono">
+                <span className="hidden sm:inline text-[10px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded font-mono">
                   {lang === 'ru' ? '500+ предметов' : '500+ items'}
                 </span>
               </div>
-              <span className="text-[11px] text-zinc-400">
+              <span className="hidden sm:block text-[11px] text-zinc-400">
                 {lang === 'ru'
                   ? 'Каталог снаряжения, оружия, брони и имплантов из датапула CPR'
                   : 'Official catalog of gear, weapons, armor and implants'}
@@ -472,7 +353,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
         {purchaseSuccessMessage && (
           <div role="status" aria-live="polite" className="bg-emerald-950 border-b border-emerald-800 px-4 py-2 flex items-center gap-2 text-xs text-emerald-300 animate-fade-in">
             <Check size={14} className="text-emerald-400 shrink-0" />
-            <span className="font-semibold">{purchaseSuccessMessage}</span>
+            <span className="font-semibold line-clamp-2">{purchaseSuccessMessage}</span>
           </div>
         )}
 
@@ -647,7 +528,21 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
         </div>
 
         {/* Items List Content */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+        <div className="flex-1 min-h-48 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+          <details className="text-sm border border-zinc-700 rounded p-2">
+            <summary className="cursor-pointer">{ru?'Фильтры и избранное':'Filters and wishlist'} · {filteredItems.length}</summary>
+            <div className="flex flex-wrap gap-3 items-center mt-2">
+              <input type="number" min={0} className="bg-zinc-950 w-32 p-2 rounded" placeholder={ru?'До, eb':'Max eb'} value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}/>
+              <select aria-label={ru?'Источник':'Source'} className="bg-zinc-950 p-2 rounded max-w-full" value={source} onChange={e=>setSource(e.target.value)}>
+                <option value="">{ru?'Все источники':'All sources'}</option>
+                {sources.map(s=><option key={s}>{s}</option>)}
+              </select>
+              <label><input type="checkbox" checked={affordable} onChange={e=>setAffordable(e.target.checked)}/> {ru?'По карману':'Affordable'}</label>
+              <label><input type="checkbox" checked={compatible} onChange={e=>setCompatible(e.target.checked)}/> {ru?'Совместимые импланты и улучшения':'Compatible implants and upgrades'}</label>
+              <label><input type="checkbox" checked={wished} onChange={e=>setWished(e.target.checked)}/> {ru?'Избранное':'Wishlist'} ({wishlist.length})</label>
+              <button className="underline" onClick={()=>{setMaxPrice('');setSource('');setWished(false);setCompatible(false);setAffordable(false);}}>{ru?'Сбросить':'Reset'}</button>
+            </div>
+          </details>
           {filteredItems.length === 0 ? (
             <div className="text-center py-12 text-zinc-500 space-y-2">
               <Package size={36} className="mx-auto text-zinc-600" />
@@ -850,14 +745,27 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                       </div>
                     )}
 
-                    {/* Buy Action Button */}
+                      {isExpanded&&previews.has(item.id)&&<p className="my-2 text-sm text-cyan-500">
+                        {ru?'Пример установки · ':'Installation preview · '}{previews.get(item.id)?.text}
+                      </p>}
+                      <div className="flex flex-wrap gap-2 text-xs mt-2">
+                        <button className="border rounded p-2 aria-pressed:text-yellow-500" aria-label={(ru?'В избранное ':'Wishlist ')+item.name}
+                          aria-pressed={wishlist.includes(item.id)} onClick={()=>onUpdateCharacter({...character,wishlist:wishlist.includes(item.id)?
+                            wishlist.filter(id=>id!==item.id):[...wishlist,item.id]})}>★</button>
+                        <button className="border border-zinc-700 p-2 rounded aria-pressed:text-cyan-500 disabled:opacity-40"
+                          aria-pressed={compare.some(i=>i.id===item.id)} disabled={compare.length>=2&&!compare.includes(item)}
+                          onClick={()=>setCompare(compare.includes(item)?compare.filter(i=>i!==item):[...compare,item])}>{ru?'Сравнить':'Compare'}</button>
+                        <button className="border border-zinc-700 p-2 rounded disabled:opacity-40" disabled={item.type==='vehicle_upgrade'&&!selectedVehicleId}
+                          onClick={()=>setCart([...cart,{item,target:selectedVehicleId}])}>{ru?'+ В корзину':'+ Cart'}</button>
+                      </div>
+                      {/* Buy Action Button */}
                     <div className="pt-2 border-t border-zinc-900 flex items-center justify-between gap-2 mt-2">
                       <span className="text-[10px] text-zinc-500 font-mono">
                         {item.type === 'cyberware' && item.cyberwareData?.humanityCost ? `${lang === 'ru' ? 'При установке:' : 'On installation:'} -${item.cyberwareData.humanityCost} HL` : ''}
                       </span>
 
                       <button
-                        onClick={() => handleBuyItem(item)}
+                        onClick={() => handleBuyItem(item,selectedVehicleId)}
                         disabled={!canBuy}
                         className={`flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded text-xs font-bold font-orbitron uppercase tracking-wider transition ${
                           canBuy
@@ -876,6 +784,32 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
           )}
         </div>
 
+        {(cart.length>0||compare.length>0)&&<button className="sticky bottom-0 bg-red-700 text-white text-sm p-2 font-semibold" onClick={()=>setReview(true)}>
+          {ru?'Корзина':'Cart'} ({cart.length}) · {total} eb　{ru?'Сравнение':'Compare'} ({compare.length}/2)
+        </button>}
+        {review&&<div className="absolute inset-0 bg-black/80 z-10 grid place-items-center p-3">
+          <section className="bg-zinc-900 p-4 rounded-lg max-w-2xl w-full max-h-[90dvh] overflow-y-auto text-sm space-y-4">
+            <button className="underline p-2" onClick={()=>setReview(false)}>← {ru?'В магазин':'Back to shop'}</button>
+            {compare.length>0&&<div className="grid grid-cols-2 gap-3">
+              {compare.map(i=><article key={i.id} className="min-w-0 break-words space-y-2 border border-zinc-700 rounded p-2">
+                <b>{i.name}</b><p>{i.categoryLabel} · {sourceOf(i)}</p>
+                <strong className="text-amber-500">{gearPrice(i.gearData??i,lang)}</strong>
+                {i.armorData&&<p>SP {i.armorData.spMax} · {i.armorData.penalty}</p>}
+                {i.vehicleData&&<p>SDP {i.vehicleData.sdpMax} · SP {i.vehicleData.armorSp??0}</p>}
+                <p>{previews.get(i.id)?.text}</p><p>{i.description}</p>
+                <button className="underline" onClick={()=>setCompare(compare.filter(v=>v!==i))}>{ru?'Убрать':'Remove'}</button>
+              </article>)}
+            </div>}
+            <h3 className="font-bold">{ru?'Корзина':'Cart'} · {total} eb</h3>
+            {cart.map(({item,target},i)=><div key={i} className="flex items-center justify-between gap-2">
+              <span>{item.name} {target&&' · '+character.vehicles?.find(v=>v.id===target)?.name} · {isFreeMode?0:item.costEb} eb</span>
+              <button className="p-2 underline" onClick={()=>setCart(cart.filter((_,idx)=>idx!==i))}>{ru?'Убрать':'Remove'}</button>
+            </div>)}
+            <p>{ru?'Наличные':'Cash'} {character.cashEb} → {character.cashEb-total} eb</p>
+            <button className="bg-red-600 text-white rounded p-3 disabled:opacity-40" disabled={!cart.length||total>character.cashEb}
+              onClick={()=>{if(purchase(cart)){setCart([]);setReview(false);}}}>{ru?'Оформить заказ':'Checkout'}</button>
+          </section>
+        </div>}
         {/* Footer */}
         <div className="bg-zinc-950 px-4 py-2.5 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
           <div className="flex items-center gap-1 text-[11px]">

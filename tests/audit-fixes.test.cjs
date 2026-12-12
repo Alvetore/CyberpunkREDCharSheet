@@ -130,6 +130,89 @@ test('audit: DataPoolShopModal syncs activeTab with initialCategory', () => {
   assert.ok(weaponTabBtn.props.className.includes('bg-red-600'));
 });
 
+test('malformed recovery skips to the last good backup even after edits and a reload', () => {
+  const key = 'cpr_characters_v1';
+  const backup = JSON.stringify([createEmptyCharacter('Original')]);
+  for (const damaged of ['{"broken":', '[null]']) {
+    memory.clear();
+    memory.set(key, damaged);
+    memory.set('cpr_characters_previous_v1', backup);
+    const snapshot = storage.readCharacterSnapshot();
+    const saved = storage.writeCharacterSnapshot(snapshot.characters, snapshot.raw);
+    assert.equal(saved.status, 'saved');
+    assert.equal(storage.saveCharactersToStorage([createEmptyCharacter('New')]), true);
+    storage.loadStoredCharacters();
+    assert.equal(memory.get('cpr_characters_recovery_v1'), damaged);
+    assert.equal(memory.get('cpr_characters_previous_v1'), backup);
+    assert.equal(storage.restorePreviousCharacters()[0].name, 'Original');
+  }
+});
+
+test('a failed restore retains the original and the previous collection', () => {
+  const { App } = load('src/App.tsx');
+  global.window = { confirm: () => true };
+  const backup = JSON.stringify([createEmptyCharacter('Restore me')]);
+  memory.set('cpr_characters_recovery_v1', '[bad');
+  memory.set('cpr_characters_previous_v1', backup);
+  const view = mount(App, {});
+  const original = global.localStorage.setItem;
+  global.localStorage.setItem = () => { throw new Error('quota'); };
+  try { button(view.render(), 'Восстановить предыдущую коллекцию').props.onClick(); }
+  finally { global.localStorage.setItem = original; }
+  assert.equal(memory.get('cpr_characters_recovery_v1'), '[bad');
+  assert.equal(memory.get('cpr_characters_previous_v1'), backup);
+  assert.match(label(view.render()), /Не удалось сохранить/);
+});
+
+test('a stale snapshot cannot resurrect a deleted character or rotate the backup', () => {
+  const initial = [createEmptyCharacter('Alpha'), createEmptyCharacter('Bravo')];
+  const first = storage.writeCharacterSnapshot(initial, null);
+  const second = storage.writeCharacterSnapshot(initial.slice(1), first.raw);
+  assert.equal(second.status, 'saved');
+  initial[0].name = 'Old tab';
+  assert.equal(storage.writeCharacterSnapshot(initial, first.raw).status, 'conflict');
+  assert.equal(memory.get('cpr_characters_v1'), second.raw);
+  assert.equal(memory.get('cpr_characters_previous_v1'), first.raw);
+});
+
+test('merging a backup opens the imported copy when its original ID is already in use', () => {
+  const { App } = load('src/App.tsx');
+  global.window = { confirm: () => false };
+  const c = createEmptyCharacter('Original');
+  storage.saveCharactersToStorage([c]);
+  const view = mount(App, {});
+  const header = () => nodes(view.render(), n => n.type === Header)[0].props;
+  header().onImportCharacter(JSON.stringify([{ ...c, name: 'Copy' }]));
+  assert.notEqual(header().activeChar.id, c.id);
+  assert.equal(header().activeChar.name, 'Copy');
+  assert.equal(header().characters[0].name, 'Original');
+});
+
+test('losing BODY from effects, removal or deletion keeps the whole collection exportable', () => {
+  const { App } = load('src/App.tsx');
+  const graft = load('src/data/datapoolCatalog.ts').DATAPOOL_CYBERWARE.find(item => item.id === 'cat-cyber-66');
+  const c = createEmptyCharacter('Alpha');
+  c.cyberware.push({ ...graft, id: 'myGraft', isInstalled: false });
+  const installed = cyber.installCyberware(c, 'myGraft', ['body:internal']).character;
+  installed.hpCurrent = rules.maxHP(installed);
+  assert.equal(installed.hpCurrent, 45);
+  const removed = cyber.uninstallCyberware(installed, 'myGraft');
+  for (const updated of [
+    { ...installed, automaticCyberwareEffects: false },
+    removed,
+    { ...removed, cyberware: removed.cyberware.filter(item => item.id !== 'myGraft') },
+  ]) {
+    storage.saveCharactersToStorage([installed, createEmptyCharacter('Bravo')]);
+    const view = mount(App, {});
+    nodes(view.render(), n => n.type === StatsSection)[0].props.onUpdateCharacter(updated);
+    const saved = storage.parseImportedJson(memory.get('cpr_characters_v1'));
+    assert.equal(saved.length, 2);
+    assert.equal(saved[0].hpCurrent, 40);
+    assert.equal(rules.maxHP(saved[0]), 40);
+    assert.equal(saved[1].name, 'Bravo');
+  }
+});
+
 test('audit: SectionNav survives when localStorage is blocked or throws', () => {
   global.localStorage = {
     getItem() { throw new Error('SecurityError: Access Denied'); },
@@ -232,7 +315,7 @@ test('audit: therapy rejects treatment when cash is insufficient for fee', () =>
   // Core p.229: a successful Medtech check is required before payment is taken.
   const checkInput = nodes(view.render(), n => n.type === 'input' && n.props['aria-label'] === 'Medtech check result')[0];
   assert.ok(checkInput);
-  checkInput.props.onChange({ target: { value: '15' } });
+  checkInput.props.onChange({ target: { value: '16' } });
 
   // Standard therapy costs 500 eb, character has 100 eb
   const therapyBtn = nodes(view.render(), n => n.type === 'button' && n.props.onClick?.toString().includes('executeTherapy'))[0];
@@ -266,13 +349,21 @@ test('audit: therapy applies only after a passing Medtech check at the matching 
   const extremeButton = () => nodes(view.render(), n => n.type === 'button' && n.props.onClick?.toString().includes('executeTherapy'))[1];
 
   assert.equal(standardButton().props.disabled, true, 'No check yet');
-  checkInput().props.onChange({ target: { value: '14' } });
+  checkInput().props.onChange({ target: { value: '15' } });
   assert.equal(standardButton().props.disabled, true, 'DV15 not met');
   standardButton().props.onClick();
   assert.equal(updated, null);
   assert.match(alertMessage, /Medtech check failed: DV15/);
 
-  checkInput().props.onChange({ target: { value: '15' } });
+  checkInput().props.onChange({ target: { value: '17' } });
+  assert.equal(extremeButton().props.disabled, true);
+  extremeButton().props.onClick();
+  assert.equal(updated, null);
+  assert.match(alertMessage, /Medtech check failed: DV17/);
+  checkInput().props.onChange({ target: { value: '18' } });
+  assert.equal(extremeButton().props.disabled, false);
+
+  checkInput().props.onChange({ target: { value: '16' } });
   assert.equal(standardButton().props.disabled, false);
   assert.equal(extremeButton().props.disabled, true, 'DV17 not met');
   standardButton().props.onClick();

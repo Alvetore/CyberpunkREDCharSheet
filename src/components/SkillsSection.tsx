@@ -237,9 +237,18 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
   dualTerms
 }) => {
   const t = translations[lang];
-  const [selectedCategory, setSelectedCategory] = useState<'all' | SkillCategory>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [trainedOnly, setTrainedOnly] = useState(false);
+  const filterKey = 'cpr_skills:' + character.id;
+  const [filters] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(filterKey) || '{}'); } catch { return {}; }
+  });
+  const [selectedCategory, setSelectedCategory] = useState<'all' | SkillCategory>(
+    CATEGORY_MAP.find(c=>c.key===filters?.category)?.key ?? 'all');
+  const [searchQuery, setSearchQuery] = useState<string>(typeof filters?.query==='string'?filters.query:'');
+  const [trainedOnly, setTrainedOnly] = useState(filters?.trained===true);
+  React.useEffect(() => {
+    try { sessionStorage.setItem(filterKey,JSON.stringify({category:selectedCategory,query:searchQuery,trained:trainedOnly})); }
+    catch { /* filters still work in memory */ }
+  },[filterKey,selectedCategory,searchQuery,trainedOnly]);
   const [showAddCustom, setShowAddCustom] = useState(false);
 
   // Count skills with training (rank > 0 or active role bonus)

@@ -59,6 +59,39 @@ function validArmor(value: unknown): boolean {
     && optionalFields(value, {catalogId:text,sourceUrl:text,costEb:nonnegative,notes:text});
 }
 
+function validDossier(value:unknown) {
+  if(!isRecord(value))return false;
+  const rows=(list:unknown,valid:(row:Record<string,unknown>)=>boolean)=>
+    Array.isArray(list)&&list.length<=300&&list.every(row=>isRecord(row)&&text(row.id)&&row.id!==''&&valid(row))
+      &&new Set(list.map(row=>row.id)).size===list.length;
+  if(!rows(value.contacts,c=>text(c.name)&&text(c.details)&&['ally','enemy','contact','organization'].includes(c.kind as string)))return false;
+  const contacts=new Set((value.contacts as {id:string}[]).map(c=>c.id));
+  return rows(value.missions,m=>text(m.title)&&text(m.details)&&boolean(m.done)&&(m.contact===undefined||text(m.contact)&&contacts.has(m.contact)))
+    &&rows(value.timeline,t=>text(t.date)&&text(t.text))
+    &&Array.isArray(value.progress)&&value.progress.length<=300&&value.progress.every(p=>
+      isRecord(p)&&finite(p.at)&&Number.isSafeInteger(p.delta)&&text(p.reason));
+}
+
+function validRoll(r: unknown) {
+  const dice = (xs:unknown) => Array.isArray(xs) && xs.every(finite);
+  return isRecord(r) && text(r.id) && finite(r.timestamp) && text(r.title) && finite(r.total) && text(r.summary)
+    && ['skill','stat','attack','damage','death_save','custom','initiative','net'].includes(r.type as string)
+    && optionalFields(r,{
+      d10Result:finite,explodedD10s:dice,critFailD10:finite,diceTotal:finite,baseVal:finite,
+      luckSpent:finite,targetDv:finite,margin:finite,bonusDamage:finite,rawDamage:finite,
+      isSuccess:boolean,isCritSuccess:boolean,isCritFail:boolean,isCritInjury:boolean,damageDice:dice,
+      modifiers:xs=>Array.isArray(xs)&&xs.every(m=>isRecord(m)&&text(m.name)&&finite(m.val))
+    });
+}
+
+function validEntry(e:unknown) {
+  return isRecord(e) && finite(e.at) && text(e.title)
+    && ['start','end','note','roll','change','undo','action'].includes(e.kind as string)
+    && (e.kind==='roll' ? validRoll(e.roll) : e.roll===undefined)
+    && optionalFields(e,{session:text,changes:xs=>Array.isArray(xs)&&xs.length<=8&&xs.every(x=>
+      isRecord(x)&&finite(x.before)&&finite(x.after)&&['hpCurrent','cashEb','bankEb','luckCurrent','humanityCurrent','ip','head','body'].includes(x.resource as string))});
+}
+
 export function isCharacter(value: unknown): value is Character {
   if (!isRecord(value)) return false;
   const template = createEmptyCharacter('Validation');
@@ -80,6 +113,16 @@ export function isCharacter(value: unknown): value is Character {
   }
   if (!matches(value, required)) return false;
   const character = value as unknown as Character;
+  if (!optionalFields(value, {
+    session:text, journal:xs=>Array.isArray(xs)&&xs.length<=350&&xs.every(validEntry),
+    ip:n=>nonnegative(n)&&Number.isSafeInteger(n),
+    dossier:validDossier,accent:v=>text(v)&&/^#[0-9a-f]{6}$/i.test(v),
+    favorites: ids => Array.isArray(ids) && ids.length <= 100 && ids.every(text) && new Set(ids).size===ids.length,
+    wishlist:ids=>Array.isArray(ids)&&ids.every(text)&&new Set(ids).size===ids.length,
+    shortcuts: rows => Array.isArray(rows) && rows.length <= 50 && rows.every(row =>
+      isRecord(row) && text(row.id) && row.id!=='' && text(row.name) && optionalFields(row, {base:Number.isSafeInteger}))
+      && new Set(rows.map(row=>row.id)).size===rows.length,
+  })) return false;
   if (!optionalFields(character.roleAbilities.solo as unknown as Record<string,unknown>, {fumbleRecovery:n=>n===0||n===4})) return false;
   if (!optionalFields(character.roleAbilities as unknown as Record<string,unknown>, {
     exec:exec => isRecord(exec) && Array.isArray(exec.members) && exec.members.length<=30 && new Set(exec.members.map(m=>isRecord(m)?m.id:undefined)).size===exec.members.length && exec.members.every(m=>isRecord(m)&&text(m.id)&&text(m.name)&&text(m.specialty)&&finite(m.loyalty)&&Number.isInteger(m.loyalty)),
@@ -93,6 +136,7 @@ export function isCharacter(value: unknown): value is Character {
   })) return false;
   if (!character.gear.every(item => optionalFields(item as unknown as Record<string,unknown>, { catalogId:text,sourceUrl:text,priceLabel:text,billingPeriod:period => period === 'monthly', wornOn:site => ['eyes','ears','left-arm','right-arm'].includes(site as string) }))) return false;
   if (!optionalFields(character.cyberdeck as unknown as Record<string,unknown>, { isOwned:boolean })) return false;
+  if(character.gear.some(g=>g.storage!==undefined&&(!['home','vehicle'].includes(g.storage)||g.wornOn)))return false;
   const wornDevices=character.gear.filter(item=>item.wornOn&&gearCyberwareDevice(item));
   if (new Set(wornDevices.map(item=>item.wornOn)).size!==wornDevices.length || wornDevices.some(item=>item.quantity!==1||!(gearCyberwareDevice(item)!.sites as readonly string[]).includes(item.wornOn!))) return false;
   if (character.cyberware.some(item => !item.id) || character.weapons.some(item => !item.id) || new Set(character.cyberware.map(item => item.id)).size !== character.cyberware.length || new Set(character.weapons.map(item => item.id)).size !== character.weapons.length) return false;

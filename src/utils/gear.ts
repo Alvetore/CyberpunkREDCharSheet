@@ -27,7 +27,7 @@ export function addGearToInventory(character: Character, template: GearItem, qua
   if (!Number.isFinite(total)) return { error: 'price' };
   if (purchase && character.cashEb < total) return { error: 'funds' };
   if (gearCyberwareDevice(template)) return { character:{ ...character, cashEb:character.cashEb - (purchase ? total : 0), gear:[...character.gear,...Array.from({length:quantity},() => ({ ...template,id:'gear-' + crypto.randomUUID(),quantity:1,wornOn:undefined }))] } };
-  const matching = template.catalogId && character.gear.find(item => item.catalogId === template.catalogId && item.name === template.name && item.category === template.category && item.notes === template.notes && item.costEb === template.costEb && item.billingPeriod === template.billingPeriod);
+  const matching = template.catalogId && character.gear.find(item => item.storage===template.storage && item.catalogId === template.catalogId && item.name === template.name && item.category === template.category && item.notes === template.notes && item.costEb === template.costEb && item.billingPeriod === template.billingPeriod);
   const gear = matching
     ? character.gear.map(item => item.id === matching.id ? { ...item, quantity: item.quantity + quantity } : item)
     : [...character.gear, { ...template, id: 'gear-' + crypto.randomUUID(), quantity }];

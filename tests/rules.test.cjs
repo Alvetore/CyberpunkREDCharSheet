@@ -202,7 +202,8 @@ test('2026 errata reaches structured WAA and both Mastiff entries',()=>{
 test('import [] preserves the active collection in the actual App handler',()=>{
   const c=fresh();storage.saveCharactersToStorage([c]);const view=mount(App,{});
   nodes(view.render(),n=>n.type===Header)[0].props.onImportCharacter('[]');
-  assert.equal(view.state.values[0].length,1);assert.equal(view.state.values[0][0].id,c.id);
+  const header=nodes(view.render(),n=>n.type===Header)[0].props;
+  assert.equal(header.characters.length,1);assert.equal(header.activeChar.id,c.id);
 });
 test('role selector preserves earned skills',()=>{
   const c=fresh();c.skills.find(s=>s.id==='handgun').level=10;let updated;
@@ -219,7 +220,7 @@ test('Luck overspend yields neither a bonus roll nor a deduction',()=>{
 test('death save action increments the persistent counter',()=>{
   const c=fresh();c.hpCurrent=0;storage.saveCharactersToStorage([c]);const view=mount(App,{});
   randomSequence([0.2],()=>nodes(view.render(),n=>n.type===StatsSection)[0].props.onRollDeathSave());
-  assert.equal(view.state.values[0][0].deathSavePenalties,1);
+  assert.equal(nodes(view.render(),n=>n.type===Header)[0].props.activeChar.deathSavePenalties,1);
 });
 test('range table chooses a real rifle and passes the Autofire mode',()=>{
   const c=fresh();c.weapons.push({...c.weapons[0],id:'rifle',category:'Assault Rifle',skillId:'shoulder_arms',currentAmmo:25});let captured;
@@ -273,6 +274,14 @@ test('every Streetrat role can finish the real wizard with its complete package'
     button(view.render(),`${role} `).props.onClick();button(view.render(),'6.').props.onClick();
     const complete=button(view.render(),'CREATE CHARACTER');assert.ok(!complete.props.disabled,role);complete.props.onClick();
     assert.equal(created.role,role);assert.ok(isCharacter(created),role);assert.equal(created.skills.find(s=>s.id==='language_cultural').level,4);
+    const implants = CPR_ROLE_PACKAGES[role].equipment.cyberware;
+    assert.equal(created.cyberware.length, implants.length);
+    for (const item of created.cyberware) {
+      assert.ok(item.catalogId && item.isInstalled && item.installedIn?.length, role + ' / ' + item.name);
+    }
+    const loss = implants.reduce((sum, item) => sum + item.hl, 0);
+    assert.equal(calculateHumanityStats(created).totalInstallationHL, loss, role);
+    assert.equal(created.humanityCurrent, created.stats.EMP * 10 - loss, role);
     assert.equal(created.cashEb,500);
     if(role==='Netrunner') {assert.equal(created.programs.length,5);assert.equal(rules.usedDeckSlots(created),5);}
     if(role==='Lawman') assert.equal(created.armor.shield.spCurrent,10);
@@ -282,6 +291,32 @@ test('every Streetrat role can finish the real wizard with its complete package'
       assert.equal(gear.quantity+loaded,original.quantity);
     }
   }
+});
+test('Edgerunner displays the ten rolls used for the ten stats, without an extra row roll', () => {
+  const { label } = require('./helpers.cjs');
+  const view = mount(CharacterWizardModal, {isOpen:true, lang:'en', onClose(){}, onCharacterCreated(){}});
+  button(view.render(), '2.').props.onClick();
+  randomSequence([0.25], () => button(view.render(), 'ROLL 1D10').props.onClick());
+  assert.match(label(view.render()), /Rolled: 3/);
+  button(view.render(), '1.').props.onClick();
+  nodes(view.render(), n => n.type === 'div' && n.props.onClick?.toString().includes("handleSelectMethod('edgerunner')"))[0].props.onClick();
+  button(view.render(), '2.').props.onClick();
+  const roll = button(view.render(), 'ROLL 1D10');
+  const original = Math.random;
+  let count = 0;
+  try {
+    Math.random = () => (++count - 0.5) / 10;
+    roll.props.onClick();
+  } finally { Math.random = original; }
+  assert.equal(count, 10);
+  const tree = view.render();
+  assert.doesNotMatch(label(tree), /Rolled:/);
+  const grid = nodes(tree, n => n.props['aria-live'] === 'polite')[0];
+  const keys = ['INT','REF','DEX','TECH','COOL','WILL','LUCK','MOVE','BODY','EMP'];
+  keys.forEach((key, index) => {
+    const value = CPR_ROLE_PACKAGES.Solo.statTable[index].stats[key];
+    assert.equal(label(grid.props.children[index]).replace(/\s+/g,' ').trim(), key + ' ' + value + ' 1d10 → ' + (index + 1));
+  });
 });
 test('NET cannot install Black ICE beyond the common deck capacity',()=>{
   const c=fresh();c.cyberdeck.slotsMax=1;c.programs=[{...PRESET_PROGRAMS.find(p=>p.name==='Hellhound'),isInstalled:false}];let updates=0;
@@ -327,5 +362,5 @@ test('Attacker activation and attack use a single NET action',()=>{
   nodes(view.render(),n=>n.type===NetrunnerSection)[0].props.onRollProgramAttack(c.programs[0]);
   const history=nodes(view.render(),n=>n.type===DiceRollerModal)[0].props.rollHistory;
   assert.equal(history.length,1);assert.ok(history[0].title.includes('Sword'));assert.equal(history[0].baseVal,5);
-  assert.equal(view.state.values[0][0].programs[0].isActive,false);
+  assert.equal(nodes(view.render(),n=>n.type===Header)[0].props.activeChar.programs[0].isActive,false);
 });
