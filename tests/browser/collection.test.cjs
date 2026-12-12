@@ -156,12 +156,14 @@ test('concurrent writers keep both versions and expose the unsaved copy', async 
 
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
 
-test('Boosty opens independently and remains accessible on the narrow play screen', async t => {
+test('Boosty stays in the top bar and opens independently in both layouts', async t => {
   const p = await openSheet(t);
   const target = 'https://boosty.to/alvetor';
   await p.context().route(target, route => route.fulfill({ contentType: 'text/html', body: 'Boosty' }));
   const link = p.getByRole('link', { name: /Поддержать на Boosty/ });
   assert.equal(await link.innerText(), 'Поддержать');
+  const bar = p.locator('header > div').first();
+  assert.equal(await bar.getByRole('link', { name: /Поддержать на Boosty/ }).count(), 1);
   const popup = p.waitForEvent('popup');
   await link.click();
   const destination = await popup;
@@ -169,12 +171,18 @@ test('Boosty opens independently and remains accessible on the narrow play scree
   assert.equal(await destination.evaluate(() => window.opener), null);
   await destination.close();
   assert.equal(p.url(), origin);
-  await p.setViewportSize({ width: 320, height: 820 });
+  for (const width of [1280, 1152, 1024, 768, 640, 390, 360, 320]) {
+    await p.setViewportSize({ width, height: 820 });
+    assert.ok(await bar.evaluate(el => el.scrollWidth <= el.clientWidth), 'header width ' + width);
+    assert.ok(await link.isVisible());
+  }
   await click(p, 'Игра');
   await link.waitFor();
   const box = await link.boundingBox();
   assert.ok(box.width >= 40 && box.x + box.width <= 320);
   await click(p, 'Лист');
+  assert.ok(await link.isVisible());
+  await p.setViewportSize({ width: 1440, height: 820 });
   assert.equal(await link.innerText(), 'Поддержать');
   await p.emulateMedia({ media: 'print' });
   assert.equal(await link.isVisible(), false);

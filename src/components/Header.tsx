@@ -28,6 +28,7 @@ import {
   TabletSmartphone
 } from 'lucide-react';
 import { UILayoutMode } from '../utils/storage';
+import { SupportLink } from './SupportLink';
 
 interface HeaderProps {
   onPlay?: () => void;
@@ -108,17 +109,17 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="bg-zinc-900 border-b border-red-700/60 sticky top-0 z-30 shadow-lg shadow-black/60 no-print">
       {/* Row 1: Brand & Global App Tools */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-2 min-[360px]:px-3 md:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand Logo & Title */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="bg-red-600 text-black font-black px-2 sm:px-2.5 py-1 text-xs sm:text-base tracking-widest clip-cyber font-orbitron uppercase border-b-2 border-yellow-400">
-            CP-RED
+          <div className="bg-red-600 text-black font-black px-2 sm:px-2.5 py-1 text-[10px]/3 min-[360px]:text-xs sm:text-base text-center tracking-widest clip-cyber font-orbitron uppercase border-b-2 border-yellow-400">
+            CP<span className="hidden min-[360px]:inline">-</span><span className="block min-[360px]:inline">RED</span>
           </div>
-          <div className="hidden lg:block">
-            <h1 className="font-orbitron font-extrabold text-sm sm:text-base md:text-lg tracking-wider text-red-500 uppercase flex items-center gap-1.5">
+          <div className="hidden min-[1152px]:block">
+            <h1 className="font-orbitron font-extrabold text-lg leading-5 tracking-wider text-red-500 uppercase">
               <span>{t.appTitle}</span>
-              <span className="text-xs font-rajdhani font-semibold text-zinc-400 hidden xl:inline">
-                / {t.sheetSubtitle}
+              <span className="text-[11px] leading-4 font-rajdhani font-semibold tracking-normal text-zinc-400 hidden xl:block">
+                {t.sheetSubtitle}
               </span>
             </h1>
           </div>
@@ -126,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: Quick Tools (Wizard, Shop, Dice Roller) + Settings (Desktop) / Hamburger (Mobile) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button type="button" className="px-3 py-2 font-semibold text-sm rounded-md bg-red-600 text-white" onClick={onPlay}>
+          <button type="button" className="px-2 sm:px-3 py-2 font-semibold text-sm rounded-md bg-red-600 text-white" onClick={onPlay}>
             {lang === 'ru' ? 'Игра' : 'Play'}
           </button>
           {/* Character Wizard */}
@@ -136,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenWizard();
             }}
             title={lang === 'ru' ? 'Конструктор персонажа (Point-Buy Wizard по правилам CPR)' : 'Character Creation Wizard (CPR Point-Buy & Fast Dirty)'}
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-red-950/70 hover:bg-red-600 border border-red-700 text-red-300 hover:text-white text-xs font-bold rounded transition font-orbitron min-h-[36px]"
+            className="flex items-center gap-1 px-2 sm:px-3 py-1.5 bg-red-950/70 hover:bg-red-600 border border-red-700 text-red-300 hover:text-white text-xs font-bold rounded transition font-orbitron min-h-[36px] min-w-9 justify-center"
           >
             <Wand2 size={15} className="text-yellow-400 shrink-0" />
             <span className="hidden sm:inline">{lang === 'ru' ? 'Конструктор' : 'Wizard'}</span>
@@ -149,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenShop();
             }}
             title={lang === 'ru' ? 'Магазин DataPool (оружие, броня, импланты, снаряжение)' : 'DataPool Market (Weapons, Armor, Implants, Gear)'}
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-yellow-950/70 hover:bg-yellow-600 border border-yellow-700 text-yellow-300 hover:text-black text-xs font-bold rounded transition font-orbitron shadow-sm min-h-[36px]"
+            className="flex items-center gap-1 px-2 sm:px-3 py-1.5 bg-yellow-950/70 hover:bg-yellow-600 border border-yellow-700 text-yellow-300 hover:text-black text-xs font-bold rounded transition font-orbitron shadow-sm min-h-[36px] min-w-9 justify-center"
           >
             <ShoppingCart size={15} className="text-yellow-400 shrink-0" />
             <span className="hidden sm:inline">{lang === 'ru' ? 'Магазин' : 'Shop'}</span>
@@ -162,7 +163,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenDiceRoller();
             }}
             title={t.tabDice}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider rounded transition font-orbitron shadow-md shadow-red-950 min-h-[36px]"
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider rounded transition font-orbitron shadow-md shadow-red-950 min-h-[36px] min-w-9 justify-center"
           >
             <Dice6 size={16} className="animate-pulse shrink-0" />
             <span className="hidden sm:inline">{t.tabDice}</span>
@@ -264,6 +265,8 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
           </div>
+
+          <SupportLink lang={lang} />
 
           {/* Mobile Menu Hamburger Toggle (Visible on screens < lg) */}
           <button
