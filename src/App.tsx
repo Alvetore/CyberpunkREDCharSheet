@@ -26,6 +26,7 @@ import { effectiveStat, initiativeBase, injuryDeathPenalty, maxHP, netActionBase
 import { syncCyberwareWeapons } from './utils/cyberware';
 
 import { Header } from './components/Header';
+import { SupportLink } from './components/SupportLink';
 import { GameView } from './components/GameView';
 import { Journal } from './components/Journal';
 import { OfflineStatus } from './components/OfflineStatus';
@@ -593,11 +594,14 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
           journal={<Journal c={activeChar} ru={ru} undo={undo} append={append} onSession={toggleSession}
             backupVersion={backupVersion} restore={restoreCopy}/>}
         /> : <>
-        <div className="flex items-center justify-end text-sm gap-2">
+        <div className="flex flex-wrap items-center justify-end text-sm gap-2">
           {undo}
-          <button className="px-3 py-1 border border-zinc-700 rounded" onClick={()=>{setInitialPage('history');navigate(true);}}>
-            {ru?'Журнал сессий':'Session journal'}
-          </button>
+          <div className="flex items-center justify-end gap-2">
+            <button className="px-2.5 min-h-10 border border-zinc-700 hover:bg-zinc-800 rounded" onClick={()=>{setInitialPage('history');navigate(true);}}>
+              {ru?'Журнал сессий':'Session journal'}
+            </button>
+            <SupportLink lang={lang} />
+          </div>
         </div>
         <StatsSection
           character={activeChar}

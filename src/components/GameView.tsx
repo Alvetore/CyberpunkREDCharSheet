@@ -10,6 +10,7 @@ import { charismaticImpactBase, fixerTradingBase, medtechSkills, roleTechnicalBa
 import { calculateHumanityStats } from '../utils/roleUtils';
 import { RoleSection } from './RoleSection';
 import { NotesPanel } from './NotesPanel';
+import { SupportLink } from './SupportLink';
 import { gearCyberwareDevice } from '../utils/gearCyberware';
 
 type Props = {
@@ -189,6 +190,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
       <label className="player"><select aria-label={ru ? 'Персонаж' : 'Character'} value={c.id} onChange={e => onSelect(e.target.value)}>
         {characters.map(char => <option key={char.id} value={char.id}>{char.name} · {char.handle}</option>)}</select>
         <small>{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></label>
+      <SupportLink lang={lang} />
       <button onClick={onSheet}><ArrowLeft size={16} />{ru ? 'Лист' : 'Edit'}</button>
     </div>
     <nav aria-label={ru ? 'Игровые разделы' : 'Play sections'}>{nav.map(({ id, icon: Icon, label }) =>

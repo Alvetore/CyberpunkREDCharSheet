@@ -33,6 +33,51 @@
   clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
 }
 
+.support-link {
+  display: inline-flex;
+  flex: none;
+  color: #ffebd4;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.support-face {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 13px;
+  font: 650 13px/1 system-ui, sans-serif;
+  background: linear-gradient(115deg, #ffae5c, #b94a28 58%, #ff7841);
+}
+.support-face::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: inherit;
+  background: linear-gradient(110deg, #49221a, #251717 65%);
+}
+.support-face .lucide { color: #ffa465; }
+.light .support-link { color: #812c13; }
+.light .support-face::before { background: linear-gradient(110deg, #ffe2cc, #fff7ec); }
+.light .support-face .lucide { color: #aa3914; }
+.support-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.support-link:is(:hover, :focus-visible) { filter: drop-shadow(0 0 7px #ff692e50); }
+.support-link:active { filter: brightness(.9); }
+@media (prefers-reduced-motion: no-preference) {
+  .support-link { transition: filter .18s ease; }
+  .support-face svg { transition: transform .18s ease; }
+  .support-link:is(:hover, :focus-visible) .support-heart { transform: scale(1.13); }
+  .support-link:is(:hover, :focus-visible) .lucide { transform: translate(1px, -1px); }
+}
+@media (max-width: 580px) {
+  .game-top .support-face { width: 42px; min-height: 42px; padding: 0; }
+  .game-top .support-face > :not(.support-heart) { display: none; }
+}
+
 /* Scanline background effect (subtle) */
 .scanlines {
   background: linear-gradient(

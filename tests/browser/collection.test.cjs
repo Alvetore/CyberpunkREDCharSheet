@@ -156,6 +156,30 @@ test('concurrent writers keep both versions and expose the unsaved copy', async 
 
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
 
+test('Boosty opens independently and remains accessible on the narrow play screen', async t => {
+  const p = await openSheet(t);
+  const target = 'https://boosty.to/alvetor';
+  await p.context().route(target, route => route.fulfill({ contentType: 'text/html', body: 'Boosty' }));
+  const link = p.getByRole('link', { name: /Поддержать на Boosty/ });
+  assert.equal(await link.innerText(), 'Поддержать');
+  const popup = p.waitForEvent('popup');
+  await link.click();
+  const destination = await popup;
+  assert.equal(destination.url(), target);
+  assert.equal(await destination.evaluate(() => window.opener), null);
+  await destination.close();
+  assert.equal(p.url(), origin);
+  await p.setViewportSize({ width: 320, height: 820 });
+  await click(p, 'Игра');
+  await link.waitFor();
+  const box = await link.boundingBox();
+  assert.ok(box.width >= 40 && box.x + box.width <= 320);
+  await click(p, 'Лист');
+  assert.equal(await link.innerText(), 'Поддержать');
+  await p.emulateMedia({ media: 'print' });
+  assert.equal(await link.isVisible(), false);
+});
+
 test('mobile sheet keeps skill filters, logs a single balance edit and separates stored gear',async t=>{
   const p=await openSheet(t);
   await p.setViewportSize({width:390,height:844});
