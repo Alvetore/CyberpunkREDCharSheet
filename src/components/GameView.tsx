@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode, type CSSProperties } from 'react';
 import { Profile, localPortrait } from './Profile';
-import { Activity, ArrowLeft, BookOpen, Check, ChevronDown, Clover, Coins, Dice5, HeartPulse, History, NotebookPen, Shield, ShoppingBag, SlidersHorizontal, Star, Trash2, UserRound, Zap } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clover, Coins, Dice5, HeartPulse, History, NotebookPen, Search, Shield, ShoppingBag, SlidersHorizontal, Star, Trash2, UserRound, Zap } from 'lucide-react';
 import type { Character, RollResult, StatKey } from '../types/character';
 import type { Language } from '../locales/i18n';
 import { roleName } from '../locales/roles';
@@ -9,6 +9,7 @@ import { effectiveSP, effectiveStat, initiativeBase, injuryActionPenalty, maxHP,
 import { charismaticImpactBase, fixerTradingBase, medtechSkills, roleTechnicalBase, rollLawmanBackup, rollExecLoyalty } from '../utils/roleAbilities';
 import { calculateHumanityStats } from '../utils/roleUtils';
 import { RoleSection } from './RoleSection';
+import { GameRoll, rollOutcome } from './GameRoll';
 import { NotesPanel } from './NotesPanel';
 import { SupportLink } from './SupportLink';
 import { gearCyberwareDevice } from '../utils/gearCyberware';
@@ -51,6 +52,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   const [showResult, setShowResult] = useState(false);
   const [positions] = useState(() => new Map<string, number>());
   const hp = maxHP(c), hum = calculateHumanityStats(c);
+  const wound = woundPenalty(c), injury = injuryActionPenalty(c);
   const last = rolls[0];
   useEffect(() => {
     if (!notice) return;
@@ -132,8 +134,8 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     })),
     ...(c.shortcuts ?? []).map(s => ({
       id: 'custom:' + s.id, name: s.name, detail: s.base === undefined ? (ru ? 'Действие' : 'Action') :
-        (ru ? 'База ' : 'Base ') + s.base + ' · ' + (ru ? 'Ранения и травмы ' : 'Wounds and injuries ') + signed(woundPenalty(c) + injuryActionPenalty(c)),
-      base: s.base === undefined ? undefined : s.base + woundPenalty(c) + injuryActionPenalty(c), type: 'custom' as const,
+        (ru ? 'База ' : 'Base ') + s.base + ' · ' + (ru ? 'Ранения и травмы ' : 'Wounds and injuries ') + signed(wound + injury),
+      base: s.base === undefined ? undefined : s.base + wound + injury, type: 'custom' as const,
       run: s.base === undefined ? () => {
         onAction(s.name);
         setNotice(s.name + ' ✓');
@@ -168,7 +170,9 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
         <Star size={17} fill={checked ? 'currentColor' : 'none'} /></button>}
       <button className="run" onClick={() => run(a)}>
         <span><b>{a.name}</b>{details && <small>{a.detail}</small>}</span>
-        <strong>{a.base !== undefined ? <><Dice5 size={17} />{signed(a.base + mod + spend)}</> : <Zap size={17} />}</strong>
+        {a.base !== undefined
+          ? <strong><Dice5 size={17} />{signed(a.base + mod + spend)}</strong>
+          : a.id === 'role' ? <ArrowRight size={20} /> : <Zap size={18} />}
       </button>
       {picker && a.id.startsWith('custom:') && <button aria-label={ru ? 'Удалить действие' : 'Remove action'} onClick={() => update({ ...c, shortcuts: c.shortcuts?.filter(x => 'custom:' + x.id !== a.id), favorites: pinned.filter(i => i !== a.id) })}><Trash2 size={16} /></button>}
     </div>;
@@ -177,13 +181,12 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     const sk = c.skills.find(s => 'skill:' + s.id === a.id);
     return (!trained || !!sk?.level) && [a.name, a.detail, sk?.nameRu, sk?.nameEn].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   });
-  const result = last && <details className={'roll-out ' + (last.isSuccess === true ? 'won' : last.isSuccess === false ? 'lost' : '')}>
-    <summary><strong>{last.total}</strong><span><b>{last.title}</b><small>
-      {last.isSuccess === undefined ? (ru ? 'Последний бросок' : 'Latest roll') : (last.isSuccess ? (ru ? 'Успех' : 'Success') : (ru ? 'Провал' : 'Failure'))}
-      {last.targetDv !== undefined && ' · ' + (ru ? 'СЛ ' : 'DV ') + last.targetDv}{last.margin !== undefined && ' (' + signed(last.margin) + ')'}
-    </small></span><ChevronDown size={16} /></summary>
-    <p>{last.summary}</p>
-  </details>;
+  const listed = page === 'play' ? favorites : visible;
+  const result = last && <GameRoll roll={last} ru={ru} caption={ru ? 'Последний бросок' : 'Latest roll'} />;
+  const viewOptions = <div className="view-options">
+    <label><input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> {ru ? 'Состав базы' : 'Show base'}</label>
+    <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)} /> {ru ? 'Компактно' : 'Compact'}</label>
+  </div>;
   return <div className={'game ' + (compact ? 'compact' : '')} style={{ '--player-accent': c.accent } as CSSProperties} aria-label={ru ? 'Игровой режим' : 'Play mode'}>
     <div className="game-top">
       {localPortrait(c) ? <img src={localPortrait(c)} className="size-12 object-cover rounded" alt="" /> : <div className="game-emblem">CP<br />RED</div>}
@@ -196,78 +199,99 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     <nav aria-label={ru ? 'Игровые разделы' : 'Play sections'}>{nav.map(({ id, icon: Icon, label }) =>
       <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={19} />{label}</button>)}</nav>
     <div className={'game-body ' + (page === 'play' || page === 'skills' ? 'console-pane' : '')}>
-      {page === 'play' && <>
-        <div className="vitals">
-          <div>
-            <div className="bar"><b><HeartPulse size={16} /> {ru ? 'Здоровье' : 'Health'}</b><b>{c.hpCurrent} / {hp}</b></div>
-            <progress max={Math.max(1, hp)} value={c.hpCurrent} aria-label="HP" />
-            <div className="steps">{[-5, -1, 1, 5].map(n => <button key={n} onClick={() => changeHP(n)} disabled={n < 0 ? c.hpCurrent === 0 : c.hpCurrent >= hp}>{signed(n)}</button>)}</div>
-            {woundPenalty(c) !== 0 && <b className="warning">{c.hpCurrent === 0 ? (ru ? 'При смерти' : 'Mortal') : (ru ? 'Тяжёлое ранение' : 'Serious')} {woundPenalty(c)}</b>}
-          </div>
-          <div className="balances">
-            <div><Clover size={15} />{ru ? 'Удача' : 'Luck'}<b>{c.luckCurrent}/{c.stats.LUCK}</b></div>
-            <div><Shield size={15} />{ru ? 'Голова / тело' : 'Head / body'}<b>{effectiveSP(c, 'head')}/{effectiveSP(c, 'body')}</b></div>
-            <div><Coins size={15} />{ru ? 'Наличные' : 'Cash'}<b>{c.cashEb} eb</b></div>
-          </div>
-        </div>
-        <details className="subtle"><summary>{ru ? 'Состояние и расчёты' : 'Status and calculations'} · EMP {hum.currentEmp}</summary>
-          <p>HP {hp} = {c.hpMaxManual !== undefined ? (ru ? 'вручную' : 'manual') : `10 + 5 × ⌈(BODY ${effectiveStat(c, 'BODY')} + WILL ${effectiveStat(c, 'WILL')}) / 2⌉`}</p>
-          <p>{ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · EMP {hum.currentEmp} · {ru ? 'Штраф травм' : 'Injuries'} {injuryActionPenalty(c)}</p>
-          <p>{ru ? 'Броня · голова и тело' : 'Armor · head and body'} {c.armor.head.spCurrent}/{c.armor.body.spCurrent} · {ru ? 'с имплантами' : 'with implants'} {effectiveSP(c, 'head')}/{effectiveSP(c, 'body')}</p>
-          <div className="tools my-2">
-            <button disabled={c.luckCurrent >= c.stats.LUCK} onClick={() => update({ ...c, luckCurrent: c.stats.LUCK })}>
-              {ru ? 'Восстановить удачу' : 'Restore Luck'} · {c.stats.LUCK}
-            </button>
-          </div>
-          <form className="flex items-center gap-2" onSubmit={e => {
-            e.preventDefault();
-            if (!Number(cash) || !Number.isSafeInteger(c.cashEb + Number(cash)) || c.cashEb + Number(cash) < 0) return;
-            update({ ...c, cashEb: c.cashEb + Number(cash) }); setCash('');
-          }}>
-            <input type="number" step={1} min={-c.cashEb} placeholder={ru ? 'Доход (+) или расход (−)' : 'Income (+) or expense (−)'} value={cash} onChange={e => setCash(e.target.value)} />
-            <button disabled={!Number(cash) || c.cashEb + Number(cash) < 0}>{ru ? 'Записать' : 'Apply'} eb</button>
-          </form>
-        </details>
-      </>}
       {(page === 'play' || page === 'skills') && <>
-        <div aria-live="polite">{result}{notice && <p>{notice}</p>}</div>
-        {undo}
-        <div className="bar">
-          <h2>{page === 'play' ? (ru ? 'Избранное' : 'Favorites') : (ru ? 'Все действия' : 'All actions')}</h2>
-          <button onClick={() => setSettings(!settings)} aria-expanded={settings}><SlidersHorizontal size={16} />{dv ? (ru ? 'СЛ ' : 'DV ') + dv : ru ? 'Без СЛ' : 'No DV'}{mod !== 0 && ' ' + signed(mod)}{spend > 0 && <><Clover size={14} />{spend}</>}</button>
+        <div className="game-side">
+          {page === 'play' ? <section className="vitals">
+            <div className={'health' + (wound ? ' injured' : '')}>
+              <div className="bar">
+                <h2><HeartPulse size={21} />{ru ? 'Здоровье' : 'Health'}</h2>
+                <b>{c.hpCurrent}<span> / {hp}</span></b>
+              </div>
+              <progress max={Math.max(1, hp)} value={c.hpCurrent} aria-label="HP" />
+              <div className="steps">{[-5, -1, 1, 5].map(n => <button key={n} onClick={() => changeHP(n)} disabled={n < 0 ? c.hpCurrent === 0 : c.hpCurrent >= hp}>{signed(n)}</button>)}</div>
+              {!!wound && <b className="warning">{c.hpCurrent === 0 ? (ru ? 'При смерти' : 'Mortally wounded') : (ru ? 'Тяжёлое ранение' : 'Seriously wounded')} {wound}</b>}
+              {!!injury && <b className="warning">{ru ? 'Штраф травм' : 'Injury penalty'} {injury}</b>}
+            </div>
+            <dl className="balances">
+              <div><dt><Clover size={16} />{ru ? 'Удача' : 'Luck'}</dt><dd>{c.luckCurrent}<span> / {c.stats.LUCK}</span></dd></div>
+              <div><dt><Coins size={16} />{ru ? 'Наличные' : 'Cash'}</dt><dd>{c.cashEb.toLocaleString(lang)}<span> eb</span></dd></div>
+              <div><dt><Shield size={16} />{ru ? 'SP головы' : 'Head SP'}</dt><dd>{effectiveSP(c, 'head')}</dd></div>
+              <div><dt><Shield size={16} />{ru ? 'SP тела' : 'Body SP'}</dt><dd>{effectiveSP(c, 'body')}</dd></div>
+            </dl>
+            <details className="status-info"><summary>{ru ? 'Состояние и расчёты' : 'Status and calculations'}<b>EMP {hum.currentEmp}</b><ChevronDown size={16} /></summary>
+              <p>HP {hp} = {c.hpMaxManual !== undefined ? (ru ? 'вручную' : 'manual') : `10 + 5 × ⌈(BODY ${effectiveStat(c, 'BODY')} + WILL ${effectiveStat(c, 'WILL')}) / 2⌉`}</p>
+              <p>{ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · EMP {hum.currentEmp} · {ru ? 'Штраф травм' : 'Injuries'} {injury}</p>
+              <p>{ru ? 'Броня · голова и тело' : 'Armor · head and body'} {c.armor.head.spCurrent}/{c.armor.body.spCurrent} · {ru ? 'с имплантами' : 'with implants'} {effectiveSP(c, 'head')}/{effectiveSP(c, 'body')}</p>
+              <div className="tools my-2">
+                <button disabled={c.luckCurrent >= c.stats.LUCK} onClick={() => update({ ...c, luckCurrent: c.stats.LUCK })}>
+                  {ru ? 'Восстановить удачу' : 'Restore Luck'} · {c.stats.LUCK}
+                </button>
+              </div>
+              <form onSubmit={e => {
+                e.preventDefault();
+                if (!Number(cash) || !Number.isSafeInteger(c.cashEb + Number(cash)) || c.cashEb + Number(cash) < 0) return;
+                update({ ...c, cashEb: c.cashEb + Number(cash) }); setCash('');
+              }}>
+                <label>{ru ? 'Доход (+) или расход (−)' : 'Income (+) or expense (−)'}
+                  <input type="number" step={1} min={-c.cashEb} placeholder="± eb" value={cash} onChange={e => setCash(e.target.value)} />
+                </label>
+                <button disabled={!Number(cash) || c.cashEb + Number(cash) < 0}>{ru ? 'Записать' : 'Apply'} eb</button>
+              </form>
+            </details>
+          </section> : <div className="action-filters">
+            <div className="action-search"><Search size={18} />
+              <input type="search" aria-label={ru ? 'Поиск действий' : 'Search actions'} placeholder={ru ? 'Найти навык или действие' : 'Find skill or action'} value={query} onChange={e => {
+                setQuery(e.target.value);
+                window.scrollTo(0, 0);
+              }} />
+            </div>
+            <label><input type="checkbox" checked={trained} onChange={e => setTrained(e.target.checked)} /> {ru ? 'Изученные' : 'Trained'}</label>
+            <details className="subtle"><summary>{ru ? 'Добавить свой бросок или действие' : 'New check or action'}</summary>
+              <label>{ru ? 'Название' : 'Name'}<input maxLength={70} value={name} onChange={e => setName(e.target.value)} /></label>
+              <label>{ru ? 'База · оставьте пустой для действия без броска' : 'Base · empty for a non-roll action'}<input type="number" value={customBase} onChange={e => setCustomBase(e.target.value)} /></label>
+              <button disabled={!name.trim() || !Number.isSafeInteger(+customBase) || (c.shortcuts?.length ?? 0) >= 50 || pinned.length >= 100} onClick={() => {
+                const id = crypto.randomUUID();
+                update({ ...c, shortcuts: [...c.shortcuts ?? [], { id, name: name.trim(), base: customBase === '' ? undefined : +customBase }], favorites: [...pinned, 'custom:' + id] });
+                setName(''); setQuery(''); setTrained(false); go('play');
+              }}><Check size={16} />{ru ? 'Закрепить' : 'Pin'}</button>
+            </details>
+          </div>}
+          <div className="roll-feedback" aria-live="polite">{result}{notice && <p>{notice}</p>}</div>
+          {undo}
+          <div className="quick-tools">
+            <button onClick={onDice}><Dice5 size={18} />{ru ? 'Кубики' : 'Dice'}</button>
+            <button onClick={onShop}><ShoppingBag size={18} />{ru ? 'Магазин' : 'Shop'}</button>
+            <button onClick={() => go('role')}><Activity size={18} />{ru ? 'Роль' : 'Role'}</button>
+          </div>
         </div>
-        {settings && <div className="game-settings">
-          <label>{ru ? 'Сложность' : 'DV'}<input type="number" placeholder="—" min={0} max={999} value={dv} onChange={e => setDv(e.target.value)} /></label>
-          <label>{ru ? 'Поправка' : 'Modifier'}<input type="number" value={mod} min={-100} max={100} onChange={e => setMod(+e.target.value)} /></label>
-          <label>{ru ? 'Удача' : 'Luck'}<input type="number" min={0} max={c.luckCurrent} value={spend} onChange={e => setSpend(+e.target.value)} /></label>
-          <div className="presets">{['', '9', '13', '15', '17', '21', '24', '29'].map(s => <button key={s} onClick={() => setDv(s)} aria-pressed={dv === s}>{s || '—'}</button>)}</div>
-          <small>{ru ? 'Поправка и удача действуют на один бросок.' : 'Luck and modifier apply to one roll.'}</small>
-        </div>}
-        {error && <p role="alert">{error}</p>}
-        {page === 'skills' && <>
-          <input type="search" placeholder={ru ? 'Найти навык или действие' : 'Find skill or action'} value={query} onChange={e => setQuery(e.target.value)} />
-          <div className="bar"><label><input type="checkbox" checked={trained} onChange={e => setTrained(e.target.checked)} /> {ru ? 'Изученные' : 'Trained'}</label><span>{visible.length}</span></div>
-          <details className="subtle"><summary>{ru ? 'Добавить свой бросок или действие' : 'New check or action'}</summary>
-            <label>{ru ? 'Название' : 'Name'}<input maxLength={70} value={name} onChange={e => setName(e.target.value)} /></label>
-            <label>{ru ? 'База · оставьте пустой для действия без броска' : 'Base · empty for a non-roll action'}<input type="number" value={customBase} onChange={e => setCustomBase(e.target.value)} /></label>
-            <button disabled={!name.trim() || !Number.isSafeInteger(+customBase) || (c.shortcuts?.length ?? 0) >= 50 || pinned.length >= 100} onClick={() => {
-              const id = crypto.randomUUID();
-              update({ ...c, shortcuts: [...c.shortcuts ?? [], { id, name: name.trim(), base: customBase === '' ? undefined : +customBase }], favorites: [...pinned, 'custom:' + id] });
-              setName(''); setQuery(''); setTrained(false); go('play');
-            }}><Check size={16} />{ru ? 'Закрепить' : 'Pin'}</button>
-          </details>
-        </>}
-        {(page === 'play' ? favorites : visible).map(a => actionRow(a, page === 'skills'))}
-        {page === 'play' && !favorites.length && <button onClick={() => go('skills')}>{ru ? 'Закрепить действия' : 'Pin actions'}</button>}
-        <div className="quick-tools">
-          <button onClick={onDice}><Dice5 size={16} />{ru ? 'Кубики' : 'Dice'}</button>
-          <button onClick={onShop}><ShoppingBag size={16} />{ru ? 'Магазин' : 'Shop'}</button>
-          <button onClick={() => go('role')}><Activity size={16} />{ru ? 'Роль' : 'Role'}</button>
-        </div>
-        <div className="bar">
-          <label><input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> {ru ? 'Состав базы' : 'Show base'}</label>
-          <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)} /> {ru ? 'Компактно' : 'Compact'}</label>
-        </div>
+        <section className="game-actions">
+          <div className="actions-heading">
+            <h2>{page === 'play' ? <Star size={19} /> : <BookOpen size={19} />}
+              {page === 'play' ? (ru ? 'Избранное' : 'Favorites') : (ru ? 'Все действия' : 'All actions')}
+              <span>{listed.length}</span>
+            </h2>
+            <button onClick={() => setSettings(!settings)} aria-expanded={settings}><SlidersHorizontal size={16} />{dv ? (ru ? 'СЛ ' : 'DV ') + dv : ru ? 'Без СЛ' : 'No DV'}{mod !== 0 && ' ' + signed(mod)}{spend > 0 && <><Clover size={14} />{spend}</>}</button>
+          </div>
+          {settings && <div className="game-settings">
+            <label>{ru ? 'Сложность' : 'DV'}<input type="number" placeholder="—" min={0} max={999} value={dv} onChange={e => setDv(e.target.value)} /></label>
+            <label>{ru ? 'Поправка' : 'Modifier'}<input type="number" value={mod} min={-100} max={100} onChange={e => setMod(+e.target.value)} /></label>
+            <label>{ru ? 'Удача' : 'Luck'}<input type="number" min={0} max={c.luckCurrent} value={spend} onChange={e => setSpend(+e.target.value)} /></label>
+            <div className="presets">{['', '9', '13', '15', '17', '21', '24', '29'].map(s => <button key={s} onClick={() => setDv(s)} aria-pressed={dv === s}>{s || '—'}</button>)}</div>
+            <small>{ru ? 'Поправка и удача действуют на один бросок.' : 'Luck and modifier apply to one roll.'}</small>
+          </div>}
+          {error && <p role="alert">{error}</p>}
+          {page === 'skills' && viewOptions}
+          <div className="action-list">{listed.map(a => actionRow(a, page === 'skills'))}</div>
+          {!listed.length && (page === 'play'
+            ? <button onClick={() => go('skills')}>{ru ? 'Закрепить действия' : 'Pin actions'}</button>
+            : <div className="empty-search"><p>{ru ? 'Ничего не найдено' : 'No matches'}</p>
+              <button onClick={() => { setTrained(false); setQuery(''); }}>{ru ? 'Сбросить фильтры' : 'Reset filters'}</button>
+            </div>)}
+          {page === 'play' && !!listed.length && <div className="favorites-options">
+            {viewOptions}
+            <button onClick={() => go('skills')}><Star size={15} />{ru ? 'Выбрать действия' : 'Choose actions'}</button>
+          </div>}
+        </section>
       </>}
       {page === 'role' && <><button className="back" onClick={() => go('play')}><ArrowLeft size={16} />{ru ? 'Игра' : 'Play'}</button>{result}<RoleSection character={c} lang={lang} onRollResult={emit} onUpdateCharacter={update} /></>}
       {page === 'notes' && <NotesPanel character={c} lang={lang} saved={saved} onUpdateNotes={onNotes} />}
@@ -276,6 +300,6 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
       {page === 'history' && journal}
     </div>
     {showResult && last && <button className="quick-feedback" onClick={() => { setShowResult(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-      {last.title} · {last.total} {last.isSuccess !== undefined && (last.isSuccess ? '✓' : '×')}</button>}
+      {last.title} · {last.total}{last.isSuccess !== undefined && ' · ' + rollOutcome(last, ru)}</button>}
   </div>;
 }

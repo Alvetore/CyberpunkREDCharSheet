@@ -211,6 +211,35 @@ test('mobile sheet keeps skill filters, logs a single balance edit and separates
   assert.equal(await search.inputValue(),'Скрытность');
 });
 
+test('play keeps actions in place on desktop and bonuses readable on a narrow phone', async t => {
+  const p = await openSheet(t);
+  await click(p, 'Игра');
+  const actions = p.locator('.game .run');
+  const first = await actions.first().boundingBox();
+  const second = await actions.nth(1).boundingBox();
+  assert.ok(first.y === second.y && first.x < second.x);
+  await actions.first().click();
+  await p.locator('.roll-out').waitFor();
+  assert.deepEqual(await actions.first().boundingBox(), first);
+  await click(p, 'Выбрать действия');
+  await p.setViewportSize({ width: 320, height: 720 });
+  assert.ok(await actions.count() > 20);
+  assert.ok(await actions.evaluateAll(buttons => buttons.every(button => {
+    const box = button.getBoundingClientRect();
+    const bonus = button.querySelector('strong');
+    return box.left >= 0 && box.right <= innerWidth && button.scrollWidth <= button.clientWidth &&
+      (!bonus || bonus.clientHeight < 2 * parseFloat(getComputedStyle(bonus).lineHeight));
+  })));
+  await p.evaluate(() => window.scrollTo(0, 900));
+  const search = p.getByRole('searchbox');
+  assert.ok((await search.boundingBox()).y >= 0);
+  await search.fill('zzzz-test-no-such-skill');
+  assert.equal(await actions.count(), 0);
+  await click(p, 'Сбросить фильтры');
+  assert.equal(await search.inputValue(), '');
+  assert.ok(await actions.count() > 20);
+});
+
 test('play keeps a quick roll, Luck, undo, session backups and per-character favorites',async t=>{
   const p=await openSheet(t);
   await p.setViewportSize({width:320,height:820});
@@ -248,6 +277,12 @@ test('play keeps a quick roll, Luck, undo, session backups and per-character fav
   await p.reload();
   assert.match(await p.locator('.roll-out').innerText(),/Скрытность/);
   await click(p,'Журнал');
+  const entry=p.locator('.journal .roll-out').first();
+  assert.equal(await entry.locator('strong').innerText(),String(roll.total));
+  assert.match(await entry.locator('summary').innerText(),roll.isSuccess?/Успех/:/Провал/);
+  assert.equal(await entry.locator('p').isVisible(),false);
+  await entry.locator('summary').click();
+  assert.equal(await entry.locator('p').innerText(),roll.summary);
   await click(p,'Завершить сессию');
   const download=p.waitForEvent('download');
   await click(p,'Markdown');

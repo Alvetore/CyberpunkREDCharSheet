@@ -4,6 +4,7 @@ import type { Character, JournalEntry } from '../types/character';
 import { describe, resourceNames, summarize } from '../utils/journal';
 import { downloadTextFile, exportSingleCharacter } from '../utils/storage';
 import { sessionBackups, type Backup } from '../utils/backups';
+import { GameRoll } from './GameRoll';
 
 type Props = {
   c: Character; ru: boolean; undo: ReactNode;
@@ -42,13 +43,17 @@ export function Journal({ c, ru, undo, append, onSession, backupVersion, restore
     const md = ['# ' + plain(c.name) + ' · ' + plain(session || (ru ? 'Журнал' : 'Journal')), summarize(visible, ru), lines.join('\n')].join('\n\n');
     downloadTextFile('CPR-session-' + Date.now() + '.md', md, 'text/markdown;charset=utf-8');
   }
-  return <section className="panel">
-    <h2>{ru ? 'Журнал сессий' : 'Session journal'}</h2>
-    <small>{c.session ? (ru ? 'Идёт сессия с ' : 'Playing since ') + c.session : ru ? 'Между сессиями' : 'Between sessions'}</small>
-    <div className="tools">
-      <button className="primary" onClick={toggle}>{c.session ? <Square size={15} /> : <Play size={15} />}
-        {c.session ? (ru ? 'Завершить сессию' : 'End session') : (ru ? 'Начать сессию' : 'Start session')}</button>
-      <button disabled={!visible.length} onClick={exportLog}><Download size={15} />Markdown</button>
+  return <section className="panel journal">
+    <div className="bar">
+      <div>
+        <h2>{ru ? 'Журнал сессий' : 'Session journal'}</h2>
+        <small>{c.session ? (ru ? 'Идёт сессия с ' : 'Playing since ') + c.session : ru ? 'Между сессиями' : 'Between sessions'}</small>
+      </div>
+      <div className="tools">
+        <button className="primary" onClick={toggle}>{c.session ? <Square size={15} /> : <Play size={15} />}
+          {c.session ? (ru ? 'Завершить сессию' : 'End session') : (ru ? 'Начать сессию' : 'Start session')}</button>
+        <button disabled={!visible.length} onClick={exportLog}><Download size={15} />Markdown</button>
+      </div>
     </div>
     {undo}
     <details className="subtle">
@@ -83,9 +88,14 @@ export function Journal({ c, ru, undo, append, onSession, backupVersion, restore
     <b>{summarize(entries, ru)}</b>
     <small>{ru ? 'Хранятся последние 350 событий. Экспорт учитывает фильтры.' : 'Last 350 events. Filters apply to export.'}</small>
     {!visible.length && <p>{ru ? 'Нет записей' : 'No entries'}</p>}
-    {visible.map((e, i) => <div className="border-t border-zinc-800 pt-2" key={i}>
-      <small>{time(e.at)}</small>
-      {describe(e, ru)}
-    </div>)}
+    {visible.map((e, i) => e.roll
+      ? <div key={e.roll.id}>
+          <GameRoll roll={e.roll} ru={ru} caption={time(e.at)} title={e.title} />
+          {!!e.changes?.length && describe({ ...e, title: '', roll: undefined }, ru)}
+        </div>
+      : <div className="journal-entry" key={i}>
+          <small>{time(e.at)}</small>
+          <span>{describe(e, ru)}</span>
+        </div>)}
   </section>;
 }
