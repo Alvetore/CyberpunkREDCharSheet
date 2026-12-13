@@ -5,7 +5,7 @@ import type { Character, RollResult, StatKey } from '../types/character';
 import type { Language } from '../locales/i18n';
 import { roleName } from '../locales/roles';
 import { executeCyberpunkCheck } from '../utils/dice';
-import { effectiveSP, effectiveStat, initiativeBase, injuryActionPenalty, maxHP, skillParts, woundPenalty } from '../utils/rules';
+import { isTrainedSkill, effectiveSP, effectiveStat, initiativeBase, injuryActionPenalty, maxHP, skillParts, woundPenalty } from '../utils/rules';
 import { charismaticImpactBase, fixerTradingBase, medtechSkills, roleTechnicalBase, rollLawmanBackup, rollExecLoyalty } from '../utils/roleAbilities';
 import { calculateHumanityStats } from '../utils/roleUtils';
 import { RoleSection } from './RoleSection';
@@ -19,15 +19,14 @@ type Props = {
   onSelect: (id: string) => void; onSheet: () => void; onShop: () => void; onDice: () => void;
   update: (c: Character, reason?: string) => void; onRoll: (roll: RollResult) => void; onNotes: (id: string, notes: string) => void;
   rolls: RollResult[]; journal: ReactNode; undo?: ReactNode;
-  onAction: (name: string) => void; initialPage: string;
+  onAction: (name: string) => void; page: string; onPage: (page: string) => void;
 };
 type Action = { id: string; name: string; detail: string; base?: number; type?: RollResult['type']; run?: () => void };
 const defaults = ['skill:perception', 'skill:stealth', 'skill:evasion', 'skill:first_aid', 'initiative', 'role'];
 const signed = (n: number) => (n >= 0 ? '+' : '') + n;
 
-export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop, onDice, update, onRoll, onNotes, rolls, journal, undo, onAction, initialPage }: Props) {
+export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop, onDice, update, onRoll, onNotes, rolls, journal, undo, onAction, page, onPage }: Props) {
   const ru = lang === 'ru';
-  const [page, setPage] = useState(initialPage);
   const prefsKey = 'cpr_play_options:' + c.id;
   const [prefs] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(prefsKey) ?? '{}'); } catch { return {}; }
@@ -66,7 +65,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   }, [showResult, last]);
   const go = (next: string) => {
     positions.set(page, window.scrollY);
-    setPage(next); setError(''); setNotice(''); setShowResult(false);
+    onPage(next); setError(''); setNotice(''); setShowResult(false);
     requestAnimationFrame(() => window.scrollTo(0, positions.get(next) ?? 0));
   };
   const nav = [
@@ -179,7 +178,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   }
   const visible = actions.filter(a => {
     const sk = c.skills.find(s => 'skill:' + s.id === a.id);
-    return (!trained || !!sk?.level) && [a.name, a.detail, sk?.nameRu, sk?.nameEn].join(' ').toLowerCase().includes(query.trim().toLowerCase());
+    return (!trained || (sk && isTrainedSkill(c, sk))) && [a.name, a.detail, sk?.nameRu, sk?.nameEn].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   });
   const listed = page === 'play' ? favorites : visible;
   const result = last && <GameRoll roll={last} ru={ru} caption={ru ? 'Последний бросок' : 'Latest roll'} />;

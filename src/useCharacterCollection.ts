@@ -65,11 +65,11 @@ export function useCharacterCollection() {
     save();
   }
 
-  function replaceCollection(next: Character[], resolveRecovery = false) {
+  function replaceCollection(next: Character[], resolveRecovery = false, onSaved?: () => void) {
     session.callbacks = [];
     session.resolvingRecovery = resolveRecovery;
     setDocumentVersion(version => version + 1);
-    setCharacters(next);
+    setCharacters(next, onSaved);
   }
 
   useEffect(() => {

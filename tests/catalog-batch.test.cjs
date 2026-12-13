@@ -1,6 +1,7 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { load, mount, nodes, label, button } = require('./helpers.cjs');
+const { Modal } = load('src/components/Modal.tsx');
 const { createEmptyCharacter } = load('src/data/initialData.ts');
 const { DATAPOOL_CYBERWARE, DATAPOOL_ARMORS } = load('src/data/datapoolCatalog.ts');
 const { DATAPOOL_ALL_VEHICLES, DATAPOOL_VEHICLE_UPGRADES } = load('src/data/datapoolVehicles.ts');
@@ -125,7 +126,7 @@ test('vehicle upgrade selector charges the book price and keeps its target and r
   let updated;
   const view = mount(VehiclesSection, { character: c, lang: 'en', onUpdateCharacter: next => updated = next, onRollCustomCheck: noop, onRollCustomDamage: noop });
   button(view.render(), 'Install Upgrade').props.onClick();
-  const dialog = () => nodes(view.render(), node => node.props.role === 'dialog' && node.props['aria-label'] === 'Vehicle upgrades')[0];
+  const dialog = () => nodes(view.render(), node => node.type === Modal && node.props.label === 'Vehicle upgrades')[0];
   const one = DATAPOOL_VEHICLE_UPGRADES[0], two = DATAPOOL_VEHICLE_UPGRADES.find(item => item.nameEn !== one.nameEn);
   assert.ok(two);
   selectOffering(dialog(), one.id); exactButton(dialog(), 'Install').props.onClick(); view.props.character = updated;
@@ -183,7 +184,7 @@ test('global armor purchase stores the old ablated suit and all its metadata in 
   const view = mount(DataPoolShopModal, { character: c, lang: 'en', isOpen: true, initialCategory: 'armor', onUpdateCharacter: next => updated = next, onClose: noop });
   nodes(view.render(), node => node.type === 'input' && node.props.placeholder === 'Search items...')[0].props.onChange({ target: { value: item.name } });
   const card = nodes(view.render(), node => node.type === 'div'
-    && nodes(node, child => child.type === 'span' && label(child).trim() === item.name).length === 1
+    && nodes(node, child => child.type === 'h3' && label(child).trim() === item.name).length === 1
     && nodes(node, child => child.type === 'button' && label(child).trim() === 'Buy').length === 1)[0];
   assert.ok(card, 'Matching armor shop card'); exactButton(card, 'Buy').props.onClick();
   assert.deepEqual(updated.spareArmor, [previous]); assert.equal(updated.armor.body.catalogId, item.id);

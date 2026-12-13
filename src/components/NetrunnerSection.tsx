@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { useCatalogNotice } from './CatalogNotice';
 import { Character, ProgramItem, ProgramCategory } from '../types/character';
@@ -118,12 +119,12 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="net-section space-y-4">
       <label className="flex gap-2 text-sm text-cyan-300"><input type="checkbox" aria-label={lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'} checked={ownsDeck} onChange={event => onUpdateCharacter({ ...character, cyberdeck: { ...character.cyberdeck, isOwned: event.target.checked }, programs: character.programs.map(program => ({ ...program, isInstalled: false, isActive: false })) })} />{lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'}</label>
       {!ownsDeck && <p className="text-sm text-zinc-400">{lang === 'ru' ? 'Кибердеки нет. Отметьте наличие после приобретения; сохранённые программы остаются в инвентаре.' : 'No cyberdeck. Mark it owned after acquiring one; saved programs remain in inventory.'}</p>}
       {!interfaceRank && <p className="text-sm text-amber-300">{lang === 'ru' ? 'Нет способности «Интерфейс»: владеть декой и программами можно, но сетевые действия недоступны.' : 'No Interface ability: owning a deck and programs does not grant NET actions.'}</p>}
       {netError && <p role="alert" className="text-red-400">{netError}</p>}
-      <fieldset disabled={!ownsDeck} className="space-y-4 disabled:opacity-50">
+      <fieldset disabled={!ownsDeck} className="space-y-4 min-w-0">
       {/* Cyberdeck Status Banner */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3 mb-3">
@@ -160,10 +161,10 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
         {/* Deck Specs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
+            <label htmlFor="net-model" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
               {t.deckModel}
             </label>
-            <input
+            <input id="net-model"
               type="text"
               value={character.cyberdeck.name}
               onChange={(e) =>
@@ -177,10 +178,10 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
           </div>
 
           <div>
-            <label className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
+            <label htmlFor="net-slots" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
               {t.programSlots} ({lang === 'ru' ? 'Установлено' : 'Installed'}: {slotsUsed} / {slotsMax})
             </label>
-            <input
+            <input id="net-slots"
               type="number"
               value={slotsMax}
               onChange={(e) =>
@@ -197,10 +198,10 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
           </div>
 
           <div>
-            <label className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
+            <label htmlFor="net-hardware" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
               {lang === 'ru' ? 'Занято железом (общий пул)' : 'Hardware used (shared pool)'}
             </label>
-            <input
+            <input id="net-hardware"
               type="number"
               value={character.cyberdeck.hardwareSlotsUsed}
               onChange={(e) =>
@@ -219,7 +220,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
       </div>
 
       </fieldset>
-      <fieldset disabled={!ownsDeck || !interfaceRank} className="space-y-4 disabled:opacity-50">
+      <fieldset disabled={!ownsDeck || !interfaceRank} className="space-y-4 min-w-0">
       {/* Quick Net Actions Matrix */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md">
         <div className="flex items-center gap-2 mb-3 border-b border-zinc-800 pb-2">
@@ -229,7 +230,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-5 gap-2.5">
+        <div className="net-grid">
           {/* Scanner */}
           <button
             onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Сканер (Scanner) — СЛ 8' : 'Scanner Action', 8)}
@@ -237,7 +238,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
           >
             <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
               <span className="flex items-center gap-1.5"><Eye size={13} /> {lang === 'ru' ? 'Сканер' : 'Scanner'}</span>
-              <span className="text-[10px] text-cyan-400 font-mono">СЛ 8</span>
+              <span className="text-[10px] text-cyan-400 font-mono">{lang==='ru'?'СЛ 8':'DV 8'}</span>
             </div>
             <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Поиск систем и точек доступа' : 'Find nodes and access points'}</div>
           </button>
@@ -494,7 +495,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
 
       {/* Add Program Modal */}
       {showAddProgram && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in no-print">
+        <Modal label={lang === 'ru' ? 'Программы' : 'Programs'} onClose={() => setShowAddProgram(false)}>
           <div className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-md rounded-lg shadow-2xl p-4 space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
               <h3 className="font-orbitron font-bold text-cyan-400 text-sm uppercase">
@@ -510,10 +511,10 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
 
             {/* Presets */}
             <div>
-              <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+              <label htmlFor="net-preset" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                 {lang === 'ru' ? 'Шаблон программы' : 'Program Template'}
               </label>
-              <select
+              <select id="net-preset"
                 onChange={(e) => {
                   const preset = PRESET_PROGRAMS.find((p) => p.name === e.target.value);
                   if (preset) {
@@ -533,8 +534,8 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Название' : 'Name'}</label>
-                <input
+                <label htmlFor="net-name" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Название' : 'Name'}</label>
+                <input id="net-name"
                   type="text"
                   value={newProg.name}
                   onChange={(e) => setNewProg({ ...newProg, name: e.target.value })}
@@ -543,8 +544,8 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Класс' : 'Class'}</label>
-                <select
+                <label htmlFor="net-category" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Класс' : 'Class'}</label>
+                <select id="net-category"
                   value={newProg.category}
                   onChange={(e) => setNewProg({ ...newProg, category: e.target.value as ProgramCategory })}
                   className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100"
@@ -557,8 +558,8 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Бонус атаки (ATK)' : 'Attack Bonus (ATK)'}</label>
-                <input
+                <label htmlFor="net-atk" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Бонус атаки (ATK)' : 'Attack Bonus (ATK)'}</label>
+                <input id="net-atk"
                   type="number"
                   value={newProg.atkBonus}
                   onChange={(e) => setNewProg({ ...newProg, atkBonus: parseInt(e.target.value, 10) || 0 })}
@@ -567,8 +568,8 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'REZ (Прочность)' : 'REZ (HP)'}</label>
-                <input
+                <label htmlFor="net-rez" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'REZ (Прочность)' : 'REZ (HP)'}</label>
+                <input id="net-rez"
                   type="number"
                   value={newProg.rezMax}
                   onChange={(e) => setNewProg({ ...newProg, rezMax: parseInt(e.target.value, 10) || 7 })}
@@ -578,8 +579,8 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Эффект' : 'Effect'}</label>
-              <input
+              <label htmlFor="net-effect" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Эффект' : 'Effect'}</label>
+              <input id="net-effect"
                 type="text"
                 value={newProg.effect}
                 onChange={(e) => setNewProg({ ...newProg, effect: e.target.value })}
@@ -603,7 +604,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

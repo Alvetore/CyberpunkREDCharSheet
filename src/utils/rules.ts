@@ -41,6 +41,11 @@ export function injuryDeathPenalty(character: Character): number {
   return character.criticalInjuries.filter(injury => injury.isActive && (injury.location === 'head' ? [2, 3, 4, 8, 9, 11, 12] : [2, 3, 4, 10, 12]).includes(injury.rollNumber)).length;
 }
 
+export function isTrainedSkill(character: Character, skill: Character['skills'][number]) {
+  const level = skill.id === 'martial_arts' ? martialArtsLevel(character) : skill.level;
+  return level > 0 || getRoleSkillBonus(character, skill.id).bonus > 0;
+}
+
 export function skillBase(character: Character, skillId: string): number {
   const skill = character.skills.find(item => item.id === skillId);
   if (!skill) return 0;

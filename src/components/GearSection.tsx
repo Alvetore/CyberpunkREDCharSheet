@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, GearItem, Weapon } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -10,12 +11,11 @@ import { useCatalogNotice } from './CatalogNotice';
 import { addEquipmentToBackpack, BackpackEquipment, backpackCyberware, isSameGrenadeType, mergeGrenadeStack } from '../utils/backpack';
 import { BackpackEquipmentSection } from './BackpackEquipmentSection';
 import { addGearToInventory, gearErrorMessage, gearPrice } from '../utils/gear';
-import { 
-  Package, 
-  Coins, 
-  Home, 
-  Plus, 
-  Trash2, 
+import {
+  Coins,
+  Home,
+  Plus,
+  Trash2,
   CreditCard,
   Utensils
 } from 'lucide-react';
@@ -24,6 +24,7 @@ interface GearSectionProps {
   character: Character;
   onUpdateCharacter: (char: Character) => void;
   lang: Language;
+  onShop: () => void;
 }
 
 const ammunitionIds = new Set(AMMUNITION_CATALOG.map(item => item.id));
@@ -56,7 +57,7 @@ const HOUSING_OPTIONS: { id: string; nameRu: string; nameEn: string }[] = [
 export const GearSection: React.FC<GearSectionProps> = ({
   character,
   onUpdateCharacter,
-  lang
+  lang, onShop
 }) => {
   const t = translations[lang];
   const [place,setPlace]=useState('all');
@@ -64,6 +65,9 @@ export const GearSection: React.FC<GearSectionProps> = ({
   const places=[['',lang==='ru'?'При себе':'Carried'],['home',lang==='ru'?'Дома':'Home'],['vehicle',lang==='ru'?'В транспорте':'Vehicle']];
   const visibleGear=character.gear.filter(g=>(place==='all'||(g.storage??'')===place)
     && [g.name,g.category,g.notes].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const groups = places.map(([id,text])=>({
+    id, text, items:visibleGear.filter(item=>(item.storage??'')===id)
+  })).filter(group=>group.items.length);
   const location=(item:GearItem)=><select className="block my-1 bg-zinc-900 text-xs border border-zinc-700 rounded p-1.5"
     aria-label={(lang==='ru'?'Где хранится ':'Storage ')+item.name} value={item.storage??''} disabled={!!item.wornOn}
     title={item.wornOn?(lang==='ru'?'Сначала снимите предмет':'Unequip first'):undefined}
@@ -116,8 +120,8 @@ export const GearSection: React.FC<GearSectionProps> = ({
       ? character.gear.map(g => g.id === item.id ? { ...g, quantity: g.quantity - 1 } : g)
       : character.gear.filter(g => g.id !== item.id);
 
-    const catalogMatch = GRENADE_CATALOG.find(g => 
-      (item.catalogId && g.id === item.catalogId) || 
+    const catalogMatch = GRENADE_CATALOG.find(g =>
+      (item.catalogId && g.id === item.catalogId) ||
       g.name.toLowerCase() === item.name.toLowerCase() ||
       (item.name.toLowerCase().includes('smoke') && g.name.toLowerCase().includes('дымов')) ||
       (item.name.toLowerCase().includes('flashbang') && g.name.toLowerCase().includes('светошум')) ||
@@ -189,9 +193,9 @@ export const GearSection: React.FC<GearSectionProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="inventory space-y-4">
       {/* Economy & Lifestyle Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 responsive-cols-4 gap-2 sm:gap-3">
+      <div className="gear-finances">
         {/* Cash */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 sm:p-3">
           <div className="flex items-center gap-1.5 font-orbitron font-bold text-xs uppercase text-emerald-400 mb-1">
@@ -236,75 +240,75 @@ export const GearSection: React.FC<GearSectionProps> = ({
           />
         </div>
 
-        {/* Lifestyle */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 sm:p-3">
-          <div className="flex items-center gap-1.5 font-orbitron font-bold text-xs uppercase text-yellow-400 mb-1">
-            <Utensils size={15} />
-            <span>{t.lifestyle}</span>
-          </div>
-          <select
-            value={(() => {
-              const matched = LIFESTYLES.find(ls => ls.nameRu === character.lifestyle || ls.nameEn === character.lifestyle);
-              return matched ? (lang === 'ru' ? matched.nameRu : matched.nameEn) : character.lifestyle;
-            })()}
-            onChange={(e) => onUpdateCharacter({ ...character, lifestyle: e.target.value })}
-            className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
-          >
-            {character.lifestyle && !LIFESTYLES.some(ls => ls.nameRu === character.lifestyle || ls.nameEn === character.lifestyle) && (
-              <option value={character.lifestyle}>{character.lifestyle}</option>
-            )}
-            {LIFESTYLES.map((ls) => {
-              const val = lang === 'ru' ? ls.nameRu : ls.nameEn;
-              return (
-                <option key={ls.id} value={val}>
-                  {val}
-                </option>
-              );
-            })}
-          </select>
-        </div>
+        <details className="gear-home ui-panel">
+          <summary>{lang==='ru'?'Быт и жильё':'Lifestyle and housing'}</summary>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {/* Lifestyle */}
+            <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 sm:p-3">
+              <div className="flex items-center gap-1.5 font-orbitron font-bold text-xs uppercase text-yellow-400 mb-1">
+                <Utensils size={15} />
+                <span>{t.lifestyle}</span>
+              </div>
+              <select
+                value={(() => {
+                  const matched = LIFESTYLES.find(ls => ls.nameRu === character.lifestyle || ls.nameEn === character.lifestyle);
+                  return matched ? (lang === 'ru' ? matched.nameRu : matched.nameEn) : character.lifestyle;
+                })()}
+                onChange={(e) => onUpdateCharacter({ ...character, lifestyle: e.target.value })}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
+              >
+                {character.lifestyle && !LIFESTYLES.some(ls => ls.nameRu === character.lifestyle || ls.nameEn === character.lifestyle) && (
+                  <option value={character.lifestyle}>{character.lifestyle}</option>
+                )}
+                {LIFESTYLES.map((ls) => {
+                  const val = lang === 'ru' ? ls.nameRu : ls.nameEn;
+                  return (
+                    <option key={ls.id} value={val}>
+                      {val}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
 
-        {/* Housing */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 sm:p-3">
-          <div className="flex items-center gap-1.5 font-orbitron font-bold text-xs uppercase text-zinc-300 mb-1">
-            <Home size={15} />
-            <span>{t.housing}</span>
+            {/* Housing */}
+            <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 sm:p-3">
+              <div className="flex items-center gap-1.5 font-orbitron font-bold text-xs uppercase text-zinc-300 mb-1">
+                <Home size={15} />
+                <span>{t.housing}</span>
+              </div>
+              <select
+                value={(() => {
+                  const matched = HOUSING_OPTIONS.find(h => h.nameRu === character.housing || h.nameEn === character.housing);
+                  return matched ? (lang === 'ru' ? matched.nameRu : matched.nameEn) : character.housing;
+                })()}
+                onChange={(e) => onUpdateCharacter({ ...character, housing: e.target.value })}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
+              >
+                {character.housing && !HOUSING_OPTIONS.some(h => h.nameRu === character.housing || h.nameEn === character.housing) && (
+                  <option value={character.housing}>{character.housing}</option>
+                )}
+                {HOUSING_OPTIONS.map((h) => {
+                  const val = lang === 'ru' ? h.nameRu : h.nameEn;
+                  return (
+                    <option key={h.id} value={val}>
+                      {val}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
           </div>
-          <select
-            value={(() => {
-              const matched = HOUSING_OPTIONS.find(h => h.nameRu === character.housing || h.nameEn === character.housing);
-              return matched ? (lang === 'ru' ? matched.nameRu : matched.nameEn) : character.housing;
-            })()}
-            onChange={(e) => onUpdateCharacter({ ...character, housing: e.target.value })}
-            className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
-          >
-            {character.housing && !HOUSING_OPTIONS.some(h => h.nameRu === character.housing || h.nameEn === character.housing) && (
-              <option value={character.housing}>{character.housing}</option>
-            )}
-            {HOUSING_OPTIONS.map((h) => {
-              const val = lang === 'ru' ? h.nameRu : h.nameEn;
-              return (
-                <option key={h.id} value={val}>
-                  {val}
-                </option>
-              );
-            })}
-          </select>
-        </div>
+        </details>
       </div>
 
       {/* Gear Inventory Table */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md space-y-3">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-          <div className="flex items-center gap-2">
-            <Package size={18} className="text-red-500" />
-            <h2 className="font-orbitron font-bold text-sm text-red-500 uppercase tracking-wider">
-              {t.gearTitle}
-            </h2>
-            <span className="text-xs text-zinc-400 font-mono">({backpackCount})</span>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="ui-heading">
+          <h2>{lang==='ru'?'Инвентарь':'Inventory'} · {backpackCount}</h2>
+          <div className="ui-actions">
+            <button onClick={onShop}>{lang==='ru'?'Магазин':'Shop'}</button>
             <button
               onClick={() => {
                 sfx.playClick();
@@ -312,22 +316,26 @@ export const GearSection: React.FC<GearSectionProps> = ({
                 catalog.reset();
                 setError('');
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded transition"
+              className="primary"
             >
-              <Plus size={14} />
-              <span>{t.addGear}</span>
+              <Plus size={14}/>{t.addGear}
             </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 text-sm">
-          <input type="search" className="bg-zinc-950 rounded p-2 min-w-0 flex-1" value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==='ru'?'Найти в рюкзаке':'Search backpack'}/>
+        <div className="gear-search">
+          <input type="search" aria-label={lang==='ru'?'Найти в рюкзаке':'Search backpack'} className="bg-zinc-950 rounded p-2 min-w-0 flex-1" value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==='ru'?'Найти в рюкзаке':'Search backpack'}/>
           <select aria-label={lang==='ru'?'Место хранения':'Storage'} className="bg-zinc-950 p-2 rounded" value={place} onChange={e=>setPlace(e.target.value)}>
             <option value="all">{lang==='ru'?'Все места':'All places'}</option>
             {places.map(([id,text])=><option key={id} value={id}>{text} ({character.gear.filter(g=>(g.storage??'')===id).length})</option>)}
           </select>
         </div>
-        {!visibleGear.length&&character.gear.length>0&&<p>{lang==='ru'?'Нет совпадений':'No matches'}</p>}
+        {groups.length === 0 && (character.gear.length ? <div className="ui-heading">
+          <p role="status">{lang==='ru'?'Нет совпадений':'No matches'}</p>
+          <button className="ui-btn" onClick={()=>{setPlace('all');setQuery('');}}>{lang==='ru'?'Сбросить':'Clear'}</button>
+        </div> : <p>{lang==='ru'?'Рюкзак пуст':'Backpack is empty'}</p>)}
+        {groups.map(({id,text,items})=><section className="gear-group" key={id}>
+          <h3>{text} <small>· {items.length}</small></h3>
         {/* Desktop Table View (>= md) */}
         <div className="desktop-only hidden md:block overflow-x-auto touch-pan-x -mx-2 px-2 sm:mx-0 sm:px-0">
           <table className="w-full text-xs text-left border-collapse min-w-[550px]">
@@ -342,7 +350,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
               </tr>
             </thead>
             <tbody>
-              {visibleGear.map((item) => (
+              {items.map((item) => (
                 <tr key={item.id} className="border-b border-zinc-800/60 hover:bg-zinc-800/30">
                   <td className="py-2 px-2 font-semibold text-zinc-200">{item.name}{location(item)}
                     {!item.storage&&gearCyberwareDevice(item) && <label className="block text-xs text-cyan-300 mt-2">{lang === 'ru' ? 'Ношение (надеть/снять — действие)' : 'Wear (equip/remove: Action)'}
@@ -357,7 +365,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                   <td className="py-2 px-2 text-center">
                     <div className="inline-flex items-center gap-1.5 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
                       <button
-                        onClick={() => handleAdjustQuantity(item.id, -1)}
+                        aria-label={item.name+' -1'} onClick={() => handleAdjustQuantity(item.id, -1)}
                         className="w-6 h-6 flex items-center justify-center text-zinc-400 hover:text-white font-bold text-sm transition"
                       >
                         -
@@ -367,7 +375,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                         {isPackAmmo(item) && <span className="ml-1 text-[10px] text-zinc-500">{lang === 'ru' ? 'уп.' : 'packs'}</span>}
                       </span>
                       <button
-                        onClick={() => handleAdjustQuantity(item.id, 1)}
+                        aria-label={item.name+' +1'} onClick={() => handleAdjustQuantity(item.id, 1)}
                         className="w-6 h-6 flex items-center justify-center text-zinc-400 hover:text-white font-bold text-sm transition"
                       >
                         +
@@ -389,7 +397,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                       </button>
                     )}
                     <button
-                      onClick={() => handleDeleteItem(item.id)}
+                      aria-label={(lang==='ru'?'Удалить ':'Delete ')+item.name} onClick={() => handleDeleteItem(item.id)}
                       className="text-zinc-500 hover:text-red-400 p-1"
                     >
                       <Trash2 size={13} />
@@ -403,12 +411,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
 
         {/* Mobile Cards View (< md) */}
         <div className="mobile-only md:hidden space-y-2">
-          {character.gear.length === 0 ? (
-            <div className="p-4 text-center text-xs text-zinc-500 italic bg-zinc-950/60 rounded border border-zinc-800/60">
-              {lang === 'ru' ? 'Рюкзак пуст. Нажмите «+ Снаряжение»' : 'Backpack is empty. Tap "+ Add Gear"'}
-            </div>
-          ) : (
-            visibleGear.map((item) => (
+          {            items.map((item) => (
               <div key={item.id} className="bg-zinc-950 border border-zinc-800/80 rounded-lg p-2.5 space-y-2">
                 {/* Header: Name, Category, Price, Equip Grenade, Delete */}
                 <div className="flex items-start justify-between gap-2">
@@ -432,7 +435,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                       </button>
                     )}
                     <button
-                      onClick={() => handleDeleteItem(item.id)}
+                      aria-label={(lang==='ru'?'Удалить ':'Delete ')+item.name} onClick={() => handleDeleteItem(item.id)}
                       className="text-zinc-500 hover:text-red-400 p-1.5 rounded transition"
                       title={lang === 'ru' ? 'Удалить предмет' : 'Delete item'}
                     >
@@ -462,11 +465,11 @@ export const GearSection: React.FC<GearSectionProps> = ({
                 )}
 
                 {/* Bottom row: Quantity stepper & Notes */}
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-900 text-xs">
+                <div className="grid gap-2 pt-1.5 border-t border-zinc-900 text-sm">
                   <div className="inline-flex items-center gap-1.5 bg-zinc-900 px-2 py-1 rounded border border-zinc-800">
                     <span className="text-[10px] text-zinc-400 uppercase font-semibold mr-0.5">{t.quantity}:</span>
                     <button
-                      onClick={() => handleAdjustQuantity(item.id, -1)}
+                      aria-label={item.name+' -1'} onClick={() => handleAdjustQuantity(item.id, -1)}
                       className="w-6 h-6 flex items-center justify-center text-zinc-300 hover:text-white font-bold text-sm bg-zinc-800 rounded active:scale-95 touch-manipulation"
                     >
                       -
@@ -476,7 +479,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                       {isPackAmmo(item) && <span className="ml-0.5 text-[10px] text-zinc-400">{lang === 'ru' ? 'уп.' : 'pk'}</span>}
                     </span>
                     <button
-                      onClick={() => handleAdjustQuantity(item.id, 1)}
+                      aria-label={item.name+' +1'} onClick={() => handleAdjustQuantity(item.id, 1)}
                       className="w-6 h-6 flex items-center justify-center text-zinc-300 hover:text-white font-bold text-sm bg-zinc-800 rounded active:scale-95 touch-manipulation"
                     >
                       +
@@ -484,29 +487,29 @@ export const GearSection: React.FC<GearSectionProps> = ({
                   </div>
 
                   {item.notes && (
-                    <div className="min-w-0 flex-1 text-right">
+                    <div className="min-w-0">
                       {item.notes.length > 40 ? (
                         <details className="text-[11px] text-zinc-400 inline-block text-left">
-                          <summary className="cursor-pointer truncate max-w-[150px]">{item.notes.slice(0, 30)}…</summary>
+                          <summary className="cursor-pointer">{item.notes.slice(0, 30)}…</summary>
                           <p className="whitespace-pre-line mt-1 p-1.5 bg-zinc-900 rounded border border-zinc-800 text-[11px] text-zinc-300">{item.notes}</p>
                         </details>
                       ) : (
-                        <span className="text-[11px] text-zinc-400 truncate block max-w-[150px]">{item.notes}</span>
+                        <span className="text-[11px] text-zinc-400 block">{item.notes}</span>
                       )}
                     </div>
                   )}
                 </div>
               </div>
-            ))
-          )}
+          ))}
         </div>
+        </section>)}
       </div>
 
       {/* Add Gear Modal */}
       <BackpackEquipmentSection character={character} lang={lang} onUpdateCharacter={onUpdateCharacter} />
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-fade-in no-print">
-          <div role="dialog" aria-modal="true" aria-label={lang === 'ru' ? 'Каталог снаряжения' : 'Gear catalog'} className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
+        <Modal label={lang === 'ru' ? 'Каталог снаряжения' : 'Gear catalog'} onClose={() => setShowAddModal(false)}>
+          <div className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
               <h3 className="font-orbitron font-bold text-cyan-400 text-sm uppercase">
                 {lang === 'ru' ? 'Каталог снаряжения' : 'Gear catalog'}
@@ -612,7 +615,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
               <button onClick={() => handleAddItem(true)} className="px-4 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded">{lang === 'ru' ? 'Купить' : 'Buy'}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

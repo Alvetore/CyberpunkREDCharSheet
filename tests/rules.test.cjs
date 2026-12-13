@@ -16,7 +16,10 @@ const { SectionNav } = load('src/components/SectionNav.tsx');
 const { StatsSection } = load('src/components/StatsSection.tsx');
 const { DiceRollerModal } = load('src/components/DiceRollerModal.tsx');
 const { DamageCalculatorModal } = load('src/components/DamageCalculatorModal.tsx');
-const { CharacterWizardModal } = load('src/components/CharacterWizardModal.tsx');
+const { CharacterWizardModal, MethodStep, StatStep, SkillStep, GearStep } = load('src/components/CharacterWizardModal.tsx');
+function wizardStep(view, Step) {
+  return Step(nodes(view.render(), n => n.type === Step)[0].props);
+}
 const { WeaponsSection } = load('src/components/WeaponsSection.tsx');
 const { DataPoolShopModal } = load('src/components/DataPoolShopModal.tsx');
 const { isCharacter } = load('src/utils/characterValidation.ts');
@@ -271,7 +274,7 @@ test('actual weapon card fire handler consumes the displayed profile magazine',(
 test('every Streetrat role can finish the real wizard with its complete package',()=>{
   for(const role of Object.keys(CPR_ROLE_PACKAGES)) {
     let created;const view=mount(CharacterWizardModal,{isOpen:true,lang:'en',onClose(){},onCharacterCreated:c=>created=c});
-    button(view.render(),`${role} `).props.onClick();button(view.render(),'6.').props.onClick();
+    button(wizardStep(view, MethodStep),`${role} `).props.onClick();button(view.render(),'6.').props.onClick();
     const complete=button(view.render(),'CREATE CHARACTER');assert.ok(!complete.props.disabled,role);complete.props.onClick();
     assert.equal(created.role,role);assert.ok(isCharacter(created),role);assert.equal(created.skills.find(s=>s.id==='language_cultural').level,4);
     const implants = CPR_ROLE_PACKAGES[role].equipment.cyberware;
@@ -296,12 +299,12 @@ test('Edgerunner displays the ten rolls used for the ten stats, without an extra
   const { label } = require('./helpers.cjs');
   const view = mount(CharacterWizardModal, {isOpen:true, lang:'en', onClose(){}, onCharacterCreated(){}});
   button(view.render(), '2.').props.onClick();
-  randomSequence([0.25], () => button(view.render(), 'ROLL 1D10').props.onClick());
-  assert.match(label(view.render()), /Rolled: 3/);
+  randomSequence([0.25], () => button(wizardStep(view, StatStep), 'ROLL 1D10').props.onClick());
+  assert.match(label(wizardStep(view, StatStep)), /Rolled: 3/);
   button(view.render(), '1.').props.onClick();
-  nodes(view.render(), n => n.type === 'div' && n.props.onClick?.toString().includes("handleSelectMethod('edgerunner')"))[0].props.onClick();
+  button(wizardStep(view, MethodStep), 'Edgerunner').props.onClick();
   button(view.render(), '2.').props.onClick();
-  const roll = button(view.render(), 'ROLL 1D10');
+  const roll = button(wizardStep(view, StatStep), 'ROLL 1D10');
   const original = Math.random;
   let count = 0;
   try {
@@ -309,7 +312,7 @@ test('Edgerunner displays the ten rolls used for the ten stats, without an extra
     roll.props.onClick();
   } finally { Math.random = original; }
   assert.equal(count, 10);
-  const tree = view.render();
+  const tree = wizardStep(view, StatStep);
   assert.doesNotMatch(label(tree), /Rolled:/);
   const grid = nodes(tree, n => n.props['aria-live'] === 'polite')[0];
   const keys = ['INT','REF','DEX','TECH','COOL','WILL','LUCK','MOVE','BODY','EMP'];
@@ -330,19 +333,19 @@ test('Hellhound defaults include all five Black ICE stats',()=>{
 
 test('point-buy wizard preserves a paid shield, clothing and empty armor slots',()=>{
   let created;const view=mount(CharacterWizardModal,{isOpen:true,lang:'en',onClose(){},onCharacterCreated:c=>created=c});
-  nodes(view.render(),n=>n.type==='div'&&n.props.onClick?.toString().includes("handleSelectMethod('pointbuy')"))[0].props.onClick();
+  button(wizardStep(view, MethodStep), 'Point-Buy').props.onClick();
   button(view.render(),'3.').props.onClick();
   const {label}=require('./helpers.cjs');
   for(const skill of CPR_SKILLS) {
     const target=CPR_ROLE_PACKAGES.Solo.streetratSkills[skill.id]||0;
-    let row=nodes(view.render(),n=>n.type==='div'&&n.props.className==='bg-zinc-950 border border-zinc-800 rounded p-2 flex items-center justify-between text-xs'&&label(n).includes(skill.nameEn))[0];
-    const level=Number(nodes(row,n=>n.type==='span'&&n.props.className?.includes('min-w-[20px]'))[0].props.children);
-    for(let i=level;i<target;i++) {button(row,'+').props.onClick();row=nodes(view.render(),n=>n.type==='div'&&n.props.className==='bg-zinc-950 border border-zinc-800 rounded p-2 flex items-center justify-between text-xs'&&label(n).includes(skill.nameEn))[0];}
+    let row=nodes(wizardStep(view, SkillStep),n=>n.props['data-skill']===skill.id)[0];
+    const level=Number(nodes(row,n=>n.type==='span'&&n.props['data-level'] !== undefined)[0].props.children);
+    for(let i=level;i<target;i++) {button(row,'+').props.onClick();row=nodes(wizardStep(view, SkillStep),n=>n.props['data-skill']===skill.id)[0];}
   }
   button(view.render(),'4.').props.onClick();
-  nodes(view.render(),n=>n.type==='div'&&n.props.onClick&&label(n).startsWith('Bulletproof Shield'))[0].props.onClick();
-  nodes(view.render(),n=>n.type==='input'&&n.props['aria-label']==='Clothing set')[0].props.onChange({target:{value:'Nomad Leathers'}});
-  nodes(view.render(),n=>n.type==='input'&&n.props['aria-label']==='Clothing cost')[0].props.onChange({target:{value:'220'}});
+  button(wizardStep(view, GearStep),'Bulletproof Shield').props.onClick();
+  nodes(wizardStep(view, GearStep),n=>n.type==='input'&&n.props['aria-label']==='Clothing set')[0].props.onChange({target:{value:'Nomad Leathers'}});
+  nodes(wizardStep(view, GearStep),n=>n.type==='input'&&n.props['aria-label']==='Clothing cost')[0].props.onChange({target:{value:'220'}});
   button(view.render(),'6.').props.onClick();const complete=button(view.render(),'CREATE CHARACTER');assert.equal(complete.props.disabled,false,complete.props.title);complete.props.onClick();
   assert.ok(isCharacter(created));assert.equal(created.armor.shield.spCurrent,10);assert.equal(created.armor.head.spCurrent,0);assert.equal(created.armor.body.spCurrent,0);
   assert.equal(created.cashEb,2450);assert.equal(created.gear.length,1);assert.equal(created.gear[0].costEb,220);assert.equal(created.weapons.length,0);

@@ -129,6 +129,7 @@ test('Solo Fumble Recovery preserves a natural one without an extra die and uses
   let updated;const c=fresh();c.roleRank=4;c.roleAbilities.solo={threatDetection:0,initiativeReaction:0,precisionAttack:0,spotWeakness:0,damageAbsorb:0};
   const view=mount(RoleSection,{character:c,lang:'en',onUpdateCharacter:c=>updated=c});nodes(view.render(),n=>n.type==='input'&&n.props.type==='checkbox')[0].props.onChange({target:{checked:true}});assert.equal(updated.roleAbilities.solo.fumbleRecovery,4);assert.ok(isCharacter(updated));
   updated.weapons=createEmptyCharacter().weapons;storage.saveCharactersToStorage([updated]);const app=mount(App,{});
+  nodes(app.render(),n=>n.type===load('src/components/SectionNav.tsx').SectionNav)[0].props.onChangeTab('main');
   const weaponProps=nodes(app.render(),n=>n.type===WeaponsSection)[0].props;
   withRandom([0,0.9],()=>weaponProps.onRollWeaponAttack(updated.weapons[0]));
   const roll=nodes(app.render(),n=>n.type===DiceRollerModal)[0].props.rollHistory[0];assert.equal(roll.d10Result,1);assert.equal(roll.critFailD10,undefined);assert.equal(roll.total,roll.baseVal+1);

@@ -1,13 +1,13 @@
 /* Game navigation and shared panels */
 .game {
   --accent: color-mix(in srgb,var(--player-accent,#fb505d) 82%,white);
-  --line: color-mix(in srgb,var(--color-zinc-700) 68%,var(--color-zinc-900));
-  --quiet: color-mix(in srgb,var(--color-zinc-400) 68%,var(--color-zinc-300));
-  --panel: var(--color-zinc-900);
+  --line:var(--ui-line);
+  --quiet:var(--ui-muted);
+  --panel:var(--ui-panel);
   --tint: color-mix(in srgb,var(--accent) 10%,var(--panel));
-  --good: #4cd8a3;
-  --danger: #ff8189;
-  --gold: #f7be5b;
+  --good:var(--ui-success);
+  --danger:var(--ui-danger);
+  --gold:var(--ui-money);
   --steel: #82bfef;
   max-width:1100px;
   margin:0 auto;
@@ -16,10 +16,6 @@
 }
 .light .game {
   --accent: color-mix(in srgb,var(--player-accent,#fb505d) 50%,black);
-  --quiet: var(--color-zinc-400);
-  --good: #067150;
-  --danger: #ba2331;
-  --gold: #935400;
   --steel: #23689b;
 }
 .game .identity { background:linear-gradient(120deg,#121216 50%,color-mix(in srgb,var(--player-accent,#fb505d) 20%,#121216)); color:#fff; border-left:5px solid var(--player-accent,#fb505d); padding:16px; border-radius:9px; display:flex; align-items:center; gap:15px; }

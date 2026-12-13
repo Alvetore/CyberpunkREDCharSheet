@@ -51,6 +51,7 @@ test('thrown grenade checks use DEX Athletics and launcher DVs only through 25m'
 test('a real App throw consumes exactly one on hit or miss and cannot be repeated at zero', () => {
   for (const dv of [1,99]) {
     const c=fresh();c.weapons=[ap()];c.luckCurrent=3;storage.saveCharactersToStorage([c]);const view=mount(App,{});
+    nodes(view.render(),n=>n.type===load('src/components/SectionNav.tsx').SectionNav)[0].props.onChangeTab('main');
     const attack=()=>nodes(view.render(),n=>n.type===WeaponsSection)[0].props.onRollWeaponAttack;
     randomSequence([0.4],()=>attack()(c.weapons[0],dv,'0–6m'));
     let owned=nodes(view.render(),n=>n.type===WeaponsSection)[0].props.character; assert.equal(owned.weapons[0].currentAmmo,0);assert.equal(owned.luckCurrent,3);
@@ -67,6 +68,7 @@ test('a real App throw consumes exactly one on hit or miss and cannot be repeate
 
 test('inactive backpack weapons cannot attack or roll damage even via direct App callbacks', () => {
   const c=fresh();c.weapons=[{...ap(),isEquipped:false}];storage.saveCharactersToStorage([c]);const view=mount(App,{});
+  nodes(view.render(),n=>n.type===load('src/components/SectionNav.tsx').SectionNav)[0].props.onChangeTab('main');
   const props=nodes(view.render(),n=>n.type===WeaponsSection)[0].props,snapshot=JSON.stringify(view.state.values);
   props.onRollWeaponAttack(c.weapons[0],15);props.onRollWeaponDamage(c.weapons[0]);assert.equal(JSON.stringify(view.state.values),snapshot);
   const section=mount(WeaponsSection,{...props,character:c,lang:'en'});assert.ok(!label(section.render()).includes(c.weapons[0].name));

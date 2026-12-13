@@ -1,5 +1,6 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
-import { Character, StatKey, RoleType, Skill, Weapon, CyberwareItem, ArmorItem } from '../types/character';
+import { Character, StatKey, RoleType, Skill, Weapon, CyberwareItem } from '../types/character';
 import { roleName } from '../locales/roles';
 import { Language, translations } from '../locales/i18n';
 import { CPR_SKILLS, CPR_CRITICAL_INJURIES, PRESET_PROGRAMS, createEmptyCharacter } from '../data/initialData';
@@ -14,26 +15,13 @@ import { initializeCyberware } from '../utils/rules';
 import { BASIC_SKILL_IDS, creationIssues } from '../utils/creation';
 import { emptyLifepath, generateLifepath } from '../utils/lifepath';
 import { LifepathEditor } from './LifepathEditor';
-import { 
-  Wand2, 
-  X, 
-  ChevronRight, 
-  ChevronLeft, 
-  Check, 
-  ShieldCheck, 
-  Crosshair, 
-  Cpu, 
-  Package, 
-  Compass, 
-  Heart, 
-  Coins, 
-  Brain,
-  Sparkles,
-  Dices,
-  Zap,
-  Sliders,
-  Rat,
-  UserCheck
+import {
+  Wand2,
+  X,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+  Dices
 } from 'lucide-react';
 
 interface CharacterWizardModalProps {
@@ -135,7 +123,6 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   onRestart,
   lang
 }) => {
-  const t = translations[lang];
   const ru=lang==='ru';
   const [original]=useState(()=>{try{return localStorage.getItem(draftKey);}catch{return null;}});
   const [draft]=useState(()=>original?readDraft(original):null);
@@ -208,7 +195,6 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   const content=React.useRef<HTMLDivElement>(null);
   React.useEffect(()=>{
     content.current?.scrollTo(0,0);
-    content.current?.parentElement?.querySelector('[aria-current="step"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   },[currentStep]);
   React.useEffect(()=>{setCreationError('');},[selectedCyberware,role,method]);
   if (!isOpen) return null;
@@ -431,10 +417,10 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       role,
       roleRank: 4,
       notes: `${lang === 'ru' ? 'Создан методом:' : 'Created via:'} ${
-        method === 'streetrat' 
-          ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats') 
-          : method === 'edgerunner' 
-          ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners') 
+        method === 'streetrat'
+          ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats')
+          : method === 'edgerunner'
+          ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners')
           : (lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Point-Buy')
       }.`,
       stats: { ...stats },
@@ -503,792 +489,654 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
     onClose();
   };
 
+  const titles = ru
+    ? ['Метод и роль', 'Характеристики', 'Навыки', 'Экипировка', 'Жизненный путь', 'Итог']
+    : ['Method & role', 'Stats', 'Skills', 'Gear', 'Lifepath', 'Review'];
+  const title = ru ? 'Конструктор персонажа' : 'Character wizard';
+  const stepTitle = (i: number) => titles[i] + (issues.some(issue => issue.step === i+1) ? ' !' : '');
+  const common = {lang, method, role};
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-fade-in no-print">
-      <div className="bg-zinc-900 border-2 border-red-600 w-full max-w-4xl rounded-lg shadow-2xl shadow-red-950 flex flex-col max-h-[94dvh] sm:max-h-[92vh] overflow-hidden">
-        {/* Wizard Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-zinc-950 border-b border-red-800">
-          <div className="flex items-center gap-2 text-red-500 font-orbitron font-bold">
-            <Wand2 size={20} className="animate-pulse" />
-            <span className="tracking-wider uppercase text-sm sm:text-base">
-              {lang === 'ru' ? 'Конструктор персонажа Cyberpunk RED (Все 3 метода правил)' : 'Cyberpunk RED Character Wizard (All 3 Official Methods)'}
-            </span>
-          </div>
-          <button
-            aria-label={ru?'Закрыть конструктор':'Close wizard'}
-            onClick={() => {
-              sfx.playClick();
-              onClose();
-            }}
-            className="text-zinc-400 hover:text-white p-1 hover:bg-zinc-800 rounded transition min-w-[32px] min-h-[32px] flex items-center justify-center"
-          >
-            <X size={20} />
-          </button>
+    <Modal label={title} onClose={onClose}>
+      <section className="ui-panel wizard">
+        <div className="wizard-heading">
+          <h2><Wand2 size={18}/>{title}</h2>
+          <button className="ui-btn icon-btn" aria-label={ru?'Закрыть конструктор':'Close wizard'} onClick={onClose}><X size={20}/></button>
         </div>
-
-        {/* Wizard Stepper Tabs */}
-        <div className="flex items-center border-b border-zinc-800 bg-zinc-950/70 overflow-x-auto touch-pan-x scrollbar-none text-xs font-orbitron font-semibold uppercase">
-          {[
-            { step: 1, title: lang === 'ru' ? '1. Метод и Роль' : '1. Method & Role' },
-            { step: 2, title: method === 'pointbuy' ? (lang === 'ru' ? '2. Характеристики (62)' : '2. Stats (62 pts)') : (lang === 'ru' ? '2. Бросок характеристик' : '2. Stat Table Roll') },
-            { step: 3, title: method === 'streetrat' ? (lang === 'ru' ? '3. Готовые навыки' : '3. Preset Skills') : (lang === 'ru' ? '3. Навыки (86)' : '3. Skills (86 pts)') },
-            { step: 4, title: method === 'pointbuy' ? (lang === 'ru' ? '4. Закупка (2550 eb)' : '4. Shopping (2550 eb)') : (lang === 'ru' ? '4. Экипировка роли' : '4. Role Gear Package') },
-            { step: 5, title: lang === 'ru' ? '5. Жизненный путь' : '5. Lifepath' },
-            { step: 6, title: lang === 'ru' ? '6. Финал' : '6. Final Review' },
-          ].map((tab) => (
-            <button
-              key={tab.step}
-              aria-current={currentStep===tab.step?'step':undefined}
-              onClick={() => {
-                sfx.playClick();
-                setCurrentStep(tab.step);
-              }}
-              className={`flex-initial sm:flex-1 py-2.5 px-3 whitespace-nowrap text-center transition shrink-0 min-h-[38px] flex items-center justify-center ${
-                currentStep === tab.step
-                  ? 'text-red-500 border-b-2 border-red-500 bg-red-950/20'
-                  : currentStep > tab.step
-                  ? 'text-zinc-200 hover:text-white'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-            >
-              {tab.title} {issues.some(i=>i.step===tab.step)?<span className="text-amber-500 ml-1">!</span>:tab.step<currentStep?' ✓':''}
-            </button>
-          ))}
+        <div className="wizard-steps">
+          {titles.map((text, i) => <button key={text} aria-current={currentStep===i+1?'step':undefined}
+            onClick={()=>setCurrentStep(i+1)}>{(i+1)+'. '+stepTitle(i)}</button>)}
+          <select aria-label={ru?'Шаг конструктора':'Wizard step'} value={currentStep}
+            onChange={event=>setCurrentStep(Number(event.target.value))}>
+            {titles.map((text,i) => <option key={text} value={i+1}>
+              {ru?'Шаг':'Step'} {i+1} {ru?'из':'of'} {titles.length} · {stepTitle(i)}
+            </option>)}
+          </select>
         </div>
-
-        <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 bg-zinc-950 text-xs font-mono border-b border-zinc-800">
+        <div className="wizard-budget">
           <span>{ru?'Остаток':'Left'} · STAT {method==='pointbuy'?statsRemaining:'✓'}</span>
           <span>{ru?'Навыки':'Skills'} {skillsRemaining}</span>
           <span>{method==='pointbuy'?budgetRemaining:rolePackage.equipment.pocketCashEb} eb</span>
-          <span className={draftError?'text-amber-500':'text-zinc-400'}>{draftError?(ru?'Черновик не сохранён. Проверьте другую вкладку или начните заново.':'Draft not saved. Check other tabs or restart.'):
-            draft?(ru?'Черновик восстановлен':'Draft resumed'):(ru?'Автосохранение':'Autosave')}</span>
-          {onRestart&&<button className="underline" onClick={()=>{if(confirm(ru?'Удалить черновик и начать заново?':'Discard draft and start over?')){discard();onRestart();}}}>{ru?'Заново':'Restart'}</button>}
         </div>
-        {/* Wizard Content Body */}
-        <div ref={content} className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div ref={content} className="wizard-content space-y-4">
+          {draftError && <p role="alert" className="text-amber-500">{ru?'Черновик не сохранён. Проверьте другую вкладку или начните заново.':'Draft not saved. Check other tabs or restart.'}</p>}
+          {creationError && <p role="alert" className="text-red-400 p-2">{creationError}</p>}
           {issues.length>0&&<div className="flex gap-2 flex-wrap text-sm">
             {issues.map(i=><button key={i.text} className="border border-amber-600 text-amber-500 rounded p-2" onClick={()=>{setCurrentStep(i.step);content.current?.scrollTo(0,0);}}>→ {i.step} · {i.text}</button>)}
           </div>}
-          {method==='streetrat'&&(currentStep===1||currentStep===6)&&<div className="bg-zinc-950 rounded p-3 text-xs flex items-center flex-wrap gap-3">
-            <button className="border border-red-500 p-2 rounded font-semibold" onClick={randomize}>{ru?'Случайный Streetrat':'Random Streetrat'}</button>
+          {currentStep === 1 && <MethodStep {...common} {...{
+            name, setName, handle, setHandle, culturalLanguage, setCulturalLanguage,
+            handleSelectMethod, handleSelectRole
+          }}/>}
+          {currentStep === 2 && <StatStep {...common} {...{
+            stats, setStats, statsRemaining, handleStatAdjust, statRolls, rolledD10Value, setRolledD10Value,
+            rolledStatIndex, setRolledStatIndex, handleRollRoleStat, hpMax, baseHumanity
+          }}/>}
+          {currentStep === 3 && <SkillStep {...common} {...{stats, skills, skillsRemaining, handleSkillLevelAdjust}}/>}
+          {currentStep === 4 && <GearStep {...common} {...{
+            totalHL, budgetRemaining, clothingName, setClothingName, clothingCost, setClothingCost,
+            selectedWeapons, setSelectedWeapons, selectedArmor, setSelectedArmor, selectedCyberware, setSelectedCyberware
+          }}/>}
+          {currentStep === 5 && <LifepathEditor value={lifepathData} onChange={setLifepathData} lang={lang} idPrefix="wizard-lifepath" />}
+          {currentStep === 6 && <ReviewStep {...common} {...{
+            stats, skills, name, handle, lifepathData, hpMax, currentHumanity, currentEmp,
+            budgetRemaining, selectedWeapons, selectedCyberware
+          }}/>}
+          {method === 'streetrat' && (currentStep === 1 || currentStep === 6) && <div className="wizard-random">
+            <button className="ui-btn" onClick={randomize}>{ru?'Случайный Streetrat':'Random Streetrat'}</button>
             <span>{ru?'Закрепить':'Lock'}</span>
             {[['role',ru?'Роль':'Role'],['stats','STAT + '+(ru?'роль':'role')],['life',ru?'Жизненный путь':'Lifepath']].map(([key,title])=>
               <label key={key}><input type="checkbox" checked={locked.includes(key)} onChange={e=>setLocked(e.target.checked?[...locked,key]:locked.filter(k=>k!==key))}/> {title}</label>)}
           </div>}
-          {/* STEP 1: Method & Role Selection */}
-          {creationError && <p role="alert" className="text-red-400 p-2">{creationError}</p>}
-          <label className="block text-xs text-zinc-300 mb-3">{lang === 'ru' ? 'Культурный язык (бесплатный ранг 4)' : 'Cultural language (free rank 4)'}<input aria-label="Cultural language" value={culturalLanguage} onChange={event => setCulturalLanguage(event.target.value)} className="ml-2 bg-zinc-950 border border-zinc-700 rounded p-1" /></label>
-          {currentStep === 1 && (
-            <div className="space-y-4 animate-fade-in">
-              {/* Method Cards */}
-              <div>
-                <label className="text-xs text-yellow-400 uppercase font-semibold block mb-2">
-                  {lang === 'ru' ? 'Выберите официальный метод генерации персонажа:' : 'Choose official character creation method:'}
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {/* Method 1: Streetrats */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectMethod('streetrat'); } }}
-                    onClick={() => handleSelectMethod('streetrat')}
-                    className={`p-3.5 rounded-lg border cursor-pointer transition flex flex-col justify-between ${
-                      method === 'streetrat'
-                        ? 'bg-red-950/40 border-red-500 shadow-md shadow-red-950 ring-1 ring-red-500'
-                        : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 font-orbitron font-bold text-sm text-white mb-1">
-                        <Rat size={16} className="text-red-400" />
-                        <span>{lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats'}</span>
-                      </div>
-                      <div className="text-[11px] text-zinc-300 leading-relaxed">
-                        <strong>{lang === 'ru' ? 'Быстрый старт:' : 'Fast start:'}</strong>{' '}
-                        {lang === 'ru'
-                          ? 'характеристики броском 1d10 по таблице роли, полностью готовый набор навыков и экипировки. Готов за 1 минуту!'
-                          : 'stats rolled via 1d10 role table, preset skill package and gear. Ready in 1 minute!'}
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-yellow-400 font-bold uppercase mt-2">
-                      {lang === 'ru' ? 'Рекомендуется новичкам' : 'Recommended for beginners'}
-                    </span>
-                  </div>
+          <div className="wizard-draft">
+            <span>{draftError ? (ru?'Ошибка сохранения':'Save failed') : draft ? (ru?'Черновик восстановлен':'Draft resumed') : (ru?'Автосохранение':'Autosave')}</span>
+            {onRestart&&<button className="underline" onClick={()=>{if(confirm(ru?'Удалить черновик и начать заново?':'Discard draft and start over?')){discard();onRestart();}}}>{ru?'Заново':'Restart'}</button>}
+          </div>
+        </div>
+        <div className="wizard-footer">
+          <button type="button" className="ui-btn" onClick={()=>setCurrentStep(currentStep-1)} disabled={currentStep===1}>
+            <ChevronLeft size={16}/>{ru?'Назад':'Back'}
+          </button>
+          {currentStep<6 ? <button type="button" className="ui-btn primary" onClick={()=>setCurrentStep(currentStep+1)}>
+            {ru?'Далее':'Next'}<ChevronRight size={16}/>
+          </button> : <button type="button" className="ui-btn primary" onClick={handleCompleteCreation}
+              disabled={validationErrors.length>0} title={validationErrors.join(' · ')}>
+            <Check size={16}/>{ru?'СОЗДАТЬ ПЕРСОНАЖА':'CREATE CHARACTER'}
+          </button>}
+        </div>
+      </section>
+    </Modal>
+  );
+};
 
-                  {/* Method 2: Edgerunners */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectMethod('edgerunner'); } }}
-                    onClick={() => handleSelectMethod('edgerunner')}
-                    className={`p-3.5 rounded-lg border cursor-pointer transition flex flex-col justify-between ${
-                      method === 'edgerunner'
-                        ? 'bg-red-950/40 border-red-500 shadow-md shadow-red-950 ring-1 ring-red-500'
-                        : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 font-orbitron font-bold text-sm text-white mb-1">
-                        <Zap size={16} className="text-yellow-400" />
-                        <span>{lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners'}</span>
-                      </div>
-                      <div className="text-[11px] text-zinc-300 leading-relaxed">
-                        <strong>{lang === 'ru' ? 'Полу-кастомизация:' : 'Semi-customization:'}</strong>{' '}
-                        {lang === 'ru'
-                          ? 'таблица характеристик + карьерные навыки роли с пулом свободных очков для тонкой настройки.'
-                          : 'stat table + career role skills with customizable free skill points.'}
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-yellow-400 font-bold uppercase mt-2">
-                      {lang === 'ru' ? 'Идеальный баланс' : 'Ideal balance'}
-                    </span>
-                  </div>
+type StepProps = {lang: Language; method: CreationMethod; role: RoleType};
 
-                  {/* Method 3: Point-Buy */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectMethod('pointbuy'); } }}
-                    onClick={() => handleSelectMethod('pointbuy')}
-                    className={`p-3.5 rounded-lg border cursor-pointer transition flex flex-col justify-between ${
-                      method === 'pointbuy'
-                        ? 'bg-red-950/40 border-red-500 shadow-md shadow-red-950 ring-1 ring-red-500'
-                        : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 font-orbitron font-bold text-sm text-white mb-1">
-                        <Sliders size={16} className="text-cyan-400" />
-                        <span>{lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Complete Packages (Point-Buy)'}</span>
-                      </div>
-                      <div className="text-[11px] text-zinc-300 leading-relaxed">
-                        <strong>{lang === 'ru' ? 'Полная свобода:' : 'Full freedom:'}</strong>{' '}
-                        {lang === 'ru'
-                          ? '62 очка характеристик (2-8), 86 очков навыков, свободная закупка на 2,550 eb.'
-                          : '62 stat points (2-8), 86 skill points, 2,550 eb starting gear budget.'}
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-cyan-400 font-bold uppercase mt-2">
-                      {lang === 'ru' ? 'Для опытных игроков' : 'For experienced players'}
-                    </span>
-                  </div>
+export function MethodStep({
+  lang, method, role, name, setName, handle, setHandle, culturalLanguage, setCulturalLanguage, handleSelectMethod, handleSelectRole
+}: StepProps & Pick<Draft,'name'|'handle'|'culturalLanguage'> & {
+  setName: (value:string)=>void; setHandle: (value:string)=>void; setCulturalLanguage: (value:string)=>void;
+  handleSelectMethod: (method:CreationMethod)=>void; handleSelectRole: (role:RoleType)=>void;
+}) {
+  const ru = lang==='ru';
+  const methods = [
+    ['streetrat','Streetrat',ru?'Готовые навыки и экипировка роли':'Preset role skills and gear'],
+    ['edgerunner','Edgerunner',ru?'Броски характеристик и выбор навыков':'Roll stats and customize skills'],
+    ['pointbuy','Point-Buy',ru?'Распределение очков и покупки вручную':'Assign points and shop manually'],
+  ] as const;
+  return <div className="method-step">
+    <h3>{ru?'Способ создания':'Creation method'}</h3>
+    <div className="method-options">
+      {methods.map(([id,text,hint]) => <button key={id} type="button" className="ui-btn" aria-pressed={id===method}
+        onClick={()=>{if (method!==id) handleSelectMethod(id);}}>
+        <b>{text} {id===method && <Check size={16}/>}</b>
+        <span>{hint}</span>
+      </button>)}
+    </div>
+    <h3>{ru?'Роль':'Role'} · {ru?'ранг 4':'rank 4'}</h3>
+    <div className="role-options">
+      {(Object.keys(CPR_ROLE_PACKAGES) as RoleType[]).map(r =>
+        <button className="ui-btn" key={r} type="button" aria-pressed={r===role}
+          onClick={()=>{if (role!==r) handleSelectRole(r);}}>
+          {roleName(r,lang)} {role===r && <Check size={14}/>}
+        </button>)}
+    </div>
+    <p>{ru ? CPR_ROLE_PACKAGES[role].descRu : ROLE_DESCRIPTIONS_EN[role]}</p>
+    <div className="wizard-identity">
+      <label>{ru?'Имя персонажа':'Character name'}<input value={name} onChange={e=>setName(e.target.value)}/></label>
+      <label>{ru?'Позывной':'Handle'}<input value={handle} onChange={e=>setHandle(e.target.value)}/></label>
+      <label>{ru?'Культурный язык · ранг 4':'Cultural language · rank 4'}<input value={culturalLanguage} onChange={e=>setCulturalLanguage(e.target.value)}/></label>
+    </div>
+  </div>;
+}
+
+export function StatStep({ lang, method, role, stats, setStats, statsRemaining, handleStatAdjust, statRolls,
+  rolledD10Value, setRolledD10Value, rolledStatIndex, setRolledStatIndex, handleRollRoleStat, hpMax, baseHumanity }: StepProps & Pick<Draft,'stats'|'statRolls'|'rolledD10Value'|'rolledStatIndex'> & {
+  statsRemaining:number; hpMax:number; baseHumanity:number; handleRollRoleStat:()=>void;
+  setStats:(stats:Draft['stats'])=>void; setRolledD10Value:(value:number|null)=>void;
+  setRolledStatIndex:(value:number)=>void; handleStatAdjust:(key:StatKey,delta:number)=>void;
+}) {
+  const rolePackage = CPR_ROLE_PACKAGES[role];
+  const t = translations[lang];
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {method !== 'pointbuy' ? (
+        /* Streetrat / Edgerunner: 1d10 Role Stat Table */
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <div>
+              <span className="text-xs font-semibold text-yellow-400 uppercase block">
+                {lang === 'ru' ? `Официальная таблица характеристик роли ${roleName(role,lang)} (CPR Core Book)` : `Official stat table for ${roleName(role,lang)} (CPR Core Book)`}
+              </span>
+              <span className="text-[11px] text-zinc-500">
+                {lang === 'ru' ? (method === 'edgerunner' ? 'Отдельный бросок 1d10 на каждую характеристику.' : 'Бросьте 1d10 или выберите строку вручную.') : (method === 'edgerunner' ? 'Roll 1d10 separately for every STAT.' : 'Roll 1d10 or click a row manually.')}
+              </span>
+            </div>
+
+            <button
+              onClick={handleRollRoleStat}
+              className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded flex items-center gap-2 shadow-md shadow-red-950 transition"
+            >
+              <Dices size={16} />
+              {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'}
+              {method === 'edgerunner' ? ' × 10' : rolledD10Value ? (lang === 'ru' ? ` (Выпало: ${rolledD10Value})` : ` (Rolled: ${rolledD10Value})`) : ''}
+            </button>
+          </div>
+
+          {method === 'edgerunner' ? (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center" aria-live="polite">
+              {STAT_KEYS.map((key, index) => (
+                <div key={key} className="rounded border border-zinc-800 p-2">
+                  <strong>{key} {stats[key]}</strong>
+                  {statRolls.length > 0 && <div className="text-xs text-yellow-400">1d10 → {statRolls[index]}</div>}
                 </div>
-              </div>
-
-              {/* Names */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div>
-                  <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                    {lang === 'ru' ? 'Имя персонажа' : 'Character Name'}
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded px-3 py-1.5 text-zinc-100 font-bold text-sm focus:border-red-500 focus:outline-none"
-                  />
+              ))}
+            </div>
+          ) : <div className="space-y-2">
+            {rolePackage.statTable.map((opt, idx) => (
+              <button type="button" aria-pressed={rolledStatIndex === idx}
+                key={idx}
+                onClick={() => {
+                  sfx.playClick();
+                  setRolledD10Value(null);
+                  setRolledStatIndex(idx);
+                  setStats({ ...opt.stats });
+                }}
+                className={`w-full p-2.5 rounded-lg border cursor-pointer text-xs transition flex flex-wrap items-center justify-between gap-2 ${
+                  rolledStatIndex === idx
+                    ? 'bg-red-950/40 border-red-500 ring-1 ring-red-500'
+                    : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-[70px]">
+                  <span className="font-orbitron font-bold text-yellow-400">
+                    [{opt.rollRange}]
+                  </span>
+                  {rolledStatIndex === idx && <Check size={14} className="text-emerald-400" />}
                 </div>
-                <div>
-                  <label className="text-xs text-red-400 uppercase font-semibold block mb-1">
-                    {lang === 'ru' ? 'Позывной (Streetname)' : 'Handle (Streetname)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)}
-                    className="w-full bg-zinc-950 border border-red-900/60 rounded px-3 py-1.5 text-red-200 font-bold text-sm focus:border-red-500 focus:outline-none"
-                  />
-                </div>
-              </div>
 
-              {/* Role Selection */}
-              <div>
-                <label className="text-xs text-zinc-400 uppercase font-semibold block mb-2">
-                  {lang === 'ru' ? 'Выберите Роль (Класс) персонажа' : 'Select Character Role'}
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                  {(Object.keys(CPR_ROLE_PACKAGES) as RoleType[]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => handleSelectRole(r)}
-                      className={`p-3 rounded-lg border text-left transition flex flex-col justify-between ${
-                        role === r
-                          ? 'bg-red-950/40 border-red-500 shadow-md shadow-red-950'
-                          : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-orbitron font-bold text-sm text-zinc-100">{roleName(r,lang)}</div>
-                        <div className="text-[11px] text-zinc-400 mt-1">
-                          {lang === 'ru' ? CPR_ROLE_PACKAGES[r].descRu : ROLE_DESCRIPTIONS_EN[r]}
-                        </div>
-                      </div>
-                      <div className="text-[9px] text-yellow-400 font-semibold mt-2">
-                        {lang === 'ru' ? 'Ранг 4' : 'Rank 4'}
-                      </div>
-                    </button>
+                <div className="flex flex-wrap gap-2 font-mono">
+                  {STAT_KEYS.map((k) => (
+                    <span key={k} className="text-zinc-300">
+                      <span className="text-zinc-500 text-[10px]">{k}:</span>{' '}
+                      <strong className={opt.stats[k] >= 7 ? 'text-yellow-400' : 'text-white'}>
+                        {opt.stats[k]}
+                      </strong>
+                    </span>
                   ))}
                 </div>
-              </div>
-
-              <div className="p-3 bg-zinc-950 border border-zinc-800 rounded text-xs text-zinc-300">
-                <span className="font-bold text-yellow-400 block mb-1">
-                  {lang === 'ru' ? 'Выбрана роль:' : 'Selected role:'} {roleName(role,lang)}
-                </span>
-                {lang === 'ru' ? rolePackage.descRu : ROLE_DESCRIPTIONS_EN[role]}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: Stats (Table Roll or Point-Buy) */}
-          {currentStep === 2 && (
-            <div className="space-y-4 animate-fade-in">
-              {method !== 'pointbuy' ? (
-                /* Streetrat / Edgerunner: 1d10 Role Stat Table */
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-                    <div>
-                      <span className="text-xs font-semibold text-yellow-400 uppercase block">
-                        {lang === 'ru' ? `Официальная таблица характеристик роли ${roleName(role,lang)} (CPR Core Book)` : `Official stat table for ${roleName(role,lang)} (CPR Core Book)`}
-                      </span>
-                      <span className="text-[11px] text-zinc-500">
-                        {lang === 'ru' ? (method === 'edgerunner' ? 'Отдельный бросок 1d10 на каждую характеристику.' : 'Бросьте 1d10 или выберите строку вручную.') : (method === 'edgerunner' ? 'Roll 1d10 separately for every STAT.' : 'Roll 1d10 or click a row manually.')}
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={handleRollRoleStat}
-                      className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded flex items-center gap-2 shadow-md shadow-red-950 transition"
-                    >
-                      <Dices size={16} />
-                      {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'}
-                      {method === 'edgerunner' ? ' × 10' : rolledD10Value ? (lang === 'ru' ? ` (Выпало: ${rolledD10Value})` : ` (Rolled: ${rolledD10Value})`) : ''}
-                    </button>
-                  </div>
-
-                  {method === 'edgerunner' ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center" aria-live="polite">
-                      {STAT_KEYS.map((key, index) => (
-                        <div key={key} className="rounded border border-zinc-800 p-2">
-                          <strong>{key} {stats[key]}</strong>
-                          {statRolls.length > 0 && <div className="text-xs text-yellow-400">1d10 → {statRolls[index]}</div>}
-                        </div>
-                      ))}
-                    </div>
-                  ) : <div className="space-y-2">
-                    {rolePackage.statTable.map((opt, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => {
-                          sfx.playClick();
-                          setRolledD10Value(null);
-                          setRolledStatIndex(idx);
-                          setStats({ ...opt.stats });
-                        }}
-                        className={`p-2.5 rounded-lg border cursor-pointer text-xs transition flex flex-wrap items-center justify-between gap-2 ${
-                          rolledStatIndex === idx
-                            ? 'bg-red-950/40 border-red-500 ring-1 ring-red-500'
-                            : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-[70px]">
-                          <span className="font-orbitron font-bold text-yellow-400">
-                            [{opt.rollRange}]
-                          </span>
-                          {rolledStatIndex === idx && <Check size={14} className="text-emerald-400" />}
-                        </div>
-
-                        <div className="flex flex-wrap gap-2 font-mono">
-                          {STAT_KEYS.map((k) => (
-                            <span key={k} className="text-zinc-300">
-                              <span className="text-zinc-500 text-[10px]">{k}:</span>{' '}
-                              <strong className={opt.stats[k] >= 7 ? 'text-yellow-400' : 'text-white'}>
-                                {opt.stats[k]}
-                              </strong>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>}
-                </div>
-              ) : (
-                /* Point-Buy: 62 Points Allocation */
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-                    <div>
-                      <span className="text-xs font-semibold text-zinc-400 uppercase block">
-                        {lang === 'ru' ? 'Point-Buy: 62 очка характеристик (Диапазон: 2 - 8)' : 'Point-Buy: 62 Stat Points (Range: 2 - 8)'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs uppercase font-semibold text-zinc-400">
-                        {lang === 'ru' ? 'Осталось:' : 'Remaining:'}
-                      </span>
-                      <span
-                        className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
-                          statsRemaining === 0
-                            ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                            : statsRemaining < 0
-                            ? 'bg-red-950 text-red-400 border border-red-800'
-                            : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
-                        }`}
-                      >
-                        {statsRemaining}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                    {STAT_KEYS.map((k) => (
-                      <div key={k} className="bg-zinc-950 border border-zinc-800 rounded p-2.5 text-center flex flex-col justify-between">
-                        <div>
-                          <span className="font-orbitron font-black text-base text-red-500 block">{k}</span>
-                          <span className="text-[10px] text-zinc-400 block truncate">{t[k]}</span>
-                        </div>
-                        <div className="font-orbitron font-black text-2xl text-white my-1.5">{stats[k]}</div>
-                        <div className="flex items-center justify-center gap-2 pt-1 border-t border-zinc-900">
-                          <button
-                            onClick={() => handleStatAdjust(k, -1)}
-                            disabled={stats[k] <= 2}
-                            className="w-7 h-7 sm:w-6 sm:h-6 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
-                          >
-                            -
-                          </button>
-                          <button
-                            onClick={() => handleStatAdjust(k, 1)}
-                            disabled={stats[k] >= 8 || statsRemaining <= 0}
-                            className="w-7 h-7 sm:w-6 sm:h-6 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Derived Preview */}
-              <div className="grid grid-cols-3 gap-2 text-center text-xs bg-zinc-950 p-2.5 rounded border border-zinc-800">
-                <div>
-                  <span className="text-zinc-500 text-[10px] uppercase block">
-                    {lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}
-                  </span>
-                  <span className="font-orbitron font-bold text-base text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
-                </div>
-                <div>
-                  <span className="text-zinc-500 text-[10px] uppercase block">
-                    {lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}
-                  </span>
-                  <span className="font-orbitron font-bold text-base text-cyan-400">{baseHumanity} / {stats.EMP}</span>
-                </div>
-                <div>
-                  <span className="text-zinc-500 text-[10px] uppercase block">
-                    {lang === 'ru' ? 'Спасбросок (ТЕЛО)' : 'Death Save (BODY)'}
-                  </span>
-                  <span className="font-orbitron font-bold text-base text-yellow-400">{stats.BODY}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: Skills (Streetrat Fixed, Edgerunner Career + Free, or Point-Buy) */}
-          {currentStep === 3 && (
-            <div className="space-y-4 animate-fade-in">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-                <div>
-                  <span className="text-xs font-semibold text-zinc-400 uppercase block">
-                    {method === 'streetrat'
-                      ? (lang === 'ru' ? `Готовый пакет навыков роли ${roleName(role,lang)} (86 очков распределено)` : `Preset skill package for ${role} (86 pts allocated)`)
-                      : method === 'edgerunner'
-                      ? (lang === 'ru' ? `Карьерные навыки роли ${roleName(role,lang)} + распределение свободных очков` : `Career skills for ${role} + customizable points`)
-                      : (lang === 'ru' ? 'Полное распределение 86 очков навыков' : 'Full allocation of 86 skill points')}
-                  </span>
-                  <span className="text-[11px] text-zinc-500">
-                    {lang === 'ru' ? 'Максимальный ранг: 6. Навыки (x2) стоят 2 очка.' : 'Max starting rank: 6. Skills (x2) cost 2 points per rank.'}
-                  </span>
-                </div>
-
-                {method !== 'streetrat' && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs uppercase font-semibold text-zinc-400">
-                      {lang === 'ru' ? 'Осталось очков:' : 'Points Remaining:'}
-                    </span>
-                    <span
-                      className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
-                        skillsRemaining === 0
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                          : skillsRemaining < 0
-                          ? 'bg-red-950 text-red-400 border border-red-800'
-                          : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
-                      }`}
-                    >
-                      {skillsRemaining}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Skills Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1">
-                {skills.filter(skill => method === 'pointbuy' || skill.id in rolePackage.edgerunnerCareerSkills).map((s) => {
-                  const statVal = stats[s.stat];
-                  const totalBase = statVal + s.level;
-
-                  return (
-                    <div
-                      key={s.id}
-                      className="bg-zinc-950 border border-zinc-800 rounded p-2 flex items-center justify-between text-xs"
-                    >
-                      <div className="min-w-0 flex-1 mr-2">
-                        <div className="flex items-center gap-1">
-                          <span className="font-semibold text-zinc-200 truncate">
-                            {lang === 'ru' ? s.nameRu : s.nameEn}
-                          </span>
-                          {s.multiplier === 2 && (
-                            <span 
-                              className="text-[9px] bg-red-950 text-red-400 border border-red-800 px-1 rounded font-bold cursor-help"
-                              title={lang === 'ru' ? 'Сложный навык: стоит 2 очка за каждый ранг при генерации' : 'Difficult skill: costs 2 points per rank during creation'}
-                            >
-                              x2 ({lang === 'ru' ? '2 очка' : '2 pts'})
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-zinc-500 font-mono">
-                          {s.stat} ({statVal}) • {lang === 'ru' ? 'Итог:' : 'Total:'} {totalBase}
-                        </span>
-                      </div>
-
-                      {method === 'streetrat' ? (
-                        <span className="font-orbitron font-bold text-xs text-yellow-400 bg-zinc-900 px-2 py-0.5 rounded">
-                          {lang === 'ru' ? 'Ур.' : 'Lvl'} {s.level}
-                        </span>
-                      ) : (
-                        <div className="flex items-center gap-1.5 bg-zinc-900 px-1.5 py-1 rounded border border-zinc-800">
-                          <button
-                            onClick={() => handleSkillLevelAdjust(s.id, -1)}
-                            disabled={s.level <= (BASIC_SKILL_IDS.includes(s.id) || method === 'edgerunner' ? 2 : 0)}
-                            className="w-7 h-7 sm:w-6 sm:h-6 text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
-                          >
-                            -
-                          </button>
-                          <span className="font-orbitron font-bold text-xs text-white min-w-[20px] text-center">
-                            {s.level}
-                          </span>
-                          <button
-                            onClick={() => handleSkillLevelAdjust(s.id, 1)}
-                            disabled={s.level >= 6 || skillsRemaining < s.multiplier}
-                            className="w-7 h-7 sm:w-6 sm:h-6 text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
-                          >
-                            +
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: Equipment & Cyberware */}
-          {currentStep === 4 && (
-            <div className="space-y-4 animate-fade-in">
-              {method !== 'pointbuy' ? (
-                /* Streetrat & Edgerunner: Preset Role Equipment Package */
-                <div className="space-y-3">
-                  <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-                    <span className="text-xs font-semibold text-yellow-400 uppercase block">
-                      {lang === 'ru' ? `Классовый стартовый набор экипировки роли ${roleName(role,lang)} (CPR Core Book)` : `Class starting gear package for ${roleName(role,lang)} (CPR Core Book)`}
-                    </span>
-                    <span className="text-[11px] text-zinc-400">
-                      {lang === 'ru'
-                        ? `Включает оружие, броню, импланты и карманные деньги (${rolePackage.equipment.pocketCashEb} eb).`
-                        : `Includes weapons, armor, cyberware and pocket cash (${rolePackage.equipment.pocketCashEb} eb).`}
-                    </span>
-                  </div>
-
-                  {/* Weapons Package */}
-                  <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-                    <span className="text-xs font-orbitron font-bold text-red-400 uppercase block">
-                      {lang === 'ru' ? 'Оружие:' : 'Weapons:'}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      {rolePackage.equipment.weapons.map((w, i) => (
-                        <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                          <div className="font-bold text-white">{w.name}</div>
-                          <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof} • {lang === 'ru' ? 'Магазин:' : 'Mag:'} {w.mag}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Armor Package */}
-                  <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-                    <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block">
-                      {lang === 'ru' ? 'Броня:' : 'Armor:'}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                        <div className="font-bold text-white">{rolePackage.equipment.armor.head.name}</div>
-                        <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Голова' : 'Head'} • SP {rolePackage.equipment.armor.head.sp}</div>
-                      </div>
-                      <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                        <div className="font-bold text-white">{rolePackage.equipment.armor.body.name}</div>
-                        <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Тело' : 'Body'} • SP {rolePackage.equipment.armor.body.sp}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Cyberware Package */}
-                  <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-                    <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block">
-                      {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (-{totalHL} HL):
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      {rolePackage.equipment.cyberware.map((c, i) => (
-                        <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                          <div className="font-bold text-white">{c.name}</div>
-                          <div className="text-[10px] text-zinc-400">{c.desc} • {c.hl} HL</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* Point-Buy Shop */
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-                    <div>
-                      <span className="text-xs font-semibold text-zinc-400 uppercase block">
-                        {lang === 'ru' ? 'Стартовый бюджет: 2,550 eb' : 'Starting budget: 2,550 eb'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <span className="text-[10px] text-zinc-400 block uppercase">
-                          {lang === 'ru' ? 'Потеря Человечности:' : 'Humanity Loss:'}
-                        </span>
-                        <span className="font-orbitron font-bold text-sm text-red-400">-{totalHL} HL</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-zinc-400 block uppercase">
-                          {lang === 'ru' ? 'Остаток бюджета:' : 'Remaining Budget:'}
-                        </span>
-                        <span className={`font-orbitron font-black text-xl ${budgetRemaining >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {budgetRemaining} eb
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-zinc-950 p-3 rounded border border-zinc-800 space-y-2 text-xs">
-                    <p>{lang === 'ru' ? 'Дополнительно 800 eb только на одежду / Fashionware. Введите комплект одежды и его стоимость. Неиспользованный остаток сгорает. Fashionware можно выбрать ниже; его стоимость сначала списывается из этого лимита.' : 'Extra 800 eb for clothing / Fashionware only. Enter a clothing set and its cost. Unspent allowance is lost. Fashionware below uses this allowance first.'}</p>
-                    <label>{lang === 'ru' ? 'Комплект одежды' : 'Clothing set'} <input aria-label="Clothing set" value={clothingName} onChange={event => setClothingName(event.target.value)} className="bg-zinc-900 border border-zinc-700" /></label>
-                    <label className="ml-2">eb <input aria-label="Clothing cost" type="number" min="0" max="800" value={clothingCost} onChange={event => setClothingCost(Number(event.target.value))} className="w-20 bg-zinc-900 border border-zinc-700" /></label>
-                  </div>
-
-                  {/* Weapons */}
-                  <div>
-                    <span className="text-xs font-orbitron font-bold text-red-400 uppercase block mb-1">
-                      1. {lang === 'ru' ? 'Оружие' : 'Weapons'}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                      {SHOP_WEAPONS.map((w) => {
-                        const isSelected = selectedWeapons.some((sw) => sw.name === w.name);
-                        return (
-                          <div
-                            key={w.name}
-                            onClick={() => {
-                              sfx.playClick();
-                              setSelectedWeapons(isSelected ? selectedWeapons.filter((sw) => sw.name !== w.name) : [...selectedWeapons, w]);
-                            }}
-                            className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                              isSelected ? 'bg-red-950/40 border-red-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                            }`}
-                          >
-                            <div>
-                              <div className="font-bold">{w.name}</div>
-                              <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof}</div>
-                            </div>
-                            <span className="font-mono font-bold text-emerald-400">{w.cost} eb</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Armor */}
-                  <div>
-                    <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block mb-1">
-                      2. {lang === 'ru' ? 'Броня' : 'Armor'}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                      {SHOP_ARMOR.map((a) => {
-                        const isSelected = selectedArmor.some((sa) => sa.nameRu === a.nameRu);
-                        return (
-                          <div
-                            key={a.nameRu}
-                            onClick={() => {
-                              sfx.playClick();
-                              setSelectedArmor(isSelected ? selectedArmor.filter((sa) => sa.nameRu !== a.nameRu) : [...selectedArmor.filter(sa => sa.loc !== a.loc), a]);
-                            }}
-                            className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                              isSelected ? 'bg-yellow-950/40 border-yellow-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                            }`}
-                          >
-                            <div>
-                              <div className="font-bold">{lang === 'ru' ? a.nameRu : a.nameEn}</div>
-                              <div className="text-[10px] text-zinc-400">SP {a.sp}</div>
-                            </div>
-                            <span className="font-mono font-bold text-emerald-400">{a.cost} eb</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Cyberware */}
-                  <div>
-                    <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block mb-1">
-                      3. {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {SHOP_CYBERWARE.map((c) => {
-                        const isSelected = selectedCyberware.some((sc) => sc.nameRu === c.nameRu);
-                        return (
-                          <div
-                            key={c.nameRu}
-                            onClick={() => {
-                              sfx.playClick();
-                              setSelectedCyberware(isSelected ? selectedCyberware.filter((sc) => sc.nameRu !== c.nameRu) : [...selectedCyberware, c]);
-                            }}
-                            className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                              isSelected ? 'bg-cyan-950/40 border-cyan-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                            }`}
-                          >
-                            <div>
-                              <div className="font-bold">{lang === 'ru' ? c.nameRu : c.nameEn}</div>
-                              <div className="text-[10px] text-zinc-400">{lang === 'ru' ? c.descRu : c.descEn} • {c.hl} HL</div>
-                            </div>
-                            <span className="font-mono font-bold text-emerald-400">{c.cost} eb</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* STEP 5: Lifepath */}
-          {currentStep === 5 && <LifepathEditor value={lifepathData} onChange={setLifepathData} lang={lang} idPrefix="wizard-lifepath" />}
-
-          {/* STEP 6: Review & Finalize */}
-          {currentStep === 6 && (
-            <div className="space-y-4 animate-fade-in">
-              <div className="text-sm space-y-2 border border-zinc-700 rounded p-3">
-                <b>{STAT_KEYS.map(k=>k+' '+stats[k]).join(' · ')}</b>
-                <p>{ru?'Сильные навыки':'Top skills'} · {[...skills].sort((a,b)=>b.level+stats[b.stat]-a.level-stats[a.stat]).slice(0,5).map(s=>(ru?s.nameRu:s.nameEn)+' '+(s.level+stats[s.stat])).join(' · ')}</p>
-                <p>{[lifepathData.culturalOrigin,lifepathData.personality,lifepathData.lifeGoals].filter(Boolean).join(' · ')}</p>
-              </div>
-              <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-                  <div>
-                    <h3 className="font-orbitron font-black text-lg text-white">
-                      {name} <span className="text-red-500 font-bold">«{handle}»</span>
-                    </h3>
-                    <span className="text-xs text-yellow-400 font-bold uppercase">
-                      {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) • {lang === 'ru' ? 'Метод:' : 'Method:'} {method === 'streetrat' ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners') : (lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Point-Buy')}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="font-orbitron font-black text-xl text-emerald-400">
-                      {method === 'pointbuy' ? Math.max(0, budgetRemaining) : rolePackage.equipment.pocketCashEb} eb
-                    </span>
-                    <span className="text-[10px] text-zinc-500 block">
-                      {lang === 'ru' ? 'Наличные' : 'Cash'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="bg-zinc-900 p-2 rounded">
-                    <span className="text-zinc-500 block">{lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}</span>
-                    <span className="font-orbitron font-bold text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
-                  </div>
-                  <div className="bg-zinc-900 p-2 rounded">
-                    <span className="text-zinc-500 block">{lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}</span>
-                    <span className="font-orbitron font-bold text-cyan-400">{currentHumanity} / {currentEmp}</span>
-                  </div>
-                  <div className="bg-zinc-900 p-2 rounded">
-                    <span className="text-zinc-500 block">{lang === 'ru' ? 'Оружие' : 'Weapons'}</span>
-                    <span className="font-orbitron font-bold text-zinc-200">
-                      {method === 'pointbuy' ? selectedWeapons.length : rolePackage.equipment.weapons.length} {lang === 'ru' ? 'шт.' : 'items'}
-                    </span>
-                  </div>
-                  <div className="bg-zinc-900 p-2 rounded">
-                    <span className="text-zinc-500 block">{lang === 'ru' ? 'Импланты' : 'Cyberware'}</span>
-                    <span className="font-orbitron font-bold text-cyan-300">
-                      {method === 'pointbuy' ? selectedCyberware.length : rolePackage.equipment.cyberware.length} {lang === 'ru' ? 'шт.' : 'items'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-xs text-zinc-400 italic">
-                  {lang === 'ru'
-                    ? 'Перед созданием проверяются очки характеристик, навыков, обязательные минимумы и бюджет. Условия установки и особые правила предметов сверяйте с книгой.'
-                    : 'Creation checks STAT points, skill points, required minima and budget. Check installation requirements and item exceptions against the rulebook.'}
-                </div>
-              </div>
-            </div>
-          )}
+              </button>
+            ))}
+          </div>}
         </div>
+      ) : (
+        /* Point-Buy: 62 Points Allocation */
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <div>
+              <span className="text-xs font-semibold text-zinc-400 uppercase block">
+                {lang === 'ru' ? 'Point-Buy: 62 очка характеристик (Диапазон: 2 - 8)' : 'Point-Buy: 62 Stat Points (Range: 2 - 8)'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs uppercase font-semibold text-zinc-400">
+                {lang === 'ru' ? 'Осталось:' : 'Remaining:'}
+              </span>
+              <span
+                className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
+                  statsRemaining === 0
+                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                    : statsRemaining < 0
+                    ? 'bg-red-950 text-red-400 border border-red-800'
+                    : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
+                }`}
+              >
+                {statsRemaining}
+              </span>
+            </div>
+          </div>
 
-        {/* Wizard Footer Controls */}
-        <div className="px-4 py-3 bg-zinc-950 border-t border-zinc-850 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              sfx.playClick();
-              setCurrentStep(Math.max(1, currentStep - 1));
-            }}
-            disabled={currentStep === 1}
-            className="px-4 py-2 min-h-[40px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 text-zinc-200 text-xs font-semibold rounded flex items-center gap-1 transition"
-          >
-            <ChevronLeft size={16} />
-            {lang === 'ru' ? 'Назад' : 'Back'}
-          </button>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {STAT_KEYS.map((k) => (
+              <div key={k} className="bg-zinc-950 border border-zinc-800 rounded p-2.5 text-center flex flex-col justify-between">
+                <div>
+                  <span className="font-orbitron font-black text-base text-red-500 block">{k}</span>
+                  <span className="text-[10px] text-zinc-400 block truncate">{t[k]}</span>
+                </div>
+                <div className="font-orbitron font-black text-2xl text-white my-1.5">{stats[k]}</div>
+                <div className="flex items-center justify-center gap-2 pt-1 border-t border-zinc-900">
+                  <button
+                    aria-label={k + ' -1'} onClick={() => handleStatAdjust(k, -1)}
+                    disabled={stats[k] <= 2}
+                    className="min-w-[44px] min-h-[44px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
+                  >
+                    -
+                  </button>
+                  <button
+                    aria-label={k + ' +1'} onClick={() => handleStatAdjust(k, 1)}
+                    disabled={stats[k] >= 8 || statsRemaining <= 0}
+                    className="min-w-[44px] min-h-[44px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-          {currentStep < 6 ? (
-            <button
-              type="button"
-              onClick={() => {
-                sfx.playClick();
-                setCurrentStep(Math.min(6, currentStep + 1));
-              }}
-              className="px-5 py-2 min-h-[40px] bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded flex items-center gap-1.5 transition shadow-md shadow-red-950"
-            >
-              {lang === 'ru' ? 'Далее' : 'Next'}
-              <ChevronRight size={16} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleCompleteCreation}
-              disabled={validationErrors.length > 0}
-              title={validationErrors.join(" · ")}
-              className="px-5 py-2 min-h-[40px] bg-emerald-600 hover:bg-emerald-500 text-white font-orbitron font-black text-xs uppercase tracking-wider rounded flex items-center gap-1.5 transition shadow-lg shadow-emerald-950"
-            >
-              <Check size={16} />
-              {lang === 'ru' ? 'СОЗДАТЬ ПЕРСОНАЖА' : 'CREATE CHARACTER'}
-            </button>
-          )}
+      {/* Derived Preview */}
+      <div className="grid grid-cols-3 gap-2 text-center text-xs bg-zinc-950 p-2.5 rounded border border-zinc-800">
+        <div>
+          <span className="text-zinc-500 text-[10px] uppercase block">
+            {lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}
+          </span>
+          <span className="font-orbitron font-bold text-base text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
+        </div>
+        <div>
+          <span className="text-zinc-500 text-[10px] uppercase block">
+            {lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}
+          </span>
+          <span className="font-orbitron font-bold text-base text-cyan-400">{baseHumanity} / {stats.EMP}</span>
+        </div>
+        <div>
+          <span className="text-zinc-500 text-[10px] uppercase block">
+            {lang === 'ru' ? 'Спасбросок (ТЕЛО)' : 'Death Save (BODY)'}
+          </span>
+          <span className="font-orbitron font-bold text-base text-yellow-400">{stats.BODY}</span>
         </div>
       </div>
     </div>
   );
-};
+}
+
+export function SkillStep({ lang, method, role, stats, skills, skillsRemaining, handleSkillLevelAdjust }: StepProps & {
+  stats:Draft['stats']; skills:Skill[]; skillsRemaining:number;
+  handleSkillLevelAdjust:(id:string,delta:number)=>void;
+}) {
+  const rolePackage = CPR_ROLE_PACKAGES[role];
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+        <div>
+          <span className="text-xs font-semibold text-zinc-400 uppercase block">
+            {method === 'streetrat'
+              ? (lang === 'ru' ? `Готовый пакет навыков роли ${roleName(role,lang)} (86 очков распределено)` : `Preset skill package for ${role} (86 pts allocated)`)
+              : method === 'edgerunner'
+              ? (lang === 'ru' ? `Карьерные навыки роли ${roleName(role,lang)} + распределение свободных очков` : `Career skills for ${role} + customizable points`)
+              : (lang === 'ru' ? 'Полное распределение 86 очков навыков' : 'Full allocation of 86 skill points')}
+          </span>
+          <span className="text-[11px] text-zinc-500">
+            {lang === 'ru' ? 'Максимальный ранг: 6. Навыки (x2) стоят 2 очка.' : 'Max starting rank: 6. Skills (x2) cost 2 points per rank.'}
+          </span>
+        </div>
+
+        {method !== 'streetrat' && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs uppercase font-semibold text-zinc-400">
+              {lang === 'ru' ? 'Осталось очков:' : 'Points Remaining:'}
+            </span>
+            <span
+              className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
+                skillsRemaining === 0
+                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                  : skillsRemaining < 0
+                  ? 'bg-red-950 text-red-400 border border-red-800'
+                  : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
+              }`}
+            >
+              {skillsRemaining}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Skills Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        {skills.filter(skill => method === 'pointbuy' || skill.id in rolePackage.edgerunnerCareerSkills).map((s) => {
+          const statVal = stats[s.stat];
+          const totalBase = statVal + s.level;
+
+          return (
+            <div
+              key={s.id} data-skill={s.id}
+              className="bg-zinc-950 border border-zinc-800 rounded p-2 flex items-center justify-between text-xs"
+            >
+              <div className="min-w-0 flex-1 mr-2">
+                <div className="flex items-center gap-1">
+                  <span className="font-semibold text-zinc-200 truncate">
+                    {lang === 'ru' ? s.nameRu : s.nameEn}
+                  </span>
+                  {s.multiplier === 2 && (
+                    <span
+                      className="text-[9px] bg-red-950 text-red-400 border border-red-800 px-1 rounded font-bold cursor-help"
+                      title={lang === 'ru' ? 'Сложный навык: стоит 2 очка за каждый ранг при генерации' : 'Difficult skill: costs 2 points per rank during creation'}
+                    >
+                      x2 ({lang === 'ru' ? '2 очка' : '2 pts'})
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] text-zinc-500 font-mono">
+                  {s.stat} ({statVal}) • {lang === 'ru' ? 'Итог:' : 'Total:'} {totalBase}
+                </span>
+              </div>
+
+              {method === 'streetrat' ? (
+                <span className="font-orbitron font-bold text-xs text-yellow-400 bg-zinc-900 px-2 py-0.5 rounded">
+                  {lang === 'ru' ? 'Ур.' : 'Lvl'} {s.level}
+                </span>
+              ) : (
+                <div className="flex items-center gap-1.5 bg-zinc-900 px-1.5 py-1 rounded border border-zinc-800">
+                  <button
+                    aria-label={(lang==='ru'?s.nameRu:s.nameEn) + ' -1'} onClick={() => handleSkillLevelAdjust(s.id, -1)}
+                    disabled={s.level <= (BASIC_SKILL_IDS.includes(s.id) || method === 'edgerunner' ? 2 : 0)}
+                    className="min-w-[44px] min-h-[44px] text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
+                  >
+                    -
+                  </button>
+                  <span data-level={s.level} className="font-orbitron font-bold text-xs text-white min-w-[20px] text-center">
+                    {s.level}
+                  </span>
+                  <button
+                    aria-label={(lang==='ru'?s.nameRu:s.nameEn) + ' +1'} onClick={() => handleSkillLevelAdjust(s.id, 1)}
+                    disabled={s.level >= 6 || skillsRemaining < s.multiplier}
+                    className="min-w-[44px] min-h-[44px] text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
+                  >
+                    +
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothingName, setClothingName, clothingCost,
+  setClothingCost, selectedWeapons, setSelectedWeapons, selectedArmor, setSelectedArmor, selectedCyberware, setSelectedCyberware }: StepProps & Pick<Draft,'clothingName'|'clothingCost'> & {
+  totalHL:number; budgetRemaining:number; setClothingName:(value:string)=>void; setClothingCost:(value:number)=>void;
+  selectedWeapons:typeof SHOP_WEAPONS; setSelectedWeapons:(value:typeof SHOP_WEAPONS)=>void;
+  selectedArmor:typeof SHOP_ARMOR; setSelectedArmor:(value:typeof SHOP_ARMOR)=>void;
+  selectedCyberware:typeof SHOP_CYBERWARE; setSelectedCyberware:(value:typeof SHOP_CYBERWARE)=>void;
+}) {
+  const rolePackage = CPR_ROLE_PACKAGES[role];
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {method !== 'pointbuy' ? (
+        /* Streetrat & Edgerunner: Preset Role Equipment Package */
+        <div className="space-y-3">
+          <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <span className="text-xs font-semibold text-yellow-400 uppercase block">
+              {lang === 'ru' ? `Классовый стартовый набор экипировки роли ${roleName(role,lang)} (CPR Core Book)` : `Class starting gear package for ${roleName(role,lang)} (CPR Core Book)`}
+            </span>
+            <span className="text-[11px] text-zinc-400">
+              {lang === 'ru'
+                ? `Включает оружие, броню, импланты и карманные деньги (${rolePackage.equipment.pocketCashEb} eb).`
+                : `Includes weapons, armor, cyberware and pocket cash (${rolePackage.equipment.pocketCashEb} eb).`}
+            </span>
+          </div>
+
+          {/* Weapons Package */}
+          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
+            <span className="text-xs font-orbitron font-bold text-red-400 uppercase block">
+              {lang === 'ru' ? 'Оружие:' : 'Weapons:'}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {rolePackage.equipment.weapons.map((w, i) => (
+                <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
+                  <div className="font-bold text-white">{w.name}</div>
+                  <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof} • {lang === 'ru' ? 'Магазин:' : 'Mag:'} {w.mag}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Armor Package */}
+          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
+            <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block">
+              {lang === 'ru' ? 'Броня:' : 'Armor:'}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
+                <div className="font-bold text-white">{rolePackage.equipment.armor.head.name}</div>
+                <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Голова' : 'Head'} • SP {rolePackage.equipment.armor.head.sp}</div>
+              </div>
+              <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
+                <div className="font-bold text-white">{rolePackage.equipment.armor.body.name}</div>
+                <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Тело' : 'Body'} • SP {rolePackage.equipment.armor.body.sp}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Cyberware Package */}
+          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
+            <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block">
+              {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (-{totalHL} HL):
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {rolePackage.equipment.cyberware.map((c, i) => (
+                <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
+                  <div className="font-bold text-white">{c.name}</div>
+                  <div className="text-[10px] text-zinc-400">{c.desc} • {c.hl} HL</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Point-Buy Shop */
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <div>
+              <span className="text-xs font-semibold text-zinc-400 uppercase block">
+                {lang === 'ru' ? 'Стартовый бюджет: 2,550 eb' : 'Starting budget: 2,550 eb'}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <span className="text-[10px] text-zinc-400 block uppercase">
+                  {lang === 'ru' ? 'Потеря Человечности:' : 'Humanity Loss:'}
+                </span>
+                <span className="font-orbitron font-bold text-sm text-red-400">-{totalHL} HL</span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] text-zinc-400 block uppercase">
+                  {lang === 'ru' ? 'Остаток бюджета:' : 'Remaining Budget:'}
+                </span>
+                <span className={`font-orbitron font-black text-xl ${budgetRemaining >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                  {budgetRemaining} eb
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-zinc-950 p-3 rounded border border-zinc-800 space-y-2 text-xs">
+            <p>{lang === 'ru' ? 'Дополнительно 800 eb только на одежду / Fashionware. Введите комплект одежды и его стоимость. Неиспользованный остаток сгорает. Fashionware можно выбрать ниже; его стоимость сначала списывается из этого лимита.' : 'Extra 800 eb for clothing / Fashionware only. Enter a clothing set and its cost. Unspent allowance is lost. Fashionware below uses this allowance first.'}</p>
+            <label>{lang === 'ru' ? 'Комплект одежды' : 'Clothing set'} <input aria-label="Clothing set" value={clothingName} onChange={event => setClothingName(event.target.value)} className="bg-zinc-900 border border-zinc-700" /></label>
+            <label className="ml-2">eb <input aria-label="Clothing cost" type="number" min="0" max="800" value={clothingCost} onChange={event => setClothingCost(Number(event.target.value))} className="w-20 bg-zinc-900 border border-zinc-700" /></label>
+          </div>
+
+          {/* Weapons */}
+          <div>
+            <span className="text-xs font-orbitron font-bold text-red-400 uppercase block mb-1">
+              1. {lang === 'ru' ? 'Оружие' : 'Weapons'}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+              {SHOP_WEAPONS.map((w) => {
+                const isSelected = selectedWeapons.some((sw) => sw.name === w.name);
+                return (
+                  <button type="button" aria-pressed={isSelected}
+                    key={w.name}
+                    onClick={() => {
+                      sfx.playClick();
+                      setSelectedWeapons(isSelected ? selectedWeapons.filter((sw) => sw.name !== w.name) : [...selectedWeapons, w]);
+                    }}
+                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
+                      isSelected ? 'bg-red-950/40 border-red-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-bold">{w.name}</div>
+                      <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof}</div>
+                    </div>
+                    <span className="font-mono font-bold text-emerald-400">{w.cost} eb</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Armor */}
+          <div>
+            <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block mb-1">
+              2. {lang === 'ru' ? 'Броня' : 'Armor'}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+              {SHOP_ARMOR.map((a) => {
+                const isSelected = selectedArmor.some((sa) => sa.nameRu === a.nameRu);
+                return (
+                  <button type="button" aria-pressed={isSelected}
+                    key={a.nameRu}
+                    onClick={() => {
+                      sfx.playClick();
+                      setSelectedArmor(isSelected ? selectedArmor.filter((sa) => sa.nameRu !== a.nameRu) : [...selectedArmor.filter(sa => sa.loc !== a.loc), a]);
+                    }}
+                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
+                      isSelected ? 'bg-yellow-950/40 border-yellow-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-bold">{lang === 'ru' ? a.nameRu : a.nameEn}</div>
+                      <div className="text-[10px] text-zinc-400">SP {a.sp}</div>
+                    </div>
+                    <span className="font-mono font-bold text-emerald-400">{a.cost} eb</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Cyberware */}
+          <div>
+            <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block mb-1">
+              3. {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {SHOP_CYBERWARE.map((c) => {
+                const isSelected = selectedCyberware.some((sc) => sc.nameRu === c.nameRu);
+                return (
+                  <button type="button" aria-pressed={isSelected}
+                    key={c.nameRu}
+                    onClick={() => {
+                      sfx.playClick();
+                      setSelectedCyberware(isSelected ? selectedCyberware.filter((sc) => sc.nameRu !== c.nameRu) : [...selectedCyberware, c]);
+                    }}
+                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
+                      isSelected ? 'bg-cyan-950/40 border-cyan-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-bold">{lang === 'ru' ? c.nameRu : c.nameEn}</div>
+                      <div className="text-[10px] text-zinc-400">{lang === 'ru' ? c.descRu : c.descEn} • {c.hl} HL</div>
+                    </div>
+                    <span className="font-mono font-bold text-emerald-400">{c.cost} eb</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ReviewStep({ lang, method, role, stats, skills, name, handle, lifepathData, hpMax, currentHumanity,
+  currentEmp, budgetRemaining, selectedWeapons, selectedCyberware }: StepProps & Pick<Draft,'stats'|'name'|'handle'|'lifepathData'> & {
+  skills:Skill[]; hpMax:number; currentHumanity:number; currentEmp:number; budgetRemaining:number;
+  selectedWeapons:typeof SHOP_WEAPONS; selectedCyberware:typeof SHOP_CYBERWARE;
+}) {
+  const rolePackage = CPR_ROLE_PACKAGES[role];
+  const ru = lang==='ru';
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="text-sm space-y-2 border border-zinc-700 rounded p-3">
+        <b>{STAT_KEYS.map(k=>k+' '+stats[k]).join(' · ')}</b>
+        <p>{ru?'Сильные навыки':'Top skills'} · {[...skills].sort((a,b)=>b.level+stats[b.stat]-a.level-stats[a.stat]).slice(0,5).map(s=>(ru?s.nameRu:s.nameEn)+' '+(s.level+stats[s.stat])).join(' · ')}</p>
+        <p>{[lifepathData.culturalOrigin,lifepathData.personality,lifepathData.lifeGoals].filter(Boolean).join(' · ')}</p>
+      </div>
+      <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+          <div>
+            <h3 className="font-orbitron font-black text-lg text-white">
+              {name} <span className="text-red-500 font-bold">«{handle}»</span>
+            </h3>
+            <span className="text-xs text-yellow-400 font-bold uppercase">
+              {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) • {lang === 'ru' ? 'Метод:' : 'Method:'} {method === 'streetrat' ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners') : (lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Point-Buy')}
+            </span>
+          </div>
+          <div className="text-right">
+            <span className="font-orbitron font-black text-xl text-emerald-400">
+              {method === 'pointbuy' ? Math.max(0, budgetRemaining) : rolePackage.equipment.pocketCashEb} eb
+            </span>
+            <span className="text-[10px] text-zinc-500 block">
+              {lang === 'ru' ? 'Наличные' : 'Cash'}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="bg-zinc-900 p-2 rounded">
+            <span className="text-zinc-500 block">{lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}</span>
+            <span className="font-orbitron font-bold text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
+          </div>
+          <div className="bg-zinc-900 p-2 rounded">
+            <span className="text-zinc-500 block">{lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}</span>
+            <span className="font-orbitron font-bold text-cyan-400">{currentHumanity} / {currentEmp}</span>
+          </div>
+          <div className="bg-zinc-900 p-2 rounded">
+            <span className="text-zinc-500 block">{lang === 'ru' ? 'Оружие' : 'Weapons'}</span>
+            <span className="font-orbitron font-bold text-zinc-200">
+              {method === 'pointbuy' ? selectedWeapons.length : rolePackage.equipment.weapons.length} {lang === 'ru' ? 'шт.' : 'items'}
+            </span>
+          </div>
+          <div className="bg-zinc-900 p-2 rounded">
+            <span className="text-zinc-500 block">{lang === 'ru' ? 'Импланты' : 'Cyberware'}</span>
+            <span className="font-orbitron font-bold text-cyan-300">
+              {method === 'pointbuy' ? selectedCyberware.length : rolePackage.equipment.cyberware.length} {lang === 'ru' ? 'шт.' : 'items'}
+            </span>
+          </div>
+        </div>
+
+        <div className="text-xs text-zinc-400 italic">
+          {lang === 'ru'
+            ? 'Перед созданием проверяются очки характеристик, навыков, обязательные минимумы и бюджет. Условия установки и особые правила предметов сверяйте с книгой.'
+            : 'Creation checks STAT points, skill points, required minima and budget. Check installation requirements and item exceptions against the rulebook.'}
+        </div>
+      </div>
+    </div>
+  );
+}

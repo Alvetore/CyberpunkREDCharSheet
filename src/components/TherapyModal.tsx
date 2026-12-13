@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useEffect, useState } from 'react';
 import { Character } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -207,7 +208,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
   const totalFunds = character.cashEb + character.bankEb;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
+    <Modal label={lang === 'ru' ? 'Терапия' : 'Therapy'} onClose={onClose}>
       <div className="bg-zinc-900 border border-zinc-700/80 rounded-xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-zinc-800 bg-zinc-950/70">
@@ -217,7 +218,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
               {lang === 'ru' ? 'Медицинская терапия человечности' : 'Humanity Therapy & Psychological Recovery'}
             </h2>
           </div>
-          <button
+          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
@@ -480,6 +481,6 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

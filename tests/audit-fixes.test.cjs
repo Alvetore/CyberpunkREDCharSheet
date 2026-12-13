@@ -38,7 +38,9 @@ test('audit: wizard rejects creation with an empty name', () => {
   });
 
   // Clear name input
-  const nameInput = nodes(view.render(), n => n.type === 'input' && n.props.value === 'New Edgerunner')[0];
+  const { MethodStep } = load('src/components/CharacterWizardModal.tsx');
+  const step = nodes(view.render(), n => n.type === MethodStep)[0];
+  const nameInput = nodes(MethodStep(step.props), n => n.type === 'input' && n.props.value === 'New Edgerunner')[0];
   assert.ok(nameInput);
   nameInput.props.onChange({ target: { value: '   ' } });
 
@@ -125,9 +127,11 @@ test('audit: DataPoolShopModal syncs activeTab with initialCategory', () => {
     onUpdateCharacter() {}
   });
 
-  const weaponTabBtn = nodes(view.render(), n => n.type === 'button' && label(n).includes('Weapons'))[0];
-  assert.ok(weaponTabBtn);
-  assert.ok(weaponTabBtn.props.className.includes('bg-red-600'));
+  const category = () => nodes(view.render(), n => n.type==='select' && n.props['aria-label']==='Item category')[0];
+  assert.equal(category().props.value, 'weapons');
+  view.props.initialCategory = 'gear';
+  view.render();
+  assert.equal(category().props.value, 'gear');
 });
 
 test('malformed recovery skips to the last good backup even after edits and a reload', () => {
@@ -183,6 +187,9 @@ test('merging a backup opens the imported copy when its original ID is already i
   const view = mount(App, {});
   const header = () => nodes(view.render(), n => n.type === Header)[0].props;
   header().onImportCharacter(JSON.stringify([{ ...c, name: 'Copy' }]));
+  assert.equal(header().activeChar.id, c.id);
+  const dialog = nodes(view.render(), n => n.type === load('src/components/ImportDialog.tsx').ImportDialog)[0];
+  dialog.props.onImport(dialog.props.data, false);
   assert.notEqual(header().activeChar.id, c.id);
   assert.equal(header().activeChar.name, 'Copy');
   assert.equal(header().characters[0].name, 'Original');
@@ -403,11 +410,9 @@ test('audit: Death Save displays effective BODY and reset button clears penalty;
   c.hpCurrent = 50;
   updated = null;
 
-  const bodyMinusBtn = nodes(view.render(), n => n.type === 'button' && n.props.onClick?.toString().includes("'BODY', -1"))[0];
-  if (bodyMinusBtn) {
-    bodyMinusBtn.props.onClick();
-    assert.ok(updated.hpCurrent <= rules.maxHP(updated));
-  }
+  const bodyMinusBtn = nodes(view.render(), n => n.type === 'button' && n.props['aria-label'] === 'BODY −1')[0];
+  bodyMinusBtn.props.onClick();
+  assert.ok(updated.hpCurrent <= rules.maxHP(updated));
 });
 
 test('audit: WeaponsSection throw and wrestling choke deal direct damage through onRollCustomDamage', () => {
@@ -694,7 +699,7 @@ test('audit: damaged storage shows recovery and previous-collection actions in t
 });
 
 test('mobile usability: SkillsSection trained-only filter and 1-tap skill rolling', () => {
-  const c = createEmptyCharacter('SkillTester');
+  const c = createEmptyCharacter('SkillTester', 'Nomad');
   // Reset all skills to level 0 then train exactly 2 skills
   c.skills = CPR_SKILLS.map(s => ({ ...s, level: 0 }));
   c.skills.find(s => s.id === 'brawling').level = 4;
@@ -716,10 +721,11 @@ test('mobile usability: SkillsSection trained-only filter and 1-tap skill rollin
   // Click "Изученные" filter to show only trained skills
   trainedBtn.props.onClick();
 
-  // Test tap-to-roll: find the clickable title container for brawling
-  const titleNodes = nodes(view.render(), n => n.type === 'div' && n.props?.onClick && n.props?.title?.includes('Бросить'));
-  assert.ok(titleNodes.length > 0);
-  titleNodes[0].props.onClick();
+  const rolls = nodes(view.render(), n => n.type === 'button' && n.props.title?.startsWith('Бросить '));
+  assert.equal(rolls.length, 8); // two ranks and six Moto bonuses
+  assert.ok(rolls.some(row => row.props.title.includes(c.skills.find(s => s.id === 'drive_land').nameRu)));
+  assert.ok(!rolls.some(row => row.props.title.includes(c.skills.find(s => s.id === 'stealth').nameRu)));
+  rolls[0].props.onClick();
   assert.ok(rolledSkill);
 });
 
@@ -750,7 +756,7 @@ test('mobile usability: GearSection renders compact mobile cards and equips gren
   assert.equal(updatedChar.weapons.length, 1);
 });
 
-test('mobile usability: SectionNav provides 1-tap mobile bar for Skills, Gear, Cyberware and expandable More menu', () => {
+test('mobile usability: SectionNav provides 1-tap mobile bar for Skills, Gear, Notes and expandable More menu', () => {
   const c = createEmptyCharacter('NavTester');
   let selectedTab = null;
 
@@ -767,19 +773,19 @@ test('mobile usability: SectionNav provides 1-tap mobile bar for Skills, Gear, C
   skillsBtn.props.onClick();
   assert.equal(selectedTab, 'skills');
 
-  // Check mobile "Ещё ▾" button toggles secondary tabs drawer
-  const moreBtn = button(view.render(), 'Ещё ▾');
+  // Check mobile "Ещё" button toggles secondary tabs drawer
+  const moreBtn = button(view.render(), 'Ещё');
   assert.ok(moreBtn);
   moreBtn.props.onClick();
 
-  // Pick secondary tab from drawer: "Травмы и Броня"
-  const injuriesBtn = button(view.render(), 'Травмы и Броня');
+  // Pick secondary tab from drawer: "Травмы и броня"
+  const injuriesBtn = button(view.render(), 'Травмы и броня');
   assert.ok(injuriesBtn);
   injuriesBtn.props.onClick();
   assert.equal(selectedTab, 'injuries');
 });
 
-test('mobile usability: StatsSection collapsible 10 stats and 2x2 vitals grid', () => {
+test('mobile usability: StatsSection 10 stat rolls and inline editor', () => {
   const c = createEmptyCharacter('StatsTester');
   const view = mount(StatsSection, {
     character: c,
@@ -792,11 +798,9 @@ test('mobile usability: StatsSection collapsible 10 stats and 2x2 vitals grid', 
   });
 
   const rendered = view.render();
-  // Check details element for mobile stats summary exists
-  const details = nodes(rendered, n => n.type === 'details');
-  assert.ok(details.length > 0);
-  const summary = nodes(rendered, n => n.type === 'summary' && label(n).includes('10 ХАР'));
-  assert.ok(summary.length > 0);
+  assert.equal(nodes(rendered, n => n.type==='button' && n.props.title?.startsWith('Бросок ')).length, 10);
+  assert.equal(nodes(rendered, n => n.type==='summary' && label(n).includes('Изменить')).length, 1);
+  assert.ok(nodes(rendered, n => n.props.className==='ui-panel overview-vitals').length);
 });
 
 test('mobile usability: layout mode storage and manual toggle button', () => {
@@ -837,6 +841,7 @@ test('mobile usability: layout mode storage and manual toggle button', () => {
     onToggleLayoutMode() { toggled = true; }
   });
 
+  nodes(view.render(), n => n.props['aria-label'] === 'Меню и настройки')[0].props.onClick();
   const btn = button(view.render(), 'Авто');
   assert.ok(btn);
   btn.props.onClick();

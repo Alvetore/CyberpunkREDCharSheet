@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, CyberwareItem, CyberwareCategory, RollResult, CYBERWARE_SLOT_TYPES, CyberwareSlotType } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -312,8 +313,8 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
 
       {/* Add Cyberware Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in no-print">
-          <div role="dialog" aria-modal="true" aria-label={lang === 'ru' ? 'Каталог киберимплантов' : 'Cyberware catalog'} className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
+        <Modal label={lang === 'ru' ? 'Каталог имплантов' : 'Cyberware catalog'} onClose={() => setShowAddModal(false)}>
+          <div className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
               <h3 className="font-orbitron font-bold text-cyan-400 text-sm uppercase">
                 {t.addCyberware}
@@ -428,7 +429,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
               <button onClick={() => handleAddItem(false)} className="px-3 py-1.5 rounded bg-zinc-800 text-zinc-100 text-xs font-bold">{lang === 'ru' ? 'Добавить в инвентарь' : 'Add to inventory'}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {itemToInstall && <CyberwareInstallModal key={itemToInstall.id} character={character} item={itemToInstall} lang={lang} onUpdateCharacter={onUpdateCharacter} onClose={() => setInstallId(null)} />}
@@ -445,7 +446,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
 
       {/* Delete / Uninstall Cyberware Confirmation Modal */}
       {itemToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <Modal label={lang === 'ru' ? 'Удаление импланта' : 'Uninstall cyberware'} onClose={() => setItemToDelete(null)}>
           <div className="bg-zinc-900 border border-zinc-700/80 rounded-xl w-full max-w-md shadow-2xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
               <div className="flex items-center gap-2 text-red-400">
@@ -454,7 +455,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
                   {lang === 'ru' ? 'Удаление импланта' : 'Uninstall Cyberware'}
                 </h3>
               </div>
-              <button
+              <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
                 onClick={() => setItemToDelete(null)}
                 className="text-zinc-400 hover:text-white p-1 rounded transition"
               >
@@ -539,7 +540,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { load, mount, nodes, button, label } = require('./helpers.cjs');
+const { Modal } = load('src/components/Modal.tsx');
 const { createEmptyCharacter } = load('src/data/initialData.ts');
 const storage = load('src/utils/storage.ts');
 const { isCharacter } = load('src/utils/characterValidation.ts');
@@ -70,7 +71,7 @@ test('ammo section is reachable and buys two packs then another caliber in one g
   choose(AMMUNITION_CATALOG[0]);nodes(view.render(),n=>n.props['aria-label']==='Item quantity')[0].props.onChange({target:{value:'2'}});
   assert.match(label(view.render()),/Number of packs/);button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,80);assert.equal(updated.gear[0].quantity,2);
   view.props.character=updated;assert.match(label(view.render()),/packs/);choose(AMMUNITION_CATALOG[1]);button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,60);assert.equal(updated.gear.length,2);
-  assert.ok(nodes(view.render(),n=>n.props.role==='dialog').length);assert.equal(storage.saveCharactersToStorage([updated]),true);assert.deepEqual(storage.loadStoredCharacters()[0].gear,updated.gear);
+  assert.ok(nodes(view.render(),n=>n.type===Modal).length);assert.equal(storage.saveCharactersToStorage([updated]),true);assert.deepEqual(storage.loadStoredCharacters()[0].gear,updated.gear);
 });
 
 test('ammo is available through the global shop gear category with pack price intact', () => {

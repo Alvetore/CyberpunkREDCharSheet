@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, RollResult } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -90,15 +91,11 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
   const latestRoll = rollHistory[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in no-print">
-      <div className="bg-zinc-900 border-2 border-red-600 w-full max-w-2xl rounded-lg shadow-2xl shadow-red-950/80 flex flex-col max-h-[94dvh] sm:max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-zinc-950 border-b border-red-800">
-          <div className="flex items-center gap-2 text-red-500 font-orbitron font-bold">
-            <Dices size={20} className="animate-spin-slow" />
-            <span className="tracking-wider uppercase">{t.diceRollerTitle}</span>
-          </div>
-          <button
+    <Modal label={lang === 'ru' ? 'Кубики' : 'Dice'} onClose={onClose}>
+      <div className="dice-panel ui-panel">
+        <div className="wizard-heading">
+          <h2><Dices size={18}/>{lang==='ru'?'Дайсроллер':'Dice roller'}</h2>
+          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
@@ -110,8 +107,8 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
         </div>
 
         {/* Tab buttons */}
-        <div className="flex border-b border-zinc-800 bg-zinc-950/60 text-xs font-orbitron font-semibold uppercase">
-          <button
+        <div className="flex border-b border-zinc-800 text-sm font-semibold">
+          <button aria-pressed={activeTab==='check'}
             onClick={() => {
               sfx.playClick();
               setActiveTab('check');
@@ -124,7 +121,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           >
             1d10 {t.rollSkill}
           </button>
-          <button
+          <button aria-pressed={activeTab==='damage'}
             onClick={() => {
               sfx.playClick();
               setActiveTab('damage');
@@ -137,7 +134,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           >
             Nd6 {t.damage}
           </button>
-          <button
+          <button aria-pressed={activeTab==='history'}
             onClick={() => {
               sfx.playClick();
               setActiveTab('history');
@@ -215,10 +212,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           {activeTab === 'check' && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                <label htmlFor="dice-title" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                   {lang === 'ru' ? 'Название броска' : 'Roll Title'}
                 </label>
-                <input
+                <input id="dice-title"
                   type="text"
                   value={checkTitle}
                   onChange={(e) => setCheckTitle(e.target.value)}
@@ -226,13 +223,13 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid items-end grid-cols-2 sm:grid-cols-4 gap-3">
                 {/* Base Value */}
                 <div>
-                  <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                  <label htmlFor="dice-base" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                     {t.skillBase} (Stat + Skill)
                   </label>
-                  <input
+                  <input id="dice-base"
                     type="number"
                     value={baseVal}
                     onChange={(e) => setBaseVal(parseInt(e.target.value, 10) || 0)}
@@ -242,10 +239,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
                 {/* Target DV */}
                 <div>
-                  <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                  <label htmlFor="dice-dv" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                     {t.targetDv}
                   </label>
-                  <input
+                  <input id="dice-dv"
                     type="number"
                     value={targetDv}
                     placeholder="DV"
@@ -256,10 +253,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
                 {/* Spend Luck */}
                 <div>
-                  <label className="text-xs text-yellow-400 uppercase font-semibold block mb-1">
+                  <label htmlFor="dice-luck" className="text-xs text-yellow-400 uppercase font-semibold block mb-1">
                     {t.luckPoints} ({lang === 'ru' ? 'Доступно:' : 'Available:'} {character.luckCurrent})
                   </label>
-                  <input
+                  <input id="dice-luck"
                     type="number"
                     min="0"
                     max={character.luckCurrent}
@@ -271,10 +268,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
                 {/* Situational Modifier */}
                 <div>
-                  <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                  <label htmlFor="dice-modifier" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                     {t.situationalMod}
                   </label>
-                  <input
+                  <input id="dice-modifier"
                     type="number"
                     value={situationalMod}
                     onChange={(e) => setSituationalMod(parseInt(e.target.value, 10) || 0)}
@@ -290,7 +287,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 </span>
                 {[9, 13, 15, 17, 21, 24, 29].map((dv) => (
                   <button
-                    key={dv}
+                    key={dv} aria-pressed={targetDv===String(dv)}
                     type="button"
                     onClick={() => setTargetDv(dv.toString())}
                     className="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded text-zinc-300 font-mono transition"
@@ -325,10 +322,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           {activeTab === 'damage' && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                <label htmlFor="dice-source" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                   {lang === 'ru' ? 'Название источника урона' : 'Damage Source Name'}
                 </label>
-                <input
+                <input id="dice-source"
                   type="text"
                   value={damageTitle}
                   onChange={(e) => setDamageTitle(e.target.value)}
@@ -337,10 +334,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
               </div>
 
               <div>
-                <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
+                <label htmlFor="dice-formula" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
                   {lang === 'ru' ? 'Формула урона' : 'Damage Formula'}
                 </label>
-                <input
+                <input id="dice-formula"
                   type="text"
                   value={damageFormula}
                   onChange={(e) => setDamageFormula(e.target.value)}
@@ -453,6 +450,6 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

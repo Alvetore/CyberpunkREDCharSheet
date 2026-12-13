@@ -1,3 +1,4 @@
+import { ImportDialog } from './components/ImportDialog';
 import React, { useState, useEffect } from 'react';
 import { Character, RollResult, Skill, Weapon, ProgramItem, StatKey } from './types/character';
 import { Language, translations } from './locales/i18n';
@@ -49,21 +50,6 @@ import { NotesPanel } from './components/NotesPanel';
 import { DataPoolShopModal } from './components/DataPoolShopModal';
 import { VehiclesSection } from './components/VehiclesSection';
 import { SectionNav, NavigationTab } from './components/SectionNav';
-
-import { 
-  Crosshair, 
-  BookOpen, 
-  Cpu, 
-  ShieldAlert, 
-  Package, 
-  Compass, 
-  Dice6, 
-  HeartCrack,
-  Sparkles,
-  FileText,
-  ShoppingCart,
-  Car
-} from 'lucide-react';
 
 export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}={}) => {
   const { characters, setCharacters, replaceCollection, status, saving, recovery, documentVersion } = useCharacterCollection();
@@ -127,7 +113,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   };
 
   // Active navigation tab
-  const [activeTab, setActiveTab] = useState<NavigationTab>('main');
+  const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
   const [playing, setPlaying] = useState(() => {
     try { return localStorage.getItem('cpr_play') === 'true'; } catch { return false; }
   });
@@ -142,7 +128,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
       const key = activeChar.id + ':';
       if (!playing) positions.set(key + activeTab, window.scrollY);
-      requestAnimationFrame(() => window.scrollTo(0, play ? 0 : positions.get(key + tab) ?? window.scrollY));
+      requestAnimationFrame(() => window.scrollTo(0, play ? 0 : positions.get(key + tab) ?? 0));
     }
     if (playing !== play) {
       try { localStorage.setItem('cpr_play', String(play)); } catch { /* session only */ }
@@ -154,7 +140,15 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
 
   // Dice Roller Modal state
   const [isDiceModalOpen, setIsDiceModalOpen] = useState(false);
-  const [initialPage,setInitialPage] = useState('play');
+  const [gamePage, setGamePage] = useState('play');
+  const [pendingImport, setPendingImport] = useState<Character | Character[]>();
+  const [importNotice, setImportNotice] = useState('');
+  useEffect(() => {
+    if (!importNotice) return;
+    const timer = setTimeout(() => setImportNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [importNotice]);
+  useEffect(() => setPendingImport(undefined), [documentVersion]);
   const [lastEdit,setLastEdit] = useState<{before:Character; version:number}>();
 
   // Damage Calculator & Character Wizard Modals
@@ -243,6 +237,10 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
 
   const handleSelectCharacter = (id: string) => {
     setQuickRoll(undefined);
+    if (!playing && typeof requestAnimationFrame === 'function') {
+      positions.set(activeChar.id + ':' + activeTab, window.scrollY);
+      requestAnimationFrame(() => window.scrollTo(0, positions.get(id + ':' + activeTab) ?? 0));
+    }
     setActiveId(id);
   };
 
@@ -301,42 +299,32 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   };
 
   const handleImportCharacter = (jsonText: string) => {
+    setImportNotice('');
     const parsed = parseImportedJson(jsonText);
     if (!parsed) {
       alert(lang === 'ru' ? 'Ошибка: некорректный формат файла JSON.' : 'Error: Invalid JSON file format.');
       return;
     }
 
-    if (Array.isArray(parsed)) {
-      // Multiple characters backup
-      const shouldReplace = window.confirm(
-        lang === 'ru'
-          ? `Файл содержит коллекцию из ${parsed.length} персонажей.\n\n• Нажмите «ОК», чтобы ПОЛНОСТЬЮ ЗАМЕНИТЬ текущую коллекцию персонажей.\n• Нажмите «Отмена», чтобы ОБЪЕДИНИТЬ импортированных персонажей с существующими.`
-          : `The file contains a collection of ${parsed.length} characters.\n\n• Click "OK" to REPLACE the current character collection.\n• Click "Cancel" to MERGE imported characters with existing ones.`
-      );
-      if (shouldReplace) {
-        replaceCollection(parsed);
-        setActiveId(parsed[0]?.id || '');
-      } else {
-        const existingIds = new Set(characters.map(c => c.id));
-        const imported = parsed.map(c => existingIds.has(c.id) ? { ...c, id: crypto.randomUUID() } : c);
-        setCharacters(prev => [...prev, ...imported]);
-        setActiveId(imported[0].id);
-      }
-      alert(lang === 'ru' ? `Успешно импортировано ${parsed.length} персонажей!` : `Successfully imported ${parsed.length} characters!`);
-    } else {
-      // Single character
-      const char = parsed as Character;
-      if (!char.id || !char.name || !char.stats) {
-        alert(lang === 'ru' ? 'Файл не содержит корректных данных персонажа Cyberpunk RED.' : 'File does not contain valid Cyberpunk RED character data.');
-        return;
-      }
-      char.id = 'imported-' + Date.now();
-      setCharacters((prev) => [...prev, char]);
-      setActiveId(char.id);
-      alert(lang === 'ru' ? `Персонаж "${char.name}" успешно импортирован!` : `Character "${char.name}" successfully imported!`);
-    }
+    setPendingImport(parsed);
   };
+
+  function importCharacters(rows: Character[], replace: boolean) {
+    const saved = () => setImportNotice((ru ? 'Импортировано и сохранено' : 'Imported and saved') + ' · ' + rows.length);
+    setPendingImport(undefined);
+    setLastEdit(undefined);
+    setQuickRoll(undefined);
+    if (typeof window !== 'undefined') window.scrollTo?.(0,0);
+    if (replace) {
+      replaceCollection(rows, false, saved);
+      setActiveId(rows[0].id);
+    } else {
+      const existing = new Set(characters.map(c => c.id));
+      const added = rows.map(c => !Array.isArray(pendingImport) || existing.has(c.id) ? { ...c, id: crypto.randomUUID() } : c);
+      setCharacters(prev => [...prev, ...added], saved);
+      setActiveId(added[0].id);
+    }
+  }
 
   const addRollResult = (res: RollResult) => {
     append({kind:'roll',title:res.title,roll:res});
@@ -505,13 +493,16 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   if (!activeChar) return null;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-rajdhani selection:bg-red-600 selection:text-white overflow-x-hidden w-full max-w-full">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-rajdhani selection:bg-red-600 selection:text-white overflow-x-clip w-full max-w-full">
       <OfflineStatus ru={ru} enabled={offlineEnabled}
-        saved={status==='saved'&&!saving&&!isShopOpen&&!isWizardOpen&&!isDiceModalOpen&&!isDamageCalcOpen}/>
+        saved={status==='saved'&&!saving&&!pendingImport&&!isShopOpen&&!isWizardOpen&&!isDiceModalOpen&&!isDamageCalcOpen}/>
       {backupError&&<p role="alert" className="p-3 text-amber-500">{ru?'Не удалось сохранить копию сессии. Выгрузите JSON.':'Session backup failed. Export a JSON copy.'}</p>}
+      {pendingImport && <ImportDialog key={documentVersion} data={pendingImport} current={characters} ru={ru}
+        canReplace={status === 'saved' && !saving} onClose={() => setPendingImport(undefined)} onImport={importCharacters} />}
+      {importNotice && <p role="status" className="text-center p-2">{importNotice}</p>}
       {/* Top Navbar */}
       {!playing && <Header
-        onPlay={() => {setInitialPage('play');navigate(true);}}
+        onPlay={() => {setGamePage('play');navigate(true);}}
         characters={characters}
         activeChar={activeChar}
         onSelectCharacter={handleSelectCharacter}
@@ -537,7 +528,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
       />}
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 md:p-5 space-y-4 pb-24 sm:pb-8 min-w-0">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 md:p-5 space-y-4 min-w-0">
         {(status !== 'saved' || recovery) && (
           <div role="alert" className="p-3 border border-red-500 bg-red-950/40 text-red-300 rounded text-sm flex items-center justify-between flex-wrap gap-2">
             <div>
@@ -588,155 +579,142 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
           onShop={() => handleOpenShop()} onDice={() => setIsDiceModalOpen(true)}
           update={handleUpdateActiveCharacter} onRoll={addRollResult} onNotes={handleUpdateNotes}
           rolls={rollHistory}
-          initialPage={initialPage} undo={undo}
+          page={gamePage} onPage={setGamePage} undo={undo}
           onAction={title=>append({kind:'action',title})}
           journal={<Journal c={activeChar} ru={ru} undo={undo} append={append} onSession={toggleSession}
             backupVersion={backupVersion} restore={restoreCopy}/>}
-        /> : <>
-        <div className="flex flex-wrap items-center justify-end text-sm gap-2">
-          {undo}
-          <button className="px-2.5 min-h-9 border border-zinc-700 hover:bg-zinc-800 rounded" onClick={()=>{setInitialPage('history');navigate(true);}}>
-            {ru?'Журнал сессий':'Session journal'}
-          </button>
-        </div>
-        <StatsSection
-          character={activeChar}
-          onUpdateCharacter={handleUpdateActiveCharacter}
-          onRollStat={handleRollStat}
-          onRollInitiative={handleRollInitiative}
-          onRollDeathSave={handleRollDeathSave}
-          onOpenDamageCalc={() => setIsDamageCalcOpen(true)}
-          onAddRollResult={addRollResult}
-          lang={lang}
-        />
-
-        {/* Modern Categorized Navigation Hub (Zero horizontal overflow) */}
-        <SectionNav
-          activeTab={activeTab}
-          onChangeTab={tab => navigate(false, tab)}
-          character={activeChar}
-          lang={lang}
-        />
-
-        {/* Tab Contents */}
-        <div className="tab-pane">
-          {activeTab === 'main' && (
-            <div className="space-y-4">
-              <RoleSection
-                character={activeChar}
-                onUpdateCharacter={handleUpdateActiveCharacter}
-                onRollResult={addRollResult}
-                lang={lang}
-              />
-              <WeaponsSection
-                character={activeChar}
-                onUpdateCharacter={handleUpdateActiveCharacter}
-                onRollWeaponAttack={handleRollWeaponAttack}
-                onRollWeaponDamage={handleRollWeaponDamage}
-                onRollCustomCheck={handleRollCustomCheck}
-                onRollCustomDamage={handleRollCustomDamage}
-                onOpenShop={handleOpenShop}
-                lang={lang}
-              />
-            </div>
-          )}
-
-          {activeTab === 'skills' && (
-            <SkillsSection
-              key={activeChar.id}
+        /> : <div className="sheet-layout">
+          <SectionNav
+            activeTab={activeTab}
+            onChangeTab={tab => navigate(false, tab)}
+            onProfile={() => {setGamePage('profile'); navigate(true);}}
+            character={activeChar}
+            lang={lang}
+          />
+          <div className="sheet-content">
+            <StatsSection
+              key={`${documentVersion}:${activeChar.id}:${activeTab}`}
+              compact={activeTab !== 'overview'}
+              onJournal={() => {setGamePage('history'); navigate(true);}}
+              undo={undo}
+              saved={status==='saved' && !saving}
               character={activeChar}
               onUpdateCharacter={handleUpdateActiveCharacter}
-              onRollSkill={handleRollSkill}
-              lang={lang}
-              dualTerms={dualTerms}
-            />
-          )}
-
-          {activeTab === 'netrunner' && (
-            <NetrunnerSection
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
-              onRollInterfaceAction={handleRollInterfaceAction}
-              onRollProgramAttack={handleRollProgramAttack}
-              lang={lang}
-            />
-          )}
-
-          {activeTab === 'injuries' && (
-            <InjuriesSection
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
+              onRollStat={handleRollStat}
+              onRollInitiative={handleRollInitiative}
+              onRollDeathSave={handleRollDeathSave}
               onOpenDamageCalc={() => setIsDamageCalcOpen(true)}
-              lang={lang}
-            />
-          )}
-
-          {activeTab === 'cyberware' && (
-            <CyberwareSection
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
-              onOpenShop={handleOpenShop}
               onAddRollResult={addRollResult}
               lang={lang}
             />
-          )}
 
-          {activeTab === 'gear' && (
-            <GearSection
-              key={`${documentVersion}:${activeChar.id}`}
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
-              lang={lang}
-            />
-          )}
+            <div className="tab-pane" key={`${documentVersion}:${activeChar.id}`}>
+              {activeTab === 'main' && (
+                <div className="space-y-4">
+                  <RoleSection
+                    character={activeChar}
+                    onUpdateCharacter={handleUpdateActiveCharacter}
+                    onRollResult={addRollResult}
+                    lang={lang}
+                  />
+                  <WeaponsSection
+                    character={activeChar}
+                    onUpdateCharacter={handleUpdateActiveCharacter}
+                    onRollWeaponAttack={handleRollWeaponAttack}
+                    onRollWeaponDamage={handleRollWeaponDamage}
+                    onRollCustomCheck={handleRollCustomCheck}
+                    onRollCustomDamage={handleRollCustomDamage}
+                    onOpenShop={handleOpenShop}
+                    lang={lang}
+                  />
+                </div>
+              )}
 
-          {activeTab === 'vehicles' && (
-            <VehiclesSection
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
-              onRollCustomCheck={handleRollCustomCheck}
-              onRollCustomDamage={handleRollCustomDamage}
-              lang={lang}
-            />
-          )}
+              {activeTab === 'skills' && (
+                <SkillsSection
+                  key={activeChar.id}
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  onRollSkill={handleRollSkill}
+                  lang={lang}
+                  dualTerms={dualTerms}
+                />
+              )}
 
-          {activeTab === 'lifepath' && (
-            <LifepathSection
-              character={activeChar}
-              onUpdateCharacter={handleUpdateActiveCharacter}
-              lang={lang}
-            />
-          )}
+              {activeTab === 'netrunner' && (
+                <NetrunnerSection
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  onRollInterfaceAction={handleRollInterfaceAction}
+                  onRollProgramAttack={handleRollProgramAttack}
+                  lang={lang}
+                />
+              )}
 
-          {activeTab === 'notes' && (
-            <NotesPanel
-              key={`${documentVersion}:${activeChar.id}`}
-              character={activeChar}
-              onUpdateNotes={handleUpdateNotes}
-              saved={status === 'saved'}
-              lang={lang}
-            />
-          )}
-        </div>
-        </>}
+              {activeTab === 'injuries' && (
+                <InjuriesSection
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  onOpenDamageCalc={() => setIsDamageCalcOpen(true)}
+                  lang={lang}
+                />
+              )}
+
+              {activeTab === 'cyberware' && (
+                <CyberwareSection
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  onOpenShop={handleOpenShop}
+                  onAddRollResult={addRollResult}
+                  lang={lang}
+                />
+              )}
+
+              {activeTab === 'gear' && (
+                <GearSection
+                  onShop={() => handleOpenShop('gear')}
+                  key={`${documentVersion}:${activeChar.id}`}
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  lang={lang}
+                />
+              )}
+
+              {activeTab === 'vehicles' && (
+                <VehiclesSection
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  onRollCustomCheck={handleRollCustomCheck}
+                  onRollCustomDamage={handleRollCustomDamage}
+                  lang={lang}
+                />
+              )}
+
+              {activeTab === 'lifepath' && (
+                <LifepathSection
+                  character={activeChar}
+                  onUpdateCharacter={handleUpdateActiveCharacter}
+                  lang={lang}
+                />
+              )}
+
+              {activeTab === 'notes' && (
+                <NotesPanel
+                  key={`${documentVersion}:${activeChar.id}`}
+                  character={activeChar}
+                  onUpdateNotes={handleUpdateNotes}
+                  saved={status === 'saved'}
+                  lang={lang}
+                />
+              )}
+            </div>
+          </div>
+        </div>}
       </main>
 
-      {/* Floating Action Button for Dice Roller (bottom right) */}
-      {!playing && <div className="fixed bottom-4 right-4 z-40 no-print">
-        {quickRoll && <button className="quick-feedback" role="status" onClick={()=>setQuickRoll(undefined)}>
-          <b>{quickRoll.title} · {quickRoll.total}</b> {quickRoll.summary}
-        </button>}
-        <button
-          onClick={() => {
-            sfx.playClick();
-            setIsDiceModalOpen(true);
-          }}
-          className="p-3.5 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-2xl shadow-red-950 border-2 border-red-400 transition transform hover:scale-110 flex items-center justify-center group"
-          title={t.tabDice}
-        >
-          <Dice6 size={26} className="group-hover:rotate-45 transition-transform" />
-        </button>
-      </div>}
+      {!playing && quickRoll && <button className="quick-feedback" role="status" onClick={()=>setQuickRoll(undefined)}>
+        <b>{quickRoll.title} · {quickRoll.total}</b> {quickRoll.summary}
+      </button>}
 
       {/* Dice Roller Modal */}
       <DiceRollerModal
@@ -795,10 +773,10 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
       )}
 
       {/* Footer */}
-      {!playing && <footer className="border-t border-zinc-900 bg-zinc-950 py-3 text-center text-xs text-zinc-600 font-mono no-print">
+      {!playing && <footer className="border-t border-zinc-900 bg-zinc-950 py-3 text-center text-xs text-zinc-400 font-mono no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-          <span>CYBERPUNK RED &copy; R. Talsorian Games. Client-side Interactive Character Sheet for GitHub Pages.</span>
-          <span>{ru?'Локальное хранение · Автосохранение':'Local storage · Autosave'}</span>
+          <span>CYBERPUNK RED &copy; R. Talsorian Games.</span>
+          <span className="hidden sm:inline">{ru?'Локальное хранение · Автосохранение':'Local storage · Autosave'}</span>
         </div>
       </footer>}
       <PrintSheet c={activeChar} lang={lang}/>

@@ -1,6 +1,7 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { load, mount, nodes, button, label } = require('./helpers.cjs');
+const { Modal } = load('src/components/Modal.tsx');
 const { createEmptyCharacter } = load('src/data/initialData.ts');
 const { DATAPOOL_GEAR, DATAPOOL_WEAPONS, DATAPOOL_ARMORS, DATAPOOL_CYBERWARE } = load('src/data/datapoolCatalog.ts');
 const { GEAR_CATALOG, GEAR_SECTIONS } = load('src/data/gearCatalog.ts');
@@ -84,7 +85,7 @@ test('actual gear modal adds different selections cumulatively without reopening
   nodes(view.render(),n=>n.props['aria-label']==='Item quantity')[0].props.onChange({target:{value:'3'}});
   button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,940);assert.equal(updated.gear[0].quantity,3);
   view.props.character=updated;
-  assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,find('Фонарик').id);
   assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Фонарик\s+×3.*Total this session\s*:\s*3\b/);
 
@@ -93,7 +94,7 @@ test('actual gear modal adds different selections cumulatively without reopening
   button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,840);assert.equal(updated.gear.length,2);
   assert.equal(updated.gear[0].quantity,3);assert.equal(updated.gear[1].catalogId,second.id);assert.equal(updated.gear[1].quantity,1);
   view.props.character=updated;
-  assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,second.id);
   assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Сумка Медтеха.*Total this session\s*:\s*4\b/);
 
@@ -101,7 +102,7 @@ test('actual gear modal adds different selections cumulatively without reopening
   view.props.character=updated;const snapshot=JSON.stringify(updated);
   nodes(view.render(),n=>n.props['aria-label']==='Item quantity')[0].props.onChange({target:{value:'999'}});
   button(view.render(),'Buy').props.onClick();assert.equal(updates,3);assert.equal(JSON.stringify(updated),snapshot);
-  assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,second.id);
   assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Total this session\s*:\s*5\b/);
   assert.match(label(view.render()),/Not enough Eurodollars/);
@@ -110,7 +111,7 @@ test('actual gear modal adds different selections cumulatively without reopening
 test('gear modal refuses overspending and keeps entered choice open for correction',()=>{
   let updated;const view=mount(GearSection,{character:{...fresh(),cashEb:0},lang:'en',onUpdateCharacter:c=>updated=c});
   button(view.render(),'Add Gear Item').props.onClick();nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.onSelect(find('Фонарик'));
-  button(view.render(),'Buy').props.onClick();assert.equal(updated,undefined);assert.ok(label(view.render()).includes('Not enough Eurodollars!'));assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  button(view.render(),'Buy').props.onClick();assert.equal(updated,undefined);assert.ok(label(view.render()).includes('Not enough Eurodollars!'));assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
 });
 
 test('shop gear sections filter offers and purchase preserves catalog provenance',()=>{

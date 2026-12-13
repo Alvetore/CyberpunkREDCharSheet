@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, CyberwareItem } from '../types/character';
 import { Language } from '../locales/i18n';
@@ -28,8 +29,8 @@ export const CyberwareInstallModal: React.FC<Props> = ({ character, item, lang, 
     onUpdateCharacter(result.character);
     onClose();
   };
-  return <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-sm no-print">
-    <section role="dialog" aria-modal="true" aria-label={lang === 'ru' ? 'Установка импланта' : 'Install cyberware'} className="bg-zinc-900 border border-cyan-500 rounded-lg p-4 space-y-3 max-w-xl w-full max-h-[90dvh] overflow-y-auto">
+  return <Modal label={lang === 'ru' ? 'Установка импланта' : 'Install cyberware'} onClose={onClose}>
+    <section className="bg-zinc-900 border border-cyan-500 rounded-lg p-4 space-y-3 max-w-xl w-full max-h-[90dvh] overflow-y-auto">
       <div className="flex justify-between gap-3"><h3 className="font-orbitron text-cyan-300">{definition.name}</h3><button aria-label={lang === 'ru' ? 'Закрыть установку' : 'Close installation'} onClick={onClose}>✕</button></div>
       <p className="text-xs text-zinc-400">{isExternalCyberware(character,{...item,installedIn:targets}) ? (lang === 'ru' ? 'Внешнее устройство: потери Humanity и снижения её максимума нет. Опции работают, когда устройство надето.' : 'External device: no Humanity loss or maximum reduction. Options work while the device is worn.') : alreadyInstalled && !isExternalCyberware(character,item) ? (lang === 'ru' ? 'Переназначение размещения: повторная Humanity не списывается.' : 'Reassign placement: no repeated Humanity loss.') : (lang === 'ru' ? 'Установка в тело списывает Humanity. Услуги клиники и особые условия сверяйте с описанием.' : 'Body installation deducts Humanity. Check clinic fees and special conditions in the description.')}</p>
       {mounts.map((mount, index) => <label key={index} className="block text-xs text-zinc-200">
@@ -50,5 +51,5 @@ export const CyberwareInstallModal: React.FC<Props> = ({ character, item, lang, 
       {(error || placementError) && <p role="alert" className="text-xs text-red-300">{error || placementError}</p>}
       <div className="flex justify-end gap-2"><button onClick={onClose} className="px-3 py-2 bg-zinc-800 rounded text-xs">{lang === 'ru' ? 'Отмена' : 'Cancel'}</button><button disabled={!!placementError || (!!requiresWeapon && !weaponId)} onClick={submit} className="px-3 py-2 bg-cyan-600 text-black font-bold rounded text-xs disabled:opacity-40">{lang === 'ru' ? 'Подтвердить установку' : 'Confirm installation'}</button></div>
     </section>
-  </div>;
+  </Modal>;
 };

@@ -7,16 +7,14 @@ import { Markdown } from 'tiptap-markdown';
 import { Character } from '../types/character';
 import { Language, translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
-import { 
-  FileText, 
-  Copy, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Calendar, 
-  UserPlus, 
-  Target, 
-  Coins, 
+import {
+  Copy,
+  Check,
+  Trash2,
+  Calendar,
+  UserPlus,
+  Target,
+  Coins,
   Skull,
   Edit3,
   Code2,
@@ -48,6 +46,8 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
   lang
 }) => {
   const t = translations[lang];
+  const ru = lang==='ru';
+  const heading = ru?'Личные записи':'Personal notes';
   const [copied, setCopied] = useState(false);
   const [isRawSourceMode, setIsRawSourceMode] = useState(false);
 
@@ -74,6 +74,9 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
     content: character.notes || '',
     editorProps: {
       attributes: {
+        'aria-label': heading,
+        role: 'textbox',
+        'aria-multiline': 'true',
         class: 'tiptap p-3 sm:p-4 focus:outline-none min-h-[380px]',
       },
     },
@@ -110,8 +113,8 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
   const handleClearNotes = () => {
     if (!character.notes) return;
     const confirmed = window.confirm(
-      lang === 'ru' 
-        ? 'Очистить все заметки? Это действие нельзя отменить.' 
+      lang === 'ru'
+        ? 'Очистить все заметки? Это действие нельзя отменить.'
         : 'Clear all notes? This cannot be undone.'
     );
     if (confirmed) {
@@ -130,26 +133,12 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
   const charCount = (character.notes || '').length;
 
   return (
-    <div className="space-y-4">
-      {/* Top Header Card */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <FileText size={18} className="text-yellow-400" />
-            <div>
-              <h2 className="font-orbitron font-bold text-sm text-yellow-400 uppercase tracking-wider">
-                {lang === 'ru' ? 'Игровые Заметки' : 'Session & Game Notes'}
-              </h2>
-              <span className="text-[11px] text-zinc-400 block">
-                {lang === 'ru' 
-                  ? 'Интерактивный журнал сессий с мгновенным форматированием Markdown' 
-                  : 'Interactive session log with live in-place Markdown formatting'}
-              </span>
-            </div>
-          </div>
-
+    <div className="personal-notes">
+      <div className="note-controls">
+        <div className="ui-heading">
+          <h2>{heading}</h2>
           {/* Action Buttons & Source Mode Toggle */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="note-actions">
             {/* Mode Switcher: Visual in-place vs Raw Markdown */}
             <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded-lg p-0.5">
               <button
@@ -157,11 +146,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   sfx.playClick();
                   setIsRawSourceMode(false);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition font-semibold ${
-                  !isRawSourceMode
-                    ? 'bg-yellow-500 text-black shadow-xs font-bold'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
-                }`}
+                aria-pressed={!isRawSourceMode} className="ui-btn"
                 title={lang === 'ru' ? 'Визуальный редактор (разметка форматируется на лету)' : 'Visual in-place editor'}
               >
                 <Edit3 size={12} />
@@ -173,11 +158,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   sfx.playClick();
                   setIsRawSourceMode(true);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition font-semibold ${
-                  isRawSourceMode
-                    ? 'bg-yellow-500 text-black shadow-xs font-bold'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
-                }`}
+                aria-pressed={isRawSourceMode} className="ui-btn"
                 title={lang === 'ru' ? 'Исходный Markdown код (#, **, -)' : 'Raw Markdown source code'}
               >
                 <Code2 size={12} />
@@ -187,7 +168,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
 
             {/* Copy Button */}
             <button
-              onClick={handleCopyNotes}
+              aria-label={ru?"Копировать записи":"Copy notes"} onClick={handleCopyNotes}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-xs text-zinc-200 transition"
               title={lang === 'ru' ? 'Скопировать заметки в буфер обмена' : 'Copy notes to clipboard'}
             >
@@ -197,7 +178,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
 
             {/* Clear Button */}
             <button
-              onClick={handleClearNotes}
+              aria-label={ru?"Очистить записи":"Clear notes"} onClick={handleClearNotes}
               disabled={!character.notes}
               className="flex items-center gap-1 px-2.5 py-1.5 bg-zinc-950 hover:bg-red-950/40 hover:text-red-400 border border-zinc-800 rounded text-xs text-zinc-400 transition disabled:opacity-30 disabled:pointer-events-none"
               title={lang === 'ru' ? 'Очистить заметки' : 'Clear notes'}
@@ -208,12 +189,9 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
         </div>
 
         {/* Quick Insert Templates (instantly formats in-place) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none pt-2 border-t border-zinc-800/80 text-xs -mx-1 px-1">
-          <span className="text-zinc-500 text-[11px] mr-1 flex items-center gap-1 shrink-0 font-medium">
-            <Sparkles size={12} className="text-yellow-500" />
-            {lang === 'ru' ? 'Шаблоны:' : 'Templates:'}
-          </span>
-
+        <details className="note-templates">
+          <summary>{ru?'Шаблоны':'Templates'}</summary>
+          <div className="note-tools">
           <button
             onClick={() => handleInsertTemplate(
               lang === 'ru'
@@ -285,11 +263,11 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
             <Skull size={12} className="text-purple-400" />
             <span>{lang === 'ru' ? '+ Долг / Угроза' : '+ Debt / Enemy'}</span>
           </button>
-        </div>
+          </div>
+        </details>
 
-        {/* Live Formatting Toolbar for Visual Editor */}
         {!isRawSourceMode && editor && (
-          <div className="flex items-center gap-1 overflow-x-auto touch-pan-x scrollbar-none pt-2 border-t border-zinc-800/80 text-xs -mx-1 px-1">
+          <div className="note-tools note-format" role="group" aria-label={ru?'Форматирование':'Formatting'}>
             {/* Heading 1 */}
             <button
               onClick={() => {
@@ -301,7 +279,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Заголовок 1 (#)"
+              title={ru?'Заголовок 1 (#)':'Heading 1'} aria-label={ru?'Заголовок 1 (#)':'Heading 1'}
             >
               <Heading1 size={13} />
             </button>
@@ -317,7 +295,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Заголовок 2 (##)"
+              title={ru?'Заголовок 2 (##)':'Heading 2'} aria-label={ru?'Заголовок 2 (##)':'Heading 2'}
             >
               <Heading2 size={13} />
             </button>
@@ -333,7 +311,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Заголовок 3 (###)"
+              title={ru?'Заголовок 3 (###)':'Heading 3'} aria-label={ru?'Заголовок 3 (###)':'Heading 3'}
             >
               <Heading3 size={13} />
             </button>
@@ -351,7 +329,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Жирный (**)"
+              title={ru?'Жирный (**)':'Bold'} aria-label={ru?'Жирный (**)':'Bold'}
             >
               <Bold size={13} />
             </button>
@@ -367,7 +345,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Курсив (*)"
+              title={ru?'Курсив (*)':'Italic'} aria-label={ru?'Курсив (*)':'Italic'}
             >
               <Italic size={13} />
             </button>
@@ -385,7 +363,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Список (-)"
+              title={ru?'Список (-)':'List'} aria-label={ru?'Список (-)':'List'}
             >
               <List size={13} />
             </button>
@@ -401,7 +379,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Интерактивный чеклист (- [ ])"
+              title={ru?'Интерактивный чеклист (- [ ])':'Checklist'} aria-label={ru?'Интерактивный чеклист (- [ ])':'Checklist'}
             >
               <ListTodo size={13} />
             </button>
@@ -417,7 +395,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Цитата (>)"
+              title={ru?'Цитата (>)':'Quote'} aria-label={ru?'Цитата (>)':'Quote'}
             >
               <Quote size={13} />
             </button>
@@ -433,7 +411,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                   ? 'bg-yellow-500 text-black border-yellow-400 shadow-xs'
                   : 'bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
               }`}
-              title="Код (`)"
+              title={ru?'Код (`)':'Code'} aria-label={ru?'Код (`)':'Code'}
             >
               <Code size={13} />
             </button>
@@ -445,7 +423,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
                 editor.chain().focus().setHorizontalRule().run();
               }}
               className="p-1.5 px-2 rounded border transition flex items-center gap-0.5 shrink-0 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border-zinc-800"
-              title="Разделитель (---)"
+              title={ru?'Разделитель (---)':'Divider'} aria-label={ru?'Разделитель (---)':'Divider'}
             >
               <Minus size={13} />
               <span className="text-[10px]">HR</span>
@@ -461,7 +439,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
               }}
               disabled={!editor.can().undo()}
               className="p-1.5 px-2 rounded border transition flex items-center shrink-0 bg-zinc-950 hover:bg-zinc-800 text-zinc-400 disabled:opacity-20 border-zinc-800"
-              title="Отменить (Ctrl+Z)"
+              title={ru?'Отменить (Ctrl+Z)':'Undo'} aria-label={ru?'Отменить (Ctrl+Z)':'Undo'}
             >
               <RotateCcw size={13} />
             </button>
@@ -474,7 +452,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
               }}
               disabled={!editor.can().redo()}
               className="p-1.5 px-2 rounded border transition flex items-center shrink-0 bg-zinc-950 hover:bg-zinc-800 text-zinc-400 disabled:opacity-20 border-zinc-800"
-              title="Повторить (Ctrl+Y)"
+              title={ru?'Повторить (Ctrl+Y)':'Redo'} aria-label={ru?'Повторить (Ctrl+Y)':'Redo'}
             >
               <RotateCw size={13} />
             </button>
@@ -495,7 +473,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
             <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block px-1">
               {lang === 'ru' ? 'Исходный Markdown текст:' : 'Raw Markdown Source:'}
             </span>
-            <textarea
+            <textarea aria-label={heading}
               value={character.notes || ''}
               onChange={(e) => handleRawNotesChange(e.target.value)}
               placeholder={t.notesPlaceholder || '...'}
@@ -522,8 +500,8 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
 
           <span className="text-zinc-500 font-mono text-[10px] flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
-            {lang === 'ru' 
-              ? 'Разметка форматируется сразу в поле (Напечатайте #, -, [ ] или выберите шаблон)' 
+            {lang === 'ru'
+              ? 'Разметка форматируется сразу в поле (Напечатайте #, -, [ ] или выберите шаблон)'
               : 'Markdown converts in-place (Type #, -, [ ] or click template)'}
           </span>
         </div>

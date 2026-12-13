@@ -4,6 +4,7 @@ import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 import './game.css';
+import './interface.css';
 
 const rootElement = document.getElementById('root');
 if (rootElement) {

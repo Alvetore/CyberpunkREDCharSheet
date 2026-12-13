@@ -1,6 +1,7 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { load, mount, nodes, button, label } = require('./helpers.cjs');
+const { Modal } = load('src/components/Modal.tsx');
 const { createEmptyCharacter } = load('src/data/initialData.ts');
 const { DATAPOOL_ALL_VEHICLES, DATAPOOL_VEHICLE_UPGRADES } = load('src/data/datapoolVehicles.ts');
 const { CatalogBrowser } = load('src/components/CatalogBrowser.tsx');
@@ -63,7 +64,7 @@ test('vehicle modal buys different models cumulatively without closing and retai
   let updated,closed=0,updates=0;const view=mount(VehicleCatalogModal,{character:fresh(),lang:'en',onUpdateCharacter:c=>{updated=c;updates++;},onClose(){closed++;}});
   const model=DATAPOOL_ALL_VEHICLES.find(v=>v.id==='veh-ground-1');nodes(view.render(),n=>n.type===VehicleCatalogBrowser)[0].props.onSelect(model);button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,80000);assert.equal(updated.vehicles[0].catalogId,model.id);assert.equal(updated.vehicles[0].notes,model.descriptionRu);assert.equal(closed,0);
   view.props.character=updated;
-  assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===VehicleCatalogBrowser)[0].props.selectedId,model.id);
   assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Total this session\s*:\s*1\b/);
 
@@ -79,7 +80,7 @@ test('vehicle modal buys different models cumulatively without closing and retai
   const expensive=DATAPOOL_ALL_VEHICLES.find(v=>v.costEb>updated.cashEb);assert.ok(expensive);
   nodes(view.render(),n=>n.type===VehicleCatalogBrowser)[0].props.onSelect(expensive);button(view.render(),'Buy').props.onClick();
   assert.equal(updates,3);assert.equal(JSON.stringify(updated),snapshot);assert.equal(closed,0);
-  assert.equal(nodes(view.render(),n=>n.props.role==='dialog').length,1);
+  assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===VehicleCatalogBrowser)[0].props.selectedId,expensive.id);
   assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Total this session\s*:\s*3\b/);
   assert.match(label(view.render()),/Not enough Eurodollars/);

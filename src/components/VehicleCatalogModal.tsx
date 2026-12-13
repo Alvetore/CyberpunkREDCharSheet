@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, Vehicle, VehicleCategory } from '../types/character';
 import { Language } from '../locales/i18n';
@@ -24,8 +25,8 @@ export const VehicleCatalogModal: React.FC<Props> = ({ character, lang, onUpdate
     catalog.added(vehicle.name);
   };
 
-  return <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm no-print">
-    <section role="dialog" aria-modal="true" aria-label={lang === 'ru' ? 'Каталог транспорта' : 'Vehicle catalog'} className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
+  return <Modal label={lang === 'ru' ? 'Каталог транспорта' : 'Vehicle catalog'} onClose={onClose}>
+    <section className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-4xl rounded-lg shadow-2xl p-4 sm:p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
       <div className="flex items-center justify-between gap-3 border-b border-zinc-800 pb-2">
         <h3 className="font-orbitron font-bold text-cyan-400 text-sm uppercase">{lang === 'ru' ? 'Каталог транспорта' : 'Vehicle catalog'}</h3>
         <button aria-label={lang === 'ru' ? 'Закрыть каталог' : 'Close catalog'} onClick={onClose} className="text-zinc-400 hover:text-white p-1">✕</button>
@@ -66,5 +67,5 @@ export const VehicleCatalogModal: React.FC<Props> = ({ character, lang, onUpdate
         <button onClick={() => add(true)} className="px-4 py-2 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs">{lang === 'ru' ? 'Купить' : 'Buy'}</button>
       </div>
     </section>
-  </div>;
+  </Modal>;
 };

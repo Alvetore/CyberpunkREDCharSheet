@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState, useMemo } from 'react';
 import { Character, Vehicle, VehicleCategory } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -674,8 +675,8 @@ export const VehiclesSection: React.FC<VehiclesSectionProps> = ({
 
       {/* Upgrade Selector Modal */}
       {upgradeTargetVehId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div role="dialog" aria-modal="true" aria-label={lang === 'ru' ? 'Улучшения транспорта' : 'Vehicle upgrades'} className="bg-zinc-900 border border-amber-800/80 rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+        <Modal label={lang === 'ru' ? 'Улучшения транспорта' : 'Vehicle upgrades'} onClose={() => setUpgradeTargetVehId(null)}>
+          <div className="bg-zinc-900 border border-amber-800/80 rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2 text-amber-500 font-orbitron font-bold text-sm sm:text-base">
                 <Layers size={18} />
@@ -780,7 +781,7 @@ export const VehiclesSection: React.FC<VehiclesSectionProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {showAddModal && <VehicleCatalogModal character={character} lang={lang} onUpdateCharacter={onUpdateCharacter} onClose={() => setShowAddModal(false)} />}

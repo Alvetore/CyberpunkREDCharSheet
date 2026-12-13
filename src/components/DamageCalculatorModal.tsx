@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import React, { useState } from 'react';
 import { Character, CriticalInjury } from '../types/character';
 import { Language, translations } from '../locales/i18n';
@@ -109,7 +110,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-fade-in no-print">
+    <Modal label={lang === 'ru' ? 'Расчёт урона' : 'Damage calculator'} onClose={onClose}>
       <div className="bg-zinc-900 border-2 border-red-600 w-full max-w-xl rounded-lg shadow-2xl shadow-red-950 flex flex-col max-h-[94dvh] sm:max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-zinc-950 border-b border-red-800">
@@ -119,7 +120,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               {lang === 'ru' ? 'Калькулятор урона и абляции брони (CPR)' : 'Damage & Armor Ablation Calculator (CPR)'}
             </span>
           </div>
-          <button
+          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
@@ -453,6 +454,6 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

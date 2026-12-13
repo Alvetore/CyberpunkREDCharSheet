@@ -46,7 +46,7 @@ export const LifepathEditor: React.FC<Props> = ({ value, onChange, lang, idPrefi
     const title = isFriend ? (lang === 'ru' ? 'Друзья' : 'Friends') : (lang === 'ru' ? 'Трагичный роман' : 'Tragic love affairs');
     const rowLabel = isFriend ? (lang === 'ru' ? 'Друг' : 'Friend') : (lang === 'ru' ? 'Трагичный роман' : 'Tragic love affair');
     return <section aria-label={title} className="min-w-0">
-      <h3 className="bg-red-700/80 text-white font-semibold text-xs px-2 py-1.5">{title}</h3>
+      <h3 className="bg-zinc-800 text-zinc-100 font-semibold text-xs px-2 py-1.5">{title}</h3>
       <div className="space-y-2 mt-2">{rows.map((text, index) => <div key={index} className="relative border border-red-900/50">
         <label htmlFor={`${idPrefix}-${kind}-${index}`} className="sr-only">{rowLabel} {index + 1}</label>
         <textarea id={`${idPrefix}-${kind}-${index}`} rows={2} value={text} onChange={event => onChange(updateRelationships(value, kind, rows.map((row, i) => i === index ? event.target.value : row)))} className={`${inputClass} block min-h-[66px]`} />
@@ -57,14 +57,14 @@ export const LifepathEditor: React.FC<Props> = ({ value, onChange, lang, idPrefi
   };
 
   return <div className="space-y-3">
-    <section aria-label={lang === 'ru' ? 'Становление' : 'Lifepath'} className="rounded-lg border border-red-800/70 bg-zinc-900/60 overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-red-950/70 border-b border-red-800/70">
-        <h2 className="font-orbitron font-bold text-sm text-white bg-red-600 px-4 py-3 uppercase tracking-wide" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%)' }}>{lang === 'ru' ? 'Становление' : 'Lifepath'}</h2>
-        <button type="button" onClick={() => { sfx.playDiceRoll(); onChange(generateLifepath(value, lang)); }} className="m-2 px-3 py-1.5 flex items-center gap-2 text-xs text-zinc-300 hover:text-white rounded border border-red-900 hover:bg-red-900/50 no-print"><Sparkles size={13} />{t.generateRandomLifepath}</button>
+    <section aria-label={lang === 'ru' ? 'Становление' : 'Lifepath'} className="lifepath ui-panel">
+      <header className="ui-heading px-3">
+        <h2>{lang === 'ru' ? 'Становление' : 'Lifepath'}</h2>
+        <button type="button" onClick={() => { sfx.playDiceRoll(); onChange(generateLifepath(value, lang)); }} className="ui-btn no-print"><Sparkles size={13} />{t.generateRandomLifepath}</button>
       </header>
       <div className="p-3 grid xl:grid-cols-[1.3fr_1fr] gap-3 items-start">
         <div className="grid sm:grid-cols-2 gap-2.5">
-          {fields.map(field => <div key={field.key} className="grid grid-cols-[minmax(90px,0.9fr)_minmax(0,1.2fr)] border border-red-900/60 min-h-[76px]">
+          {fields.map(field => <div key={field.key} className="life-field">
             <div className="bg-zinc-900 p-2 flex flex-col justify-between gap-1">
               <label htmlFor={`${idPrefix}-${field.key}`} className="text-[11px] leading-snug font-semibold text-zinc-300">{field[lang]}</label>
               {(field.options || field.key === 'culturalOrigin') && <button type="button" aria-label={`${lang === 'ru' ? 'Случайно' : 'Randomize'}: ${field[lang]}`} onClick={() => {
@@ -77,13 +77,13 @@ export const LifepathEditor: React.FC<Props> = ({ value, onChange, lang, idPrefi
           </div>)}
         </div>
         <div className="space-y-3 min-w-0">
-          <div className="grid grid-cols-2 gap-2.5">{relationships('friendEntries')}{relationships('loveAffairEntries')}</div>
+          <div className="grid sm:grid-cols-2 gap-2.5">{relationships('friendEntries')}{relationships('loveAffairEntries')}</div>
           <section aria-label={lang === 'ru' ? 'Враги' : 'Enemies'}>
-            <h3 className="bg-red-700/80 text-white font-semibold text-xs px-2 py-1.5">{lang === 'ru' ? 'Враги' : 'Enemies'}</h3>
+            <h3 className="bg-zinc-800 text-zinc-100 font-semibold text-xs px-2 py-1.5">{lang === 'ru' ? 'Враги' : 'Enemies'}</h3>
             <div className="overflow-x-auto touch-pan-x">
-              <table className="w-full table-fixed min-w-[420px] border-separate border-spacing-1">
+              <table className="life-relations w-full table-fixed border-separate border-spacing-1">
                 <thead><tr>{enemyColumns.map(column => <th key={column.key} scope="col" className="text-[10px] font-semibold text-zinc-400 text-left py-1">{column[lang]}</th>)}</tr></thead>
-                <tbody>{enemies.map((row, index) => <tr key={index}>{enemyColumns.map(column => <td key={column.key} className="relative border border-red-900/50 align-top">
+                <tbody>{enemies.map((row, index) => <tr key={index}>{enemyColumns.map(column => <td key={column.key} data-title={column[lang]} className="relative border border-zinc-700 align-top">
                   <label htmlFor={`${idPrefix}-enemy-${index}-${column.key}`} className="sr-only">{lang === 'ru' ? 'Враг' : 'Enemy'} {index + 1}: {column[lang]}</label>
                   <textarea id={`${idPrefix}-enemy-${index}-${column.key}`} rows={2} value={row[column.key]} onChange={event => onChange(updateEnemies(value, enemies.map((enemy, i) => i === index ? { ...enemy, [column.key]: event.target.value } : enemy), lang))} className={`${inputClass} block min-h-[64px] ${column.key === 'who' ? '' : 'pr-2'}`} />
                   {column.key === 'who' && <button type="button" aria-label={`${lang === 'ru' ? 'Удалить врага' : 'Remove enemy'} ${index + 1}`} onClick={() => onChange(updateEnemies(value, enemies.filter((_, i) => i !== index), lang))} className="absolute top-1 right-1 text-zinc-500 hover:text-red-400 no-print"><X size={12} /></button>}

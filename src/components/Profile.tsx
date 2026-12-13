@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import type { Character, ContactKind, Dossier } from '../types/character';
@@ -33,6 +34,7 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
   const ru = lang === 'ru';
   const d: Dossier = c.dossier ?? { contacts: [], missions: [], timeline: [], progress: [] };
   const save = (patch: Partial<Dossier>, reason: string) => update({ ...c, dossier: { ...d, ...patch } }, reason);
+  const [form,setForm] = useState<'contact'|'mission'|'event'|'ip'>();
   const [contact, setContact] = useState(blankContact);
   const [task, setTask] = useState(blankMission);
   const [date, setDate] = useState('');
@@ -50,6 +52,14 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
   const commit = ru ? 'Сохранить' : 'Save';
   const details = ru ? 'Подробности' : 'Details';
   const cancel = ru ? 'Отмена' : 'Cancel';
+  const closeForm = () => {
+    setForm(undefined);
+    setContact(blankContact);
+    setTask(blankMission);
+    setEvent('');
+    setAmount('');
+    setReason('');
+  };
   const ip = (c.ip ?? 0) + Number(amount);
   const nameOf = (id?: string) => d.contacts.find(row => row.id === id)?.name;
   const full = (count: number) => count >= 300 ? <small>{ru ? 'Достигнут предел в 300 записей' : 'Limit of 300 entries reached'}</small> : null;
@@ -89,26 +99,34 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       </div>
     </details>
     <section className="panel">
-      <h2>{ru ? 'Связи' : 'Contacts'} · {d.contacts.length}</h2>
-      <form onSubmit={e => {
-        e.preventDefault(); if (!contact.name.trim()) return;
-        const row = { ...contact, id: contact.id || crypto.randomUUID(), name: contact.name.trim() };
-        save({ contacts: contact.id ? d.contacts.map(a => a.id === contact.id ? row : a) : [row, ...d.contacts] }, kinds[row.kind] + ' · ' + row.name);
-        setContact(blankContact);
-      }}>
-        <select aria-label={ru ? 'Отношения' : 'Relationship'} value={contact.kind} onChange={e => setContact({ ...contact, kind: e.target.value as ContactKind })}>
-          {Object.entries(kinds).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-        </select>
-        <input maxLength={100} placeholder={ru ? 'Имя или организация' : 'Name or organization'} value={contact.name} onChange={e => setContact({ ...contact, name: e.target.value })} />
-        <input maxLength={800} placeholder={details} value={contact.details} onChange={e => setContact({ ...contact, details: e.target.value })} />
-        <button disabled={!contact.name.trim() || (!contact.id && d.contacts.length >= 300)}>{contact.id ? commit : ru ? 'Добавить контакт' : 'Add contact'}</button>
-        {contact.id && <button type="button" onClick={() => setContact(blankContact)}>{cancel}</button>}
-      </form>
+      <div className="ui-heading">
+        <h2>{ru ? 'Связи' : 'Contacts'} · {d.contacts.length}</h2>
+        <button onClick={()=>setForm('contact')} aria-haspopup="dialog">{ru ? 'Добавить контакт' : 'Add contact'}</button>
+      </div>
+      {form==='contact' && <Modal label={contact.id ? edit : ru ? 'Добавить контакт' : 'Add contact'} onClose={closeForm}>
+        <div className="ui-dialog">
+          <h2>{contact.id ? edit : ru ? 'Добавить контакт' : 'Add contact'}</h2>
+          <form onSubmit={e => {
+            e.preventDefault(); if (!contact.name.trim()) return;
+            const row = { ...contact, id: contact.id || crypto.randomUUID(), name: contact.name.trim() };
+            save({ contacts: contact.id ? d.contacts.map(a => a.id === contact.id ? row : a) : [row, ...d.contacts] }, kinds[row.kind] + ' · ' + row.name);
+            closeForm();
+          }}>
+            <select aria-label={ru ? 'Отношения' : 'Relationship'} value={contact.kind} onChange={e => setContact({ ...contact, kind: e.target.value as ContactKind })}>
+              {Object.entries(kinds).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+            <input maxLength={100} aria-label={ru ? 'Имя или организация' : 'Name or organization'} placeholder={ru ? 'Имя или организация' : 'Name or organization'} value={contact.name} onChange={e => setContact({ ...contact, name: e.target.value })} />
+            <input maxLength={800} aria-label={details} placeholder={details} value={contact.details} onChange={e => setContact({ ...contact, details: e.target.value })} />
+            <button className="primary" disabled={!contact.name.trim() || (!contact.id && d.contacts.length >= 300)}>{commit}</button>
+            <button type="button" onClick={closeForm}>{cancel}</button>
+          </form>
+        </div>
+      </Modal>}
       {full(d.contacts.length)}
       {d.contacts.map(row => <article key={row.id}>
         <b>{row.name}</b> · {kinds[row.kind]}<p>{row.details}</p>
         {note([kinds[row.kind], row.name, row.details])}
-        <button aria-label={edit + ' ' + row.name} onClick={() => setContact(row)}><Pencil size={14} /></button>
+        <button aria-label={edit + ' ' + row.name} onClick={() => {setContact(row);setForm('contact');}}><Pencil size={14} /></button>
         <button aria-label={remove + ' ' + row.name} onClick={() => {
           if (!confirm(ru ? 'Удалить контакт и отвязать его от заданий?' : 'Remove this contact and unlink missions?')) return;
           save({ contacts: d.contacts.filter(a => a.id !== row.id), missions: d.missions.map(m => m.contact === row.id ? { ...m, contact: undefined } : m) }, remove + ' · ' + row.name);
@@ -118,22 +136,30 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       </article>)}
     </section>
     <section className="panel">
-      <h2>{ru ? 'Задания' : 'Missions'} · {d.missions.filter(m => !m.done).length}</h2>
-      <form onSubmit={e => {
-        e.preventDefault(); if (!task.title.trim()) return;
-        const row = { ...task, id: task.id || crypto.randomUUID(), title: task.title.trim(), contact: nameOf(task.contact) ? task.contact : undefined };
-        save({ missions: task.id ? d.missions.map(m => m.id === task.id ? row : m) : [row, ...d.missions] }, (ru ? 'Задание · ' : 'Mission · ') + row.title);
-        setTask(blankMission);
-      }}>
-        <input maxLength={150} placeholder={ru ? 'Название задания' : 'Mission title'} value={task.title} onChange={e => setTask({ ...task, title: e.target.value })} />
-        <select aria-label={ru ? 'Связанный контакт' : 'Related contact'} value={task.contact} onChange={e => setTask({ ...task, contact: e.target.value })}>
-          <option value="">{ru ? 'Без контакта' : 'No contact'}</option>
-          {d.contacts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </select>
-        <input maxLength={800} placeholder={details} value={task.details} onChange={e => setTask({ ...task, details: e.target.value })} />
-        <button disabled={!task.title.trim() || (!task.id && d.missions.length >= 300)}>{task.id ? commit : ru ? 'Добавить задание' : 'Add mission'}</button>
-        {task.id && <button type="button" onClick={() => setTask(blankMission)}>{cancel}</button>}
-      </form>
+      <div className="ui-heading">
+        <h2>{ru ? 'Задания' : 'Missions'} · {d.missions.filter(m => !m.done).length}</h2>
+        <button onClick={()=>setForm('mission')} aria-haspopup="dialog">{ru ? 'Добавить задание' : 'Add mission'}</button>
+      </div>
+      {form==='mission' && <Modal label={task.id ? edit : ru ? 'Добавить задание' : 'Add mission'} onClose={closeForm}>
+        <div className="ui-dialog">
+          <h2>{task.id ? edit : ru ? 'Добавить задание' : 'Add mission'}</h2>
+          <form onSubmit={e => {
+            e.preventDefault(); if (!task.title.trim()) return;
+            const row = { ...task, id: task.id || crypto.randomUUID(), title: task.title.trim(), contact: nameOf(task.contact) ? task.contact : undefined };
+            save({ missions: task.id ? d.missions.map(m => m.id === task.id ? row : m) : [row, ...d.missions] }, (ru ? 'Задание · ' : 'Mission · ') + row.title);
+            closeForm();
+          }}>
+            <input maxLength={150} aria-label={ru ? 'Название задания' : 'Mission title'} placeholder={ru ? 'Название задания' : 'Mission title'} value={task.title} onChange={e => setTask({ ...task, title: e.target.value })} />
+            <select aria-label={ru ? 'Связанный контакт' : 'Related contact'} value={task.contact} onChange={e => setTask({ ...task, contact: e.target.value })}>
+              <option value="">{ru ? 'Без контакта' : 'No contact'}</option>
+              {d.contacts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+            <input maxLength={800} aria-label={details} placeholder={details} value={task.details} onChange={e => setTask({ ...task, details: e.target.value })} />
+            <button className="primary" disabled={!task.title.trim() || (!task.id && d.missions.length >= 300)}>{commit}</button>
+            <button type="button" onClick={closeForm}>{cancel}</button>
+          </form>
+        </div>
+      </Modal>}
       {full(d.missions.length)}
       {[...d.missions].sort((a, b) => Number(a.done) - Number(b.done)).map(row => <article key={row.id}>
         <label><input type="checkbox" checked={row.done} onChange={() => {
@@ -142,7 +168,7 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
         }} /> <b className={row.done ? 'line-through' : ''}>{row.title}</b></label>
         <p>{[nameOf(row.contact), row.details].filter(Boolean).join(' · ')}</p>
         {note([row.done ? '[x]' : '[ ]', row.title, nameOf(row.contact), row.details])}
-        <button aria-label={edit + ' ' + row.title} onClick={() => setTask({ ...row, contact: row.contact ?? '' })}><Pencil size={14} /></button>
+        <button aria-label={edit + ' ' + row.title} onClick={() => {setTask({ ...row, contact: row.contact ?? '' });setForm('mission');}}><Pencil size={14} /></button>
         <button aria-label={remove + ' ' + row.title} onClick={() => {
           if (!confirm(remove + ' ' + row.title + '?')) return;
           save({ missions: d.missions.filter(m => m.id !== row.id) }, remove + ' · ' + row.title);
@@ -151,16 +177,25 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       </article>)}
     </section>
     <section className="panel">
-      <h2>{ru ? 'Хронология' : 'Timeline'}</h2>
-      <form onSubmit={e => {
-        e.preventDefault(); if (!event.trim()) return;
-        const row = { id: crypto.randomUUID(), date: date.trim() || new Date().toLocaleDateString(lang), text: event.trim() };
-        save({ timeline: [row, ...d.timeline] }, row.date + ' · ' + row.text); setEvent('');
-      }}>
-        <input maxLength={50} placeholder={ru ? 'Дата в мире игры' : 'In-game date'} value={date} onChange={e => setDate(e.target.value)} />
-        <input maxLength={800} placeholder={ru ? 'Что произошло' : 'Event'} value={event} onChange={e => setEvent(e.target.value)} />
-        <button disabled={!event.trim() || d.timeline.length >= 300}>{ru ? 'Добавить событие' : 'Add event'}</button>
-      </form>
+      <div className="ui-heading">
+        <h2>{ru ? 'Хронология' : 'Timeline'}</h2>
+        <button onClick={()=>setForm('event')} aria-haspopup="dialog">{ru ? 'Добавить событие' : 'Add event'}</button>
+      </div>
+      {form==='event' && <Modal label={ru ? 'Добавить событие' : 'Add event'} onClose={closeForm}>
+        <div className="ui-dialog">
+          <h2>{ru ? 'Добавить событие' : 'Add event'}</h2>
+          <form onSubmit={e => {
+            e.preventDefault(); if (!event.trim()) return;
+            const row = { id: crypto.randomUUID(), date: date.trim() || new Date().toLocaleDateString(lang), text: event.trim() };
+            save({ timeline: [row, ...d.timeline] }, row.date + ' · ' + row.text); closeForm();
+          }}>
+            <input maxLength={50} aria-label={ru ? 'Дата в мире игры' : 'In-game date'} placeholder={ru ? 'Дата в мире игры' : 'In-game date'} value={date} onChange={e => setDate(e.target.value)} />
+            <input maxLength={800} aria-label={ru ? 'Что произошло' : 'Event'} placeholder={ru ? 'Что произошло' : 'Event'} value={event} onChange={e => setEvent(e.target.value)} />
+            <button className="primary" disabled={!event.trim() || d.timeline.length >= 300}>{commit}</button>
+            <button type="button" onClick={closeForm}>{cancel}</button>
+          </form>
+        </div>
+      </Modal>}
       {full(d.timeline.length)}
       {d.timeline.map(row => <article key={row.id}><b>{row.date}</b><p>{row.text}</p>
         {note([row.date, row.text])}
@@ -170,20 +205,29 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       </article>)}
     </section>
     <section className="panel">
-      <h2>{ru ? 'Развитие' : 'Progression'} · {c.ip ?? 0} IP</h2>
+      <div className="ui-heading">
+        <h2>{ru ? 'Развитие' : 'Progression'} · {c.ip ?? 0} IP</h2>
+        <button onClick={()=>setForm('ip')} aria-haspopup="dialog">{ru ? 'Изменить IP' : 'Adjust IP'}</button>
+      </div>
       <small>{ru ? 'Начисления со знаком плюс, расходы со знаком минус. Последние 300 операций.' : 'Positive values earn IP, negative values spend it. Last 300 entries.'}</small>
-      <form onSubmit={e => {
-        e.preventDefault();
-        if (!reason.trim() || !Number.isSafeInteger(ip) || ip < 0 || !Number(amount)) return;
-        const entry = { at: Date.now(), delta: Number(amount), reason: reason.trim() };
-        update({ ...c, ip, dossier: { ...d, progress: [entry, ...d.progress].slice(0, 300) } }, entry.reason);
-        setAmount(''); setReason('');
-      }}>
-        <input type="number" step={1} placeholder="+ / − IP" value={amount} onChange={e => setAmount(e.target.value)} />
-        <input maxLength={200} placeholder={ru ? 'За что' : 'Reason'} value={reason} onChange={e => setReason(e.target.value)} />
-        {ip < 0 && <p role="alert">{ru ? 'Недостаточно IP' : 'Insufficient IP'}</p>}
-        <button disabled={!reason.trim() || !Number(amount) || ip < 0 || !Number.isSafeInteger(ip)}>{ru ? 'Записать' : 'Record'} · {ip} IP</button>
-      </form>
+      {form==='ip' && <Modal label={ru ? 'Изменить IP' : 'Adjust IP'} onClose={closeForm}>
+        <div className="ui-dialog">
+          <h2>{ru ? 'Изменить IP' : 'Adjust IP'}</h2>
+          <form onSubmit={e => {
+            e.preventDefault();
+            if (!reason.trim() || !Number.isSafeInteger(ip) || ip < 0 || !Number(amount)) return;
+            const entry = { at: Date.now(), delta: Number(amount), reason: reason.trim() };
+            update({ ...c, ip, dossier: { ...d, progress: [entry, ...d.progress].slice(0, 300) } }, entry.reason);
+            closeForm();
+          }}>
+            <input type="number" step={1} aria-label="+ / − IP" placeholder="+ / − IP" value={amount} onChange={e => setAmount(e.target.value)} />
+            <input maxLength={200} aria-label={ru ? 'За что' : 'Reason'} placeholder={ru ? 'За что' : 'Reason'} value={reason} onChange={e => setReason(e.target.value)} />
+            {ip < 0 && <p role="alert">{ru ? 'Недостаточно IP' : 'Insufficient IP'}</p>}
+            <button className="primary" disabled={!reason.trim() || !Number(amount) || ip < 0 || !Number.isSafeInteger(ip)}>{ru ? 'Записать' : 'Record'} · {ip} IP</button>
+            <button type="button" onClick={closeForm}>{cancel}</button>
+          </form>
+        </div>
+      </Modal>}
       {d.progress.map((p, i) => <p key={i}>{new Date(p.at).toLocaleDateString(lang)} · <b>{p.delta > 0 ? '+' : ''}{p.delta} IP</b> · {p.reason}</p>)}
     </section>
   </div>;

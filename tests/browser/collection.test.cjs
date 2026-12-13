@@ -53,7 +53,11 @@ async function openTab(context) {
 
 const waitForWrites = page => page.evaluate(k => navigator.locks.request(k, () => {}), key);
 const read = (page, k = key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
-const nameField = page => page.locator('main input[type=text]').first();
+const nameField = page => page.locator('#sheet-name');
+const editName = async (page,name) => {
+  if (!await nameField(page).isVisible()) await page.locator('.stats-editor > summary').click();
+  await nameField(page).fill(name);
+};
 const select = (page, id) => page.locator('header select').first().selectOption(id);
 async function notes(page) {
   await page.getByRole('button', { name: /Заметки/ }).last().click();
@@ -67,7 +71,8 @@ test('switching characters isolates undo, notes and concurrent HP edits', async 
   const editor = await notes(p);
   await editor.press('End');
   await editor.press('x');
-  await p.getByRole('button', { name: '-5', exact: true }).first().click();
+  await p.locator('.stats-editor > summary').click();
+  await click(p,'Здоровье -5');
   await select(p, 'Bravo');
   await editor.press('Control+z');
   assert.equal(await editor.innerText(), 'Note Bravo');
@@ -83,6 +88,8 @@ test('a same-ID replacement resets the editor, and reload keeps the last charact
     name: 'backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([{ ...characters[0], notes: 'Restored' }])),
   });
+  await click(p, 'Заменить коллекцию');
+  await click(p, 'Подтвердить замену');
   await p.getByText('Restored', { exact: true }).first().waitFor();
   await editor.press('Control+z');
   assert.equal(await editor.innerText(), 'Restored');
@@ -112,7 +119,7 @@ test('removing a BODY implant at full health saves the reduced HP on reload', as
 
 test('the recovery button still restores a good backup after editing the fallback sheet', async t => {
   const p = await openSheet(t, { [key]: '[broken', [backupKey]: JSON.stringify(characters) });
-  await nameField(p).fill('Edited fallback');
+  await editName(p, 'Edited fallback');
   await waitForWrites(p);
   assert.equal((await read(p, backupKey))[0].name, 'Alpha');
   assert.equal(await p.evaluate(k => localStorage.getItem(k), recoveryKey), '[broken');
@@ -126,10 +133,10 @@ test('the recovery button still restores a good backup after editing the fallbac
 test('a clean second tab follows edits without losing the first character', async t => {
   const a = await openSheet(t);
   const b = await openTab(a.context());
-  await nameField(a).fill('Edited Alpha');
+  await editName(a, 'Edited Alpha');
   await b.waitForFunction(() => document.querySelector('main input[type=text]').value === 'Edited Alpha');
   await select(b, 'Bravo');
-  await nameField(b).fill('Edited Bravo');
+  await editName(b, 'Edited Bravo');
   await waitForWrites(b);
   assert.deepEqual((await read(a)).map(c => c.name), ['Edited Alpha', 'Edited Bravo']);
 });
@@ -144,8 +151,8 @@ test('concurrent writers keep both versions and expose the unsaved copy', async 
       ready();
     }));
   }), key);
-  await nameField(a).fill('First writer');
-  await nameField(b).fill('Second writer');
+  await editName(a, 'First writer');
+  await editName(b, 'Second writer');
   await a.evaluate(() => window.releaseWrite());
   await waitForWrites(b);
   await b.getByRole('alert').getByText(/Другая вкладка/).waitFor();
@@ -155,6 +162,57 @@ test('concurrent writers keep both versions and expose the unsaved copy', async 
 });
 
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
+
+test('import can be cancelled at both stages and adds copies only on request', async t => {
+  const p = await openSheet(t);
+  const original = await read(p);
+  const choose = () => p.locator('header input[type=file]').first().setInputFiles({
+    name: 'copy.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([characters[0]])),
+  });
+  await choose();
+  await click(p, 'Закрыть');
+  await choose();
+  await click(p, 'Отмена');
+  await choose();
+  await click(p, 'Заменить коллекцию');
+  await p.keyboard.press('Escape');
+  await waitForWrites(p);
+  await p.reload();
+  await p.locator('header select').waitFor();
+  assert.deepEqual(await read(p), original);
+  assert.equal(await p.locator('header select').first().inputValue(), 'Alpha');
+  await choose();
+  await click(p, 'Добавить копии');
+  await p.getByText(/Импортировано и сохранено/).waitFor();
+  const added = await read(p);
+  assert.deepEqual(added.slice(0, 2), original);
+  assert.equal(added.length, 3);
+  assert.notEqual(added[2].id, 'Alpha');
+  assert.equal(added[2].name, 'Alpha');
+});
+
+test('modal focus and Escape work for wizard, dice and nested cart', async t => {
+  const p = await openSheet(t);
+  for (const prefix of ['Конструктор', 'Дайсроллер', 'Магазин']) {
+    const trigger = p.locator('header button[title^="' + prefix + '"]').first();
+    await trigger.click();
+    const dialog = p.getByRole('dialog').first();
+    await dialog.waitFor();
+    await p.keyboard.press('Tab');
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
+    if (prefix === 'Магазин') {
+      await click(p, '+ В корзину');
+      await click(p, /Корзина \(1\)/);
+      await p.getByRole('dialog', { name: 'Корзина и сравнение' }).waitFor();
+      await p.keyboard.press('Escape');
+      await p.getByRole('dialog', { name: 'DataPool' }).waitFor();
+    }
+    await p.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  }
+});
 
 test('Boosty stays in the top bar and opens independently in both layouts', async t => {
   const p = await openSheet(t);
@@ -331,6 +389,7 @@ test('wishlist and cart keep correct totals and log one payment',async t=>{
   await click(p,'Игра');await click(p,'Магазин');
   await p.locator('[aria-label="DataPool"] input[placeholder*="Поиск"]').fill('Сумка Медтеха');
   await p.getByRole('button',{name:/В избранное Сумка/}).first().click();
+  await click(p,'Подробнее');
   await click(p,'Сравнить');
   await click(p,'+ В корзину');await click(p,'+ В корзину');
   await p.getByRole('button',{name:/Корзина \(2\).*200 eb/}).click();
@@ -367,11 +426,16 @@ test('profile, linked mission and IP survive reload and transfer to notes',async
   await p.locator('.dossier input[type=file]').setInputFiles('public/app-192.png');
   await p.locator('img.portrait').waitFor();
   await click(p,'Цвет #50c8ff');
-  await p.getByPlaceholder('Имя или организация').fill('Ли');await click(p,'Добавить контакт');
+  assert.equal(await p.locator('.dossier form').count(),0);
+  await click(p,'Добавить контакт');
+  await p.getByPlaceholder('Имя или организация').fill('Ли');await click(p,'Сохранить');
+  await click(p,'Добавить задание');
   await p.getByPlaceholder('Название задания').fill('Сделка');
   await p.getByLabel('Связанный контакт').selectOption({label:'Ли'});
-  await click(p,'Добавить задание');
-  await p.getByPlaceholder('Что произошло').fill('Встреча');await click(p,'Добавить событие');
+  await click(p,'Сохранить');
+  await click(p,'Добавить событие');
+  await p.getByPlaceholder('Что произошло').fill('Встреча');await click(p,'Сохранить');
+  await click(p,'Изменить IP');
   await p.getByPlaceholder('+ / − IP').fill('60');await p.getByPlaceholder('За что').fill('Контракт');
   await click(p,'Записать · 60 IP');
   await waitForWrites(p);
@@ -383,4 +447,144 @@ test('profile, linked mission and IP survive reload and transfer to notes',async
   assert.match(c.avatarUrl,/^data:image\/jpeg;base64,/);
   await p.getByRole('button',{name:'В заметки'}).nth(1).click();
   assert.match(await p.locator('.tiptap').first().innerText(),/Сделка · Ли/);
+});
+
+test('sheet overview, fixed navigation and scroll restoration work from phone to desktop', async t => {
+  const p = await openSheet(t);
+  const nav = p.locator('.sheet-nav');
+  const top = p.locator('.sheet-header');
+  for (const width of [320,390,768,1024,1366,1440]) {
+    const height = width===320 ? 640 : 844;
+    await p.setViewportSize({width,height});
+    await click(p,'Обзор');
+    const journal = await p.getByRole('button',{name:'Журнал сессий'}).boundingBox();
+    assert.ok(journal.y + journal.height <= height - (width<960 ? 65 : 0),
+      JSON.stringify({width,journal,header:await top.boundingBox(),message:await p.getByRole('status').allTextContents()}));
+    assert.equal(await p.locator('.stat-card:visible').count(),10);
+    await click(p,'Навыки');
+    // Viewport changes can re-anchor a scrolled list. Measure the input in document coordinates.
+    const search = p.getByRole('searchbox');
+    assert.ok(await search.evaluate(el=>el.getBoundingClientRect().top + scrollY < innerHeight/2));
+    await p.evaluate(()=>scrollTo(0,840));
+    assert.ok((await top.boundingBox()).y===0);
+    const menu = await nav.boundingBox();
+    assert.ok(menu.y>=0 && menu.y + menu.height<=height);
+    await click(p,'Заметки');
+    await p.locator('.tiptap').waitFor();
+    await p.waitForFunction(()=>scrollY===0);
+    await click(p,'Навыки');
+    await p.waitForFunction(()=>Math.abs(scrollY-840)<2);
+  }
+  await click(p,'Досье');
+  await p.locator('.dossier').waitFor();
+  await p.locator('.player select').selectOption('Bravo');
+  assert.match(await p.locator('.dossier .identity').innerText(),/Bravo/);
+  await click(p,'Лист');
+  await p.getByRole('searchbox').waitFor();
+});
+
+test('resource controls receive taps, editor labels have contrast and the mobile menu can be forced', async t => {
+  const p=await openSheet(t,{cpr_theme_v1:'light',cpr_layout_mode_v1:'mobile'});
+  assert.ok(await p.getByRole('button',{name:'Ещё'}).isVisible());
+  await click(p,'Ещё');
+  await p.getByRole('dialog',{name:'Разделы листа'}).waitFor();
+  await p.keyboard.press('Escape');
+  await p.locator('.stats-editor > summary').click();
+  assert.ok(await p.getByLabel('Имя персонажа').isVisible());
+  const minContrast = await p.locator('.stats-fields label[for]').evaluateAll(labels => {
+    const lum = color => {
+      const channels = color.match(/\d+/g).slice(0,3).map(n=>Number(n)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+    };
+    return Math.min(...labels.map(label=>{
+      let bg=label;
+      while(getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement;
+      return (lum(getComputedStyle(bg).backgroundColor)+.05)/(lum(getComputedStyle(label).color)+.05);
+    }));
+  });
+  assert.ok(minContrast>=4.5,'contrast '+minContrast);
+  for(const width of [320,390,768]){
+    await p.setViewportSize({width,height:640});
+    const targets=p.locator('.vital-edit button[aria-label^="Здоровье"],.vital-edit button[aria-label^="Человечность"]');
+    assert.equal(await targets.count(),8);
+    assert.ok(await targets.evaluateAll(buttons=>buttons.every(b=>{
+      b.scrollIntoView({block:'center'});
+      const r=b.getBoundingClientRect();
+      return r.height>=42 && r.width>=40 && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })));
+  }
+});
+
+test('skill editing separates level changes from rolls, with a working empty state',async t=>{
+  const p=await openSheet(t);
+  await p.setViewportSize({width:320,height:640});
+  await click(p,'Навыки');
+  await p.getByRole('searchbox').fill('qzxqzx');
+  await click(p,'Сбросить фильтры');
+  await p.getByRole('searchbox').fill('Скрытность');
+  await click(p,'Изменить уровни');
+  assert.equal(await p.locator('.skill-roll').count(),0);
+  const add=p.getByRole('button',{name:'Скрытность +1'});
+  const rect=await add.boundingBox();
+  assert.ok(rect.width>=44 && rect.height>=44);
+  await add.click();
+  await waitForWrites(p);
+  const rank=c=>c.skills.find(skill=>skill.id==='stealth').level;
+  assert.equal(rank((await read(p))[0]),rank(characters[0])+1);
+  await click(p,'Готово');
+  await p.locator('.skill-roll').click();
+  await p.locator('.quick-feedback').waitFor();
+});
+
+test('phone wizard fits every step and catalog loads batches, resetting for a new search',async t=>{
+  const p=await openSheet(t);
+  await p.setViewportSize({width:320,height:640});
+  await click(p,'Меню и настройки');
+  await click(p,'Конструктор');
+  const selector=p.getByLabel('Шаг конструктора');
+  for(let i=1;i<=6;i++){
+    await selector.selectOption(String(i));
+    assert.ok((await selector.boundingBox()).height>=44);
+    assert.ok(await p.locator('.wizard-content').evaluate(el=>el.clientHeight>=360&&el.scrollWidth===el.clientWidth));
+    const footer=await p.locator('.wizard-footer').boundingBox();
+    assert.ok(footer.y+footer.height<=640);
+  }
+  await p.keyboard.press('Escape');
+  await click(p,'Меню и настройки');
+  await click(p,'Магазин');
+  const items=p.locator('.market-item');
+  assert.equal(await items.count(),24);
+  assert.ok((await p.locator('.market-list').boundingBox()).height>=400);
+  await click(p,/Показать ещё/);
+  assert.equal(await items.count(),48);
+  const search=p.getByRole('searchbox');
+  await search.fill('Сумка Медтеха');
+  await p.locator('.market-item h3').first().waitFor();
+  assert.match(await items.first().innerText(),/Сумка Медтеха/i);
+  await search.clear();
+  await p.waitForFunction(()=>document.querySelectorAll('.market-item').length===24);
+  assert.equal(await p.locator('.market-list').evaluate(el=>el.scrollTop),0);
+  await search.fill('Сумка');
+  await search.press('Escape');
+  await p.getByRole('dialog',{name:'DataPool'}).waitFor({state:'hidden'});
+});
+
+test('failed import write offers export and does not announce success', async t=>{
+  const p=await openSheet(t);
+  const original=await read(p);
+  await p.evaluate(k=>{
+    const write=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(name,value) {
+      if(name===k) throw new DOMException('Quota exceeded','QuotaExceededError');
+      write.call(this,name,value);
+    };
+  },key);
+  await p.locator('header input[type=file]').setInputFiles({
+    name:'single.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(characters[1])),
+  });
+  await click(p,'Добавить копии');
+  await p.getByRole('alert').getByText(/Не удалось сохранить лист/).waitFor();
+  assert.ok(await p.getByRole('alert').getByRole('button',{name:'Экспортировать всех'}).isVisible());
+  assert.equal(await p.getByText(/Импортировано и сохранено/).count(),0);
+  assert.deepEqual(await read(p),original);
 });
