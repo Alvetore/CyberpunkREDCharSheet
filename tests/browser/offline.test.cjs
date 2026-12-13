@@ -34,6 +34,10 @@ test('production shell works offline below a subpath and prints the whole sheet'
   await context.setOffline(true);
   await p.reload();
   assert.equal(await p.locator('.roll-out').innerText(), result);
+  await p.locator('.game-emblem').evaluate(img=>img.decode());
+  const skyline = output.find(asset => asset.fileName.startsWith('assets/city-'));
+  assert.ok(skyline);
+  assert.ok(await p.evaluate(async file => !!(await caches.match(new URL(file,location.href))),skyline.fileName));
   await p.getByRole('button', { name: 'Заметки', exact: true }).click();
   await p.locator('.tiptap').first().waitFor();
   await p.getByRole('button', { name: 'Игра', exact: true }).click();

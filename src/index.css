@@ -110,19 +110,19 @@ html.layout-desktop .responsive-cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 
-/* Light Theme - Arasaka Corporate Clean */
+/* Light theme */
 html.light {
   color-scheme: light;
-  --color-zinc-950: #f4f4f5; /* Light app background */
+  --color-zinc-950: #eff3f9; /* Light app background */
   --color-zinc-900: #ffffff; /* Clean white card panels */
-  --color-zinc-800: #e4e4e7; /* Subtle borders and card dividers */
-  --color-zinc-700: #d4d4d8; /* Distinct element borders */
+  --color-zinc-800: #e4eaf3; /* Subtle borders and card dividers */
+  --color-zinc-700: #c9d2e0; /* Distinct element borders */
   --color-zinc-600: #a1a1aa;
   --color-zinc-500: #71717a;
-  --color-zinc-400: #52525b; /* High-contrast secondary text */
-  --color-zinc-300: #3f3f46;
-  --color-zinc-200: #18181b; /* Strong text */
-  --color-zinc-100: #09090b; /* Primary dark text */
+  --color-zinc-400: #4f607b; /* High-contrast secondary text */
+  --color-zinc-300: #3b4962;
+  --color-zinc-200: #232f49; /* Strong text */
+  --color-zinc-100: #141d31; /* Primary dark text */
   --color-zinc-50: #000000;
 }
 

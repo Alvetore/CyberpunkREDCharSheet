@@ -17,7 +17,7 @@ import {
   Pencil, History, HardDrive, HeartPulse, Clover, ChevronRight,
   Skull,
   Zap,
-  HeartCrack
+  HeartCrack, Activity, BicepsFlexed, Cpu, Footprints, Flame, Glasses, HeartHandshake, PersonStanding, type LucideIcon
 } from 'lucide-react';
 
 interface StatsSectionProps extends OverviewProps {
@@ -33,6 +33,10 @@ interface StatsSectionProps extends OverviewProps {
 }
 
 const STAT_ORDER: StatKey[] = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
+const STAT_ICONS: Record<StatKey, LucideIcon> = {
+  INT: Brain, REF: Zap, DEX: PersonStanding, TECH: Cpu, COOL: Glasses,
+  WILL: Flame, LUCK: Clover, MOVE: Footprints, BODY: BicepsFlexed, EMP: HeartHandshake
+};
 
 const ROLES: RoleType[] = [
   'Solo',
@@ -670,18 +674,19 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
         </div>}
         <div className="stat-block">
           <div className="ui-heading">
-            <h2>{ru ? 'Характеристики' : 'Stats'}</h2>
+            <h2><Activity size={18}/>{ru ? 'Характеристики' : 'Stats'}</h2>
             <span><Dices size={15}/> {ru ? 'Бросок' : 'Roll'} 1d10</span>
           </div>
           {penalty < 0 && <p className="low">{t.armorPenaltyNotice} {penalty}</p>}
           <div className="stat-grid">
             {STAT_ORDER.map(key => {
+              const Icon = STAT_ICONS[key];
               const value = effectiveStat(character, key);
               const original = character.stats[key];
               const title = (ru ? 'Бросок' : 'Roll') + ' ' + key + ' · ' + t[key] + ' (1d10 + ' + value + ')';
               return <div key={key} className="stat-card">
                 <button title={title} aria-label={title} onClick={() => onRollStat(key,value)}>
-                  <span>{key}</span>
+                  <span><Icon size={16}/>{key}</span>
                   <strong className={value !== original ? 'modified' : ''}>{value}</strong>
                   <small>{t[key]}</small>
                 </button>

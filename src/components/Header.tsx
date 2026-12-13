@@ -23,6 +23,7 @@ import {
   X,
   BookA,
   Monitor,
+  Play,
 } from 'lucide-react';
 import { UILayoutMode } from '../utils/storage';
 import { Modal } from './Modal';
@@ -112,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return <header className="sheet-header no-print">
     <div className="header-inner">
-      <div className="game-emblem" aria-hidden="true">CP<br />RED</div>
+      <img className="game-emblem" src="./app.svg" alt="" />
       <div className="sheet-player">
         <select aria-label={ru ? 'Персонаж' : 'Character'} value={activeChar.id} onChange={event => onSelectCharacter(event.target.value)}>
           {characters.map(char => <option key={char.id} value={char.id}>{char.handle && char.handle !== char.name ? char.handle + ' · ' : ''}{char.name}</option>)}
@@ -122,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
       <div className="header-tools">{toolButtons}</div>
       <SupportLink lang={lang} />
-      <button className="ui-btn primary" onClick={onPlay}>{ru ? 'Игра' : 'Play'}</button>
+      <button className="ui-btn primary" onClick={onPlay}><Play size={15} fill="currentColor"/>{ru ? 'Игра' : 'Play'}</button>
       <button className="ui-btn icon-btn" aria-label={menuName} title={menuName} aria-haspopup="dialog" onClick={() => setMenu(true)}><Menu size={20} /></button>
     </div>
     <input type="file" accept=".json,application/json" hidden ref={fileInputRef} onChange={handleFileChange} />

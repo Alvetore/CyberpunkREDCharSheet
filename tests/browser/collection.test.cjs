@@ -29,10 +29,12 @@ async function openSheet(t, initial = {}) {
   await context.route('**/*', route => {
     const url = route.request().url();
     if (!url.startsWith(origin)) return route.abort();
+    if (url === origin + 'app.svg') return route.fulfill({ path:'public/app.svg' });
     const file = output.find(asset => asset.fileName === (url.slice(origin.length) || 'index.html'));
     if (!file) return route.fulfill({ status: 404 });
     const contentType = file.fileName.endsWith('.html') ? 'text/html; charset=utf-8'
-      : file.fileName.endsWith('.js') ? 'text/javascript' : 'text/css';
+      : file.fileName.endsWith('.js') ? 'text/javascript'
+      : file.fileName.endsWith('.svg') ? 'image/svg+xml' : 'text/css';
     return route.fulfill({ contentType, body: file.code ?? file.source });
   });
   await context.addInitScript(data => {
@@ -447,6 +449,10 @@ test('profile, linked mission and IP survive reload and transfer to notes',async
   assert.match(c.avatarUrl,/^data:image\/jpeg;base64,/);
   await p.getByRole('button',{name:'В заметки'}).nth(1).click();
   assert.match(await p.locator('.tiptap').first().innerText(),/Сделка · Ли/);
+  await click(p,'Лист');
+  assert.equal(await p.locator('img.mini-portrait').getAttribute('src'),c.avatarUrl);
+  await select(p,'Bravo');
+  assert.equal(await p.locator('.mini-portrait').innerText(),'BR');
 });
 
 test('sheet overview, fixed navigation and scroll restoration work from phone to desktop', async t => {

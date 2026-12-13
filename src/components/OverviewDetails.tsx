@@ -1,8 +1,10 @@
-import { ArrowRight, BookOpen, ChevronRight, Dices, Shield, UserRound } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, Dices, Shield } from 'lucide-react';
 import type { Language } from '../locales/i18n';
 import type { Character, RollResult, Skill } from '../types/character';
 import { effectiveSP, effectiveStat, injuryDeathPenalty, isTrainedSkill, skillBase } from '../utils/rules';
 import { rollOutcome } from './GameRoll';
+import { localPortrait } from './Profile';
+import { roleName } from '../locales/roles';
 
 export interface OverviewProps {
   character: Character;
@@ -16,6 +18,7 @@ export interface OverviewProps {
 
 export function OverviewDetails({character: c, lang, rolls, onProfile, onJournal, onSection, onRollSkill}: OverviewProps) {
   const ru = lang === 'ru';
+  const portrait = localPortrait(c);
   const injuries = c.criticalInjuries.filter(i => i.isActive);
   const deathPenalty = c.deathSavePenalties + injuryDeathPenalty(c);
   const missions = c.dossier?.missions.filter(m => !m.done) ?? [];
@@ -58,7 +61,10 @@ export function OverviewDetails({character: c, lang, rolls, onProfile, onJournal
     <div className="overview-info">
       <button className="ui-panel dossier-link" onClick={onProfile}>
         <span className="info-title">
-          <UserRound size={17}/>{c.name}<span>{ru ? 'Досье' : 'Profile'}</span><ChevronRight size={16}/>
+          {portrait ? <img className="mini-portrait" src={portrait} alt=""/> :
+            <b className="mini-portrait" aria-hidden="true">{Array.from(c.handle || c.name).slice(0,2).join('').toUpperCase()}</b>}
+          <strong>{c.name}<small>{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></strong>
+          <span>{ru ? 'Досье' : 'Profile'}</span><ChevronRight size={16}/>
         </span>
         <span className="profile-values">
           <span>{ru ? 'Репутация' : 'Reputation'} <b>{c.reputation ?? 0}</b></span>

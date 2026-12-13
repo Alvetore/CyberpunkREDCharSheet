@@ -188,7 +188,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   </div>;
   return <div className={'game ' + (compact ? 'compact' : '')} style={{ '--player-accent': c.accent } as CSSProperties} aria-label={ru ? 'Игровой режим' : 'Play mode'}>
     <div className="game-top">
-      {localPortrait(c) ? <img src={localPortrait(c)} className="size-12 object-cover rounded" alt="" /> : <div className="game-emblem">CP<br />RED</div>}
+      {localPortrait(c) ? <img src={localPortrait(c)} className="size-12 object-cover rounded" alt="" /> : <img className="game-emblem" src="./app.svg" alt="" />}
       <label className="player"><select aria-label={ru ? 'Персонаж' : 'Character'} value={c.id} onChange={e => onSelect(e.target.value)}>
         {characters.map(char => <option key={char.id} value={char.id}>{char.name} · {char.handle}</option>)}</select>
         <small>{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></label>

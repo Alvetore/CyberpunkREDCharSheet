@@ -93,6 +93,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   useEffect(() => {
     saveStoredTheme(theme);
     const root = document.documentElement;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme === 'light' ? '#ffffff' : '#0e111b');
     if (theme === 'light') {
       root.classList.remove('dark');
       root.classList.add('light');
