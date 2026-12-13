@@ -82,6 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
+  const [fileError, setFileError] = useState('');
   const t = translations[lang];
   const ru = lang === 'ru';
   const menuName = ru ? 'Меню и настройки' : 'Menu & settings';
@@ -90,12 +91,13 @@ export const Header: React.FC<HeaderProps> = ({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    setFileError('');
     try {
       const text = await file.text();
       setMenu(false);
       onImportCharacter(text);
     } catch {
-      alert(ru ? 'Не удалось прочитать файл.' : 'Could not read the file.');
+      setFileError(ru ? 'Не удалось прочитать файл.' : 'Could not read the file.');
     }
   }
 
@@ -130,6 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
     {menu && <Modal label={menuName} onClose={() => setMenu(false)}>
       <section className="ui-dialog sheet-menu">
         <div className="ui-heading"><h2>{menuName}</h2><button className="ui-btn icon-btn" aria-label={ru?'Закрыть':'Close'} onClick={() => setMenu(false)}><X size={18}/></button></div>
+        {fileError && <p role="alert" className="ui-alert">{fileError}</p>}
         <div className="menu-tools">{toolButtons.slice(0,2)}</div>
         <h3>{ru ? 'Персонажи' : 'Characters'}</h3>
         <div className="menu-grid">

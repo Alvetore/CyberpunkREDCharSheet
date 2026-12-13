@@ -6,20 +6,20 @@ import { Language, translations } from '../locales/i18n';
 import { PRESET_PROGRAMS } from '../data/initialData';
 import { sfx } from '../utils/audio';
 import { deckCapacity, interfaceRank as getInterfaceRank, programSlots, usedDeckSlots } from '../utils/rules';
-import { 
-  Cpu, 
-  Terminal, 
-  Plus, 
-  Trash2, 
-  ShieldCheck, 
-  Zap, 
-  Flame, 
-  Eye, 
-  Lock, 
-  Compass, 
-  Sliders, 
+import {
+  Cpu,
+  Terminal,
+  Plus,
+  Trash2,
+  ShieldCheck,
+  Zap,
+  Flame,
+  Eye,
+  Lock,
+  Compass,
+  Sliders,
   LogOut,
-  Dices
+  X
 } from 'lucide-react';
 
 interface NetrunnerSectionProps {
@@ -120,52 +120,49 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
 
   return (
     <div className="net-section space-y-4">
-      <label className="flex gap-2 text-sm text-cyan-300"><input type="checkbox" aria-label={lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'} checked={ownsDeck} onChange={event => onUpdateCharacter({ ...character, cyberdeck: { ...character.cyberdeck, isOwned: event.target.checked }, programs: character.programs.map(program => ({ ...program, isInstalled: false, isActive: false })) })} />{lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'}</label>
-      {!ownsDeck && <p className="text-sm text-zinc-400">{lang === 'ru' ? 'Кибердеки нет. Отметьте наличие после приобретения; сохранённые программы остаются в инвентаре.' : 'No cyberdeck. Mark it owned after acquiring one; saved programs remain in inventory.'}</p>}
-      {!interfaceRank && <p className="text-sm text-amber-300">{lang === 'ru' ? 'Нет способности «Интерфейс»: владеть декой и программами можно, но сетевые действия недоступны.' : 'No Interface ability: owning a deck and programs does not grant NET actions.'}</p>}
-      {netError && <p role="alert" className="text-red-400">{netError}</p>}
+      <div className="ui-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2.5 text-sm font-semibold text-[var(--ui-text)] cursor-pointer">
+          <input type="checkbox" aria-label={lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'} checked={ownsDeck} onChange={event => onUpdateCharacter({ ...character, cyberdeck: { ...character.cyberdeck, isOwned: event.target.checked }, programs: character.programs.map(program => ({ ...program, isInstalled: false, isActive: false })) })} />
+          <span>{lang === 'ru' ? 'Есть кибердека' : 'Own a cyberdeck'}</span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <span className="ui-badge info">{t.interfaceRank} {interfaceRank}</span>
+          <span className="ui-badge money">{netActionsPerTurn} NET / {lang === 'ru' ? 'ход' : 'turn'}</span>
+        </div>
+      </div>
+      {!ownsDeck && <p className="ui-alert info">{lang === 'ru' ? 'Кибердеки нет. Отметьте наличие после приобретения; сохранённые программы остаются в инвентаре.' : 'No cyberdeck. Mark it owned after acquiring one; saved programs remain in inventory.'}</p>}
+      {!interfaceRank && <p className="ui-alert money">{lang === 'ru' ? 'Нет способности «Интерфейс»: владеть декой и программами можно, но сетевые действия недоступны.' : 'No Interface ability: owning a deck and programs does not grant NET actions.'}</p>}
+      {netError && <p role="alert" className="ui-alert">{netError}</p>}
       <fieldset disabled={!ownsDeck} className="space-y-4 min-w-0">
       {/* Cyberdeck Status Banner */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3 mb-3">
-          <div className="flex items-center gap-2">
-            <Cpu size={20} className="text-cyan-400" />
-            <div>
-              <h2 className="font-orbitron font-bold text-sm text-cyan-400 uppercase tracking-wider">
-                {t.netrunnerTitle}
-              </h2>
-              <span className="text-xs text-zinc-400 font-mono">
-                {character.cyberdeck.name}
-              </span>
-            </div>
+      <div className="ui-section">
+        <div className="ui-heading border-b border-[var(--ui-line)] pb-3">
+          <div>
+            <h2 className="ui-section-slash">
+              <Cpu size={18} />
+              <span>{lang === 'ru' ? 'Кибердека и сеть' : 'Cyberdeck & Netrunning'}</span>
+            </h2>
+            {character.cyberdeck.name && <p className="ui-heading-sub font-mono">{character.cyberdeck.name}</p>}
           </div>
-
-          {/* Interface Rank & Actions per turn */}
-          <div className="flex items-center gap-3">
-            <div className="bg-zinc-950 border border-cyan-800/60 px-3 py-1.5 rounded text-center">
-              <span className="text-[10px] uppercase text-zinc-400 block">{t.interfaceRank}</span>
-              <span className="font-orbitron font-extrabold text-lg text-cyan-300">
-                {interfaceRank}
-              </span>
+          <div className="flex items-center gap-2">
+            <div className="ui-inset text-center py-1.5 px-3">
+              <span className="text-[11px] text-[var(--ui-muted)] block">{t.interfaceRank}</span>
+              <span className="font-orbitron font-bold text-lg text-[var(--ui-info)]">{interfaceRank}</span>
             </div>
-
-            <div className="bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded text-center">
-              <span className="text-[10px] uppercase text-zinc-400 block">{lang === 'ru' ? 'Действий в ход' : 'Actions / Turn'}</span>
-              <span className="font-orbitron font-extrabold text-lg text-yellow-400">
-                {netActionsPerTurn} NET
-              </span>
+            <div className="ui-inset text-center py-1.5 px-3">
+              <span className="text-[11px] text-[var(--ui-muted)] block">{lang === 'ru' ? 'Действий' : 'Actions'}</span>
+              <span className="font-orbitron font-bold text-lg text-[var(--ui-money)]">{netActionsPerTurn} NET</span>
             </div>
           </div>
         </div>
 
         {/* Deck Specs */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div>
-            <label htmlFor="net-model" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
-              {t.deckModel}
-            </label>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="ui-field">
+            <label htmlFor="net-model">{t.deckModel}</label>
             <input id="net-model"
               type="text"
+              placeholder={lang === 'ru' ? 'Например: Raven Microcyb' : 'e.g. Raven Microcyb'}
               value={character.cyberdeck.name}
               onChange={(e) =>
                 onUpdateCharacter({
@@ -173,14 +170,11 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                   cyberdeck: { ...character.cyberdeck, name: e.target.value }
                 })
               }
-              className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-zinc-100 font-bold focus:border-cyan-500 focus:outline-none"
             />
           </div>
 
-          <div>
-            <label htmlFor="net-slots" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
-              {t.programSlots} ({lang === 'ru' ? 'Установлено' : 'Installed'}: {slotsUsed} / {slotsMax})
-            </label>
+          <div className="ui-field">
+            <label htmlFor="net-slots">{t.programSlots} ({slotsUsed} / {slotsMax})</label>
             <input id="net-slots"
               type="number"
               value={slotsMax}
@@ -193,14 +187,11 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                   }
                 })
               }
-              className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-zinc-100 font-bold focus:border-cyan-500 focus:outline-none"
             />
           </div>
 
-          <div>
-            <label htmlFor="net-hardware" className="text-zinc-400 block mb-1 uppercase font-semibold text-[10px]">
-              {lang === 'ru' ? 'Занято железом (общий пул)' : 'Hardware used (shared pool)'}
-            </label>
+          <div className="ui-field">
+            <label htmlFor="net-hardware">{lang === 'ru' ? 'Занято железом (общий пул)' : 'Hardware used (shared pool)'}</label>
             <input id="net-hardware"
               type="number"
               value={character.cyberdeck.hardwareSlotsUsed}
@@ -213,7 +204,6 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                   }
                 })
               }
-              className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-zinc-100 font-bold focus:border-cyan-500 focus:outline-none"
             />
           </div>
         </div>
@@ -222,157 +212,70 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
       </fieldset>
       <fieldset disabled={!ownsDeck || !interfaceRank} className="space-y-4 min-w-0">
       {/* Quick Net Actions Matrix */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md">
-        <div className="flex items-center gap-2 mb-3 border-b border-zinc-800 pb-2">
-          <Terminal size={16} className="text-cyan-400" />
-          <h3 className="font-orbitron font-bold text-xs text-cyan-400 uppercase tracking-wider">
-            {t.netActions} (1d10 + {lang === 'ru' ? 'Интерфейс' : 'Interface'} {interfaceRank})
+      <div className="ui-section">
+        <div className="ui-heading border-b border-[var(--ui-line)] pb-2.5">
+          <h3 className="text-base font-bold flex items-center gap-2 text-[var(--ui-text)]">
+            <Terminal size={16} className="text-[var(--ui-info)]" />
+            <span>{lang === 'ru' ? 'Сетевые действия' : 'NET Actions'}</span>
+            <span className="ui-badge info">1d10 + {interfaceRank}</span>
           </h3>
         </div>
 
         <div className="net-grid">
-          {/* Scanner */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Сканер (Scanner) — СЛ 8' : 'Scanner Action', 8)}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Eye size={13} /> {lang === 'ru' ? 'Сканер' : 'Scanner'}</span>
-              <span className="text-[10px] text-cyan-400 font-mono">{lang==='ru'?'СЛ 8':'DV 8'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Поиск систем и точек доступа' : 'Find nodes and access points'}</div>
-          </button>
-
-          {/* Backdoor */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Бэкдор (Backdoor)' : 'Backdoor Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Lock size={13} /> {lang === 'ru' ? 'Бэкдор' : 'Backdoor'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'СЛ Пароля' : 'Password DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Взлом пароля / шлюза' : 'Break through locked gate'}</div>
-          </button>
-
-          {/* Pathfinder */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Следопыт (Pathfinder)' : 'Pathfinder Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Compass size={13} /> {lang === 'ru' ? 'Следопыт' : 'Pathfinder'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'СЛ Архит.' : 'Floor DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Карта архитектуры и Чёрного льда' : 'Map architecture and Black ICE'}</div>
-          </button>
-
-          {/* Control Node */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Контроль (Control)' : 'Control Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Sliders size={13} /> {lang === 'ru' ? 'Контроль' : 'Control'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'СЛ Узла' : 'Node DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Управление турелями, камерами' : 'Control turrets, cameras, doors'}</div>
-          </button>
-
-          {/* Eye-Dee */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Идентификация (Eye-Dee)' : 'Eye-Dee Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Eye size={13} /> {lang === 'ru' ? 'Идентификация' : 'Eye-Dee'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'СЛ Файла' : 'File DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Анализ данных и их ценности' : 'Inspect files and contents'}</div>
-          </button>
-
-          {/* Virus */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Вирус (Virus)' : 'Virus Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Flame size={13} /> {lang === 'ru' ? 'Вирус' : 'Virus'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'СЛ Задачи' : 'Virus DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Внедрение вируса в ядро' : 'Create persistent effect'}</div>
-          </button>
-
-          {/* Slide */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Подкат (Slide)' : 'Slide Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><LogOut size={13} /> {lang === 'ru' ? 'Подкат' : 'Slide'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">vs ICE Percept</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Уход от чёрного льда' : 'Flee pursuing Black ICE'}</div>
-          </button>
-
-          {/* Cloak */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Плащ (Cloak)' : 'Cloak Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><ShieldCheck size={13} /> {lang === 'ru' ? 'Плащ' : 'Cloak'}</span>
-              <span className="text-[10px] text-zinc-400 font-mono">{lang === 'ru' ? 'Скрытность' : 'Stealth DV'}</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Заметание следов в сети' : 'Hide tracks before logging off'}</div>
-          </button>
-
-          {/* Zap */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Разряд (Zap)' : 'Zap Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-cyan-950/40 border border-zinc-800 hover:border-cyan-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-200 group-hover:text-cyan-300">
-              <span className="flex items-center gap-1.5"><Zap size={13} /> {lang === 'ru' ? 'Разряд' : 'Zap'}</span>
-              <span className="text-[10px] text-yellow-400 font-mono">1d6 REZ</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Базовая атака по льду / программам' : 'Basic attack on programs / netrunners'}</div>
-          </button>
-
-          {/* Safe Jack Out */}
-          <button
-            onClick={() => onRollInterfaceAction(lang === 'ru' ? 'Отключение (Jack Out)' : 'Jack Out Action')}
-            className="p-2.5 bg-zinc-950 hover:bg-red-950/40 border border-zinc-800 hover:border-red-600 rounded text-left transition group"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-red-300">
-              <span className="flex items-center gap-1.5"><LogOut size={13} /> {lang === 'ru' ? 'Отключение' : 'Jack Out'}</span>
-              <span className="text-[10px] text-red-400 font-mono">SAFE</span>
-            </div>
-            <div className="text-[10px] text-zinc-500 mt-1">{lang === 'ru' ? 'Безопасный разрыв соединения' : 'Safe disconnection from Net'}</div>
-          </button>
+          {([
+            { icon: Eye, title: lang === 'ru' ? 'Сканер' : 'Scanner', badge: lang === 'ru' ? 'СЛ 8' : 'DV 8', desc: lang === 'ru' ? 'Поиск систем и точек доступа' : 'Find nodes and access points', action: () => onRollInterfaceAction(lang === 'ru' ? 'Сканер (Scanner) — СЛ 8' : 'Scanner Action', 8), tone: 'info' },
+            { icon: Lock, title: lang === 'ru' ? 'Бэкдор' : 'Backdoor', badge: lang === 'ru' ? 'СЛ пароля' : 'Pass DV', desc: lang === 'ru' ? 'Взлом пароля / шлюза' : 'Break through locked gate', action: () => onRollInterfaceAction(lang === 'ru' ? 'Бэкдор (Backdoor)' : 'Backdoor Action'), tone: '' },
+            { icon: Compass, title: lang === 'ru' ? 'Следопыт' : 'Pathfinder', badge: lang === 'ru' ? 'СЛ архит.' : 'Floor DV', desc: lang === 'ru' ? 'Карта архитектуры и Чёрного льда' : 'Map architecture and Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Следопыт (Pathfinder)' : 'Pathfinder Action'), tone: '' },
+            { icon: Sliders, title: lang === 'ru' ? 'Контроль' : 'Control', badge: lang === 'ru' ? 'СЛ узла' : 'Node DV', desc: lang === 'ru' ? 'Управление турелями, камерами' : 'Control turrets, cameras, doors', action: () => onRollInterfaceAction(lang === 'ru' ? 'Контроль (Control)' : 'Control Action'), tone: '' },
+            { icon: Eye, title: lang === 'ru' ? 'Идентификация' : 'Eye-Dee', badge: lang === 'ru' ? 'СЛ файла' : 'File DV', desc: lang === 'ru' ? 'Анализ данных и их ценности' : 'Inspect files and contents', action: () => onRollInterfaceAction(lang === 'ru' ? 'Идентификация (Eye-Dee)' : 'Eye-Dee Action'), tone: '' },
+            { icon: Flame, title: lang === 'ru' ? 'Вирус' : 'Virus', badge: lang === 'ru' ? 'СЛ задачи' : 'Virus DV', desc: lang === 'ru' ? 'Внедрение вируса в ядро' : 'Create persistent effect', action: () => onRollInterfaceAction(lang === 'ru' ? 'Вирус (Virus)' : 'Virus Action'), tone: '' },
+            { icon: LogOut, title: lang === 'ru' ? 'Подкат' : 'Slide', badge: 'vs ICE', desc: lang === 'ru' ? 'Уход от чёрного льда' : 'Flee pursuing Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Подкат (Slide)' : 'Slide Action'), tone: '' },
+            { icon: ShieldCheck, title: lang === 'ru' ? 'Плащ' : 'Cloak', badge: lang === 'ru' ? 'Скрытн.' : 'Stealth', desc: lang === 'ru' ? 'Заметание следов в сети' : 'Hide tracks before logging off', action: () => onRollInterfaceAction(lang === 'ru' ? 'Плащ (Cloak)' : 'Cloak Action'), tone: '' },
+            { icon: Zap, title: lang === 'ru' ? 'Разряд' : 'Zap', badge: '1d6 REZ', desc: lang === 'ru' ? 'Базовая атака по программам' : 'Basic attack on programs / netrunners', action: () => onRollInterfaceAction(lang === 'ru' ? 'Разряд (Zap)' : 'Zap Action'), tone: 'money' },
+            { icon: LogOut, title: lang === 'ru' ? 'Отключение' : 'Jack Out', badge: 'SAFE', desc: lang === 'ru' ? 'Безопасный разрыв соединения' : 'Safe disconnection from Net', action: () => onRollInterfaceAction(lang === 'ru' ? 'Отключение (Jack Out)' : 'Jack Out Action'), tone: 'danger' },
+          ] as const).map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                type="button"
+                key={item.title}
+                onClick={item.action}
+                className="ui-inset text-left hover:border-[var(--ui-accent)] hover:bg-[var(--ui-selected)] transition flex flex-col justify-between gap-1.5"
+              >
+                <div className="flex items-center justify-between gap-1.5 w-full">
+                  <span className="flex items-center gap-1.5 font-semibold text-sm text-[var(--ui-text)]">
+                    <Icon size={14} className={item.tone === 'danger' ? 'text-[var(--ui-danger)]' : 'text-[var(--ui-info)]'} />
+                    {item.title}
+                  </span>
+                  <span className={`ui-badge ${item.tone}`}>{item.badge}</span>
+                </div>
+                <span className="text-xs text-[var(--ui-muted)] leading-snug">{item.desc}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       </fieldset>
       {/* Programs List */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 sm:p-4 shadow-md">
-        <div className="flex items-center justify-between mb-3 border-b border-zinc-800 pb-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={18} className="text-cyan-400" />
-            <h3 className="font-orbitron font-bold text-xs text-cyan-400 uppercase tracking-wider">
-              {t.programs} ({slotsUsed} / {slotsMax})
-            </h3>
-          </div>
+      <div className="ui-section">
+        <div className="ui-heading border-b border-[var(--ui-line)] pb-3">
+          <h3 className="text-base font-bold flex items-center gap-2 text-[var(--ui-text)]">
+            <ShieldCheck size={17} className="text-[var(--ui-info)]" />
+            <span>{t.programs}</span>
+            <span className="ui-badge">{slotsUsed} / {slotsMax}</span>
+          </h3>
 
           <button
+            type="button"
             onClick={() => {
               sfx.playClick();
               setShowAddProgram(true);
               catalog.reset();
             }}
-            className="flex items-center gap-1 px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-black font-bold text-xs uppercase rounded transition font-orbitron"
+            className="ui-btn primary"
           >
-            <Plus size={14} />
+            <Plus size={15} />
             <span>{t.addProgram}</span>
           </button>
         </div>
@@ -380,81 +283,73 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {character.programs.map((prog) => {
             const isDerezzed = prog.rezMax > 0 && prog.rezCurrent <= 0;
+            const catClass =
+              prog.category === 'Attacker' ? 'danger'
+                : prog.category === 'Defender' ? 'info'
+                : prog.category === 'Black ICE' ? 'purple'
+                : 'success';
 
             return (
               <div
                 key={prog.id}
-                className={`border rounded-lg p-3 transition flex flex-col justify-between ${
-                  !prog.isInstalled
-                    ? 'bg-zinc-950/40 border-zinc-900 opacity-60'
-                    : isDerezzed
-                    ? 'bg-red-950/20 border-red-900'
-                    : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                }`}
+                className="ui-inset flex flex-col justify-between gap-3"
+                style={!prog.isInstalled ? { opacity: 0.65 } : isDerezzed ? { borderColor: 'var(--ui-danger)' } : undefined}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-orbitron font-bold text-xs text-white">
-                          {prog.name}
-                        </span>
-                        <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
-                            prog.category === 'Attacker'
-                              ? 'bg-red-950 text-red-400'
-                              : prog.category === 'Defender'
-                              ? 'bg-blue-950 text-blue-400'
-                              : prog.category === 'Black ICE'
-                              ? 'bg-purple-950 text-purple-400'
-                              : 'bg-emerald-950 text-emerald-400'
-                          }`}
-                        >
-                          {prog.category}
-                        </span>
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm text-[var(--ui-text)]">{prog.name}</span>
+                        <span className={`ui-badge ${catClass}`}>{prog.category}</span>
                       </div>
-                      <div className="text-[10px] text-zinc-400 mt-0.5">{prog.effect}</div>
+                      <p className="text-xs text-[var(--ui-muted)] mt-1">{prog.effect}</p>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => handleDeleteProgram(prog.id)}
-                      className="text-zinc-600 hover:text-red-400 p-0.5"
-                      title={lang === 'ru' ? "Удалить программу" : "Delete program"}
+                      className="ui-btn icon-btn min-h-[34px] min-w-[34px] text-[var(--ui-muted)] hover:text-[var(--ui-danger)]"
+                      title={lang === 'ru' ? 'Удалить программу' : 'Delete program'}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
 
-                  {prog.category !== 'Attacker' && <button type="button" disabled={!ownsDeck || !interfaceRank || !prog.isInstalled} onClick={() => onUpdateCharacter({ ...character, programs: character.programs.map(item => item.id === prog.id ? { ...item, isActive: !item.isActive, rezCurrent: !item.isActive ? item.rezMax : item.rezCurrent } : item) })} className="text-cyan-300 text-xs underline disabled:opacity-40">{prog.isActive ? 'Derez' : 'Rez'} · 1 NET Action</button>}
+                  {prog.category !== 'Attacker' && (
+                    <button
+                      type="button"
+                      disabled={!ownsDeck || !interfaceRank || !prog.isInstalled}
+                      onClick={() => onUpdateCharacter({ ...character, programs: character.programs.map(item => item.id === prog.id ? { ...item, isActive: !item.isActive, rezCurrent: !item.isActive ? item.rezMax : item.rezCurrent } : item) })}
+                      className="ui-btn info min-h-[34px] text-xs"
+                    >
+                      {prog.isActive ? 'Derez' : 'Rez'} · 1 NET Action
+                    </button>
+                  )}
+
                   {/* REZ Bar & Status */}
-                  <div className="my-2 bg-zinc-900 p-2 rounded border border-zinc-850">
-                    <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="text-zinc-400 font-semibold uppercase">{t.rez} (HP):</span>
-                      <span className={`font-mono font-bold ${isDerezzed ? 'text-red-500' : 'text-zinc-200'}`}>
-                        {prog.rezCurrent} / {prog.rezMax} {isDerezzed ? '(DEREZZED!)' : ''}
+                  <div className="rounded-lg bg-[var(--ui-panel)] p-2.5 border border-[var(--ui-line)] space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[var(--ui-muted)] font-semibold">{t.rez} (HP)</span>
+                      <span className="font-mono font-bold" style={{ color: isDerezzed ? 'var(--ui-danger)' : 'var(--ui-info)' }}>
+                        {prog.rezCurrent} / {prog.rezMax} {isDerezzed ? '(DEREZZED)' : ''}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => handleAdjustRez(prog.id, -1)}
-                        className="w-7 h-7 sm:w-5 sm:h-5 bg-zinc-800 hover:bg-zinc-700 rounded text-sm sm:text-xs font-bold text-zinc-300 flex items-center justify-center transition"
+                        className="ui-btn subtle min-h-[30px] min-w-[30px] p-0"
                       >
-                        -
+                        −
                       </button>
-                      <div className="flex-1 bg-zinc-950 h-2.5 rounded-full overflow-hidden border border-zinc-800">
-                        <div
-                          className={`h-full transition-all ${
-                            isDerezzed ? 'bg-red-600' : 'bg-cyan-500'
-                          }`}
-                          style={{
-                            width: `${prog.rezMax > 0 ? Math.round((prog.rezCurrent / prog.rezMax) * 100) : 0}%`
-                          }}
-                        />
+                      <div className="flex-1 hp-track" style={{ '--hp': isDerezzed ? 'var(--ui-danger)' : 'var(--ui-info)' } as React.CSSProperties}>
+                        <div style={{ width: `${prog.rezMax > 0 ? Math.round((prog.rezCurrent / prog.rezMax) * 100) : 0}%` }} />
                       </div>
                       <button
+                        type="button"
                         onClick={() => handleAdjustRez(prog.id, 1)}
-                        className="w-7 h-7 sm:w-5 sm:h-5 bg-zinc-800 hover:bg-zinc-700 rounded text-sm sm:text-xs font-bold text-zinc-300 flex items-center justify-center transition"
+                        className="ui-btn subtle min-h-[30px] min-w-[30px] p-0"
                       >
                         +
                       </button>
@@ -463,29 +358,45 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                 </div>
 
                 {/* Controls */}
-                {prog.category === 'Black ICE' && <div className="flex gap-3 text-xs text-cyan-300">{(['perception','speed'] as const).map(field => <label key={field}>{field === 'perception' ? 'PER' : 'SPD'} <input aria-label={`${prog.name} ${field}`} type="number" min="0" value={prog[field] ?? 0} onChange={event => onUpdateCharacter({ ...character, programs: character.programs.map(item => item.id === prog.id ? { ...item, [field]: Math.max(0, Number(event.target.value) || 0) } : item) })} className="w-12 bg-zinc-900" /></label>)}<span>DEF {prog.defBonus}</span></div>}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-900 text-xs">
+                {prog.category === 'Black ICE' && (
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ui-info)]">
+                    {(['perception','speed'] as const).map(field => (
+                      <label key={field} className="flex items-center gap-1.5">
+                        <span className="font-mono">{field === 'perception' ? 'PER' : 'SPD'}</span>
+                        <input
+                          aria-label={`${prog.name} ${field}`}
+                          type="number"
+                          min="0"
+                          value={prog[field] ?? 0}
+                          onChange={event => onUpdateCharacter({ ...character, programs: character.programs.map(item => item.id === prog.id ? { ...item, [field]: Math.max(0, Number(event.target.value) || 0) } : item) })}
+                          className="w-14 bg-[var(--ui-panel)] border border-[var(--ui-line)] rounded px-2 py-1 text-center text-[var(--ui-text)]"
+                        />
+                      </label>
+                    ))}
+                    <span className="ui-badge">DEF {prog.defBonus}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--ui-line)] mt-auto">
                   <button
+                    type="button"
                     onClick={() => handleToggleInstall(prog.id)}
-                    className={`px-3 py-1.5 min-h-[34px] sm:min-h-[28px] rounded font-semibold text-[11px] transition flex items-center justify-center ${
-                      prog.isInstalled
-                        ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300'
-                        : 'bg-cyan-950 text-cyan-400 border border-cyan-800'
-                    }`}
+                    className={prog.isInstalled ? 'ui-btn subtle min-h-[36px] text-xs' : 'ui-btn info min-h-[36px] text-xs'}
                   >
                     {prog.isInstalled ? (lang === 'ru' ? 'Извлечь' : 'Uninstall') : (lang === 'ru' ? 'Установить в деку' : 'Install to Deck')}
                   </button>
 
-                  {prog.category === 'Attacker' || prog.category === 'Black ICE' ? (
+                  {(prog.category === 'Attacker' || prog.category === 'Black ICE') && (
                     <button
+                      type="button"
                       disabled={!ownsDeck || !interfaceRank || !prog.isInstalled || (prog.category !== 'Attacker' && !prog.isActive)}
                       onClick={() => onRollProgramAttack(prog)}
-                      className="px-3 py-1.5 min-h-[34px] sm:min-h-[28px] bg-red-900/60 hover:bg-red-800 border border-red-700 text-white rounded text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm"
+                      className="ui-btn primary min-h-[36px] text-xs"
                     >
-                      <Flame size={12} />
-                      {lang === 'ru' ? 'Атака' : 'Attack'} (ATK +{prog.atkBonus}){prog.category === 'Attacker' ? ' · 1 NET Action' : ''}
+                      <Flame size={13} />
+                      {lang === 'ru' ? 'Атака' : 'Attack'} (ATK +{prog.atkBonus}){prog.category === 'Attacker' ? ' · 1 NET' : ''}
                     </button>
-                  ) : null}
+                  )}
                 </div>
               </div>
             );
@@ -496,112 +407,68 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
       {/* Add Program Modal */}
       {showAddProgram && (
         <Modal label={lang === 'ru' ? 'Программы' : 'Programs'} onClose={() => setShowAddProgram(false)}>
-          <div className="bg-zinc-900 border-2 border-cyan-500 w-full max-w-md rounded-lg shadow-2xl p-4 space-y-4 max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 className="font-orbitron font-bold text-cyan-400 text-sm uppercase">
-                {t.addProgram}
-              </h3>
-              <button
-                onClick={() => setShowAddProgram(false)}
-                className="text-zinc-400 hover:text-white"
-              >
-                ✕
+          <div className="ui-modal-shell" style={{ width: 'min(100%, 480px)' }}>
+            <div className="ui-modal-head">
+              <h3><Cpu size={18} />{t.addProgram}</h3>
+              <button type="button" aria-label={lang === 'ru' ? 'Закрыть' : 'Close'} onClick={() => setShowAddProgram(false)} className="ui-btn icon-btn">
+                <X size={18} />
               </button>
             </div>
-
-            {/* Presets */}
-            <div>
-              <label htmlFor="net-preset" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                {lang === 'ru' ? 'Шаблон программы' : 'Program Template'}
-              </label>
-              <select id="net-preset"
-                onChange={(e) => {
-                  const preset = PRESET_PROGRAMS.find((p) => p.name === e.target.value);
-                  if (preset) {
-                    setNewProg({ ...newProg, ...preset });
-                  }
-                }}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 text-xs"
-              >
-                <option value="">{lang === 'ru' ? 'Выберите программу...' : 'Select program...'}</option>
-                {PRESET_PROGRAMS.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name} ({p.category} - {p.effect})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label htmlFor="net-name" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Название' : 'Name'}</label>
-                <input id="net-name"
-                  type="text"
-                  value={newProg.name}
-                  onChange={(e) => setNewProg({ ...newProg, name: e.target.value })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-xs text-zinc-100"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="net-category" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Класс' : 'Class'}</label>
-                <select id="net-category"
-                  value={newProg.category}
-                  onChange={(e) => setNewProg({ ...newProg, category: e.target.value as ProgramCategory })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100"
+            <div className="ui-modal-body">
+              <div className="ui-field">
+                <label htmlFor="net-preset">{lang === 'ru' ? 'Шаблон программы' : 'Program Template'}</label>
+                <select id="net-preset"
+                  onChange={(e) => {
+                    const preset = PRESET_PROGRAMS.find((p) => p.name === e.target.value);
+                    if (preset) setNewProg({ ...newProg, ...preset });
+                  }}
                 >
-                  <option value="Booster">Booster</option>
-                  <option value="Defender">Defender</option>
-                  <option value="Attacker">Attacker</option>
-                  <option value="Black ICE">Black ICE</option>
+                  <option value="">{lang === 'ru' ? 'Выберите программу...' : 'Select program...'}</option>
+                  {PRESET_PROGRAMS.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.category} — {p.effect})
+                    </option>
+                  ))}
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="net-atk" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Бонус атаки (ATK)' : 'Attack Bonus (ATK)'}</label>
-                <input id="net-atk"
-                  type="number"
-                  value={newProg.atkBonus}
-                  onChange={(e) => setNewProg({ ...newProg, atkBonus: parseInt(e.target.value, 10) || 0 })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-xs text-zinc-100"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="ui-field">
+                  <label htmlFor="net-name">{lang === 'ru' ? 'Название' : 'Name'}</label>
+                  <input id="net-name" type="text" value={newProg.name} onChange={(e) => setNewProg({ ...newProg, name: e.target.value })} />
+                </div>
+
+                <div className="ui-field">
+                  <label htmlFor="net-category">{lang === 'ru' ? 'Класс' : 'Class'}</label>
+                  <select id="net-category" value={newProg.category} onChange={(e) => setNewProg({ ...newProg, category: e.target.value as ProgramCategory })}>
+                    <option value="Booster">Booster</option>
+                    <option value="Defender">Defender</option>
+                    <option value="Attacker">Attacker</option>
+                    <option value="Black ICE">Black ICE</option>
+                  </select>
+                </div>
+
+                <div className="ui-field">
+                  <label htmlFor="net-atk">{lang === 'ru' ? 'Бонус атаки (ATK)' : 'Attack Bonus (ATK)'}</label>
+                  <input id="net-atk" type="number" value={newProg.atkBonus} onChange={(e) => setNewProg({ ...newProg, atkBonus: parseInt(e.target.value, 10) || 0 })} />
+                </div>
+
+                <div className="ui-field">
+                  <label htmlFor="net-rez">{lang === 'ru' ? 'REZ (Прочность)' : 'REZ (HP)'}</label>
+                  <input id="net-rez" type="number" value={newProg.rezMax} onChange={(e) => setNewProg({ ...newProg, rezMax: parseInt(e.target.value, 10) || 7 })} />
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="net-rez" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'REZ (Прочность)' : 'REZ (HP)'}</label>
-                <input id="net-rez"
-                  type="number"
-                  value={newProg.rezMax}
-                  onChange={(e) => setNewProg({ ...newProg, rezMax: parseInt(e.target.value, 10) || 7 })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-xs text-zinc-100"
-                />
+              <div className="ui-field">
+                <label htmlFor="net-effect">{lang === 'ru' ? 'Эффект' : 'Effect'}</label>
+                <input id="net-effect" type="text" value={newProg.effect} onChange={(e) => setNewProg({ ...newProg, effect: e.target.value })} />
               </div>
-            </div>
 
-            <div>
-              <label htmlFor="net-effect" className="text-[11px] text-zinc-400 uppercase block mb-1">{lang === 'ru' ? 'Эффект' : 'Effect'}</label>
-              <input id="net-effect"
-                type="text"
-                value={newProg.effect}
-                onChange={(e) => setNewProg({ ...newProg, effect: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-xs text-zinc-100"
-              />
+              {catalog.notice}
             </div>
-
-            {catalog.notice}
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setShowAddProgram(false)}
-                className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs rounded"
-              >
-                {lang === 'ru' ? 'Закрыть' : 'Close'}
-              </button>
-              <button
-                onClick={handleAddProgram}
-                className="px-4 py-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs uppercase rounded"
-              >
-                {lang === 'ru' ? 'Добавить' : 'Add'}
-              </button>
+            <div className="ui-modal-foot">
+              <button type="button" onClick={() => setShowAddProgram(false)} className="ui-btn">{lang === 'ru' ? 'Закрыть' : 'Close'}</button>
+              <button type="button" onClick={handleAddProgram} className="ui-btn primary">{lang === 'ru' ? 'Добавить' : 'Add'}</button>
             </div>
           </div>
         </Modal>

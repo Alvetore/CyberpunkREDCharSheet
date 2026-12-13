@@ -1,4 +1,5 @@
 import { Modal } from './Modal';
+import { ConfirmModal } from './ConfirmModal';
 import React, { useState } from 'react';
 import { Character, StatKey, RoleType, Skill, Weapon, CyberwareItem } from '../types/character';
 import { roleName } from '../locales/roles';
@@ -131,6 +132,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
   const [locked,setLocked]=useState<string[]>(draft?.locked??[]);
   const [currentStep, setCurrentStep] = useState<number>(draft?.currentStep??1);
   const [creationError, setCreationError] = useState('');
+  const [confirmRestart, setConfirmRestart] = useState(false);
   const [culturalLanguage, setCulturalLanguage] = useState(draft?.culturalLanguage??'English');
   const [clothingName, setClothingName] = useState(draft?.clothingName??'');
   const [clothingCost, setClothingCost] = useState(draft?.clothingCost??0);
@@ -518,10 +520,10 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           <span>{method==='pointbuy'?budgetRemaining:rolePackage.equipment.pocketCashEb} eb</span>
         </div>
         <div ref={content} className="wizard-content space-y-4">
-          {draftError && <p role="alert" className="text-amber-500">{ru?'Черновик не сохранён. Проверьте другую вкладку или начните заново.':'Draft not saved. Check other tabs or restart.'}</p>}
-          {creationError && <p role="alert" className="text-red-400 p-2">{creationError}</p>}
-          {issues.length>0&&<div className="flex gap-2 flex-wrap text-sm">
-            {issues.map(i=><button key={i.text} className="border border-amber-600 text-amber-500 rounded p-2" onClick={()=>{setCurrentStep(i.step);content.current?.scrollTo(0,0);}}>→ {i.step} · {i.text}</button>)}
+          {draftError && <p role="alert" className="ui-alert warning">{ru?'Черновик не сохранён. Проверьте другую вкладку или начните заново.':'Draft not saved. Check other tabs or restart.'}</p>}
+          {creationError && <p role="alert" className="ui-alert">{creationError}</p>}
+          {issues.length>0&&<div className="flex gap-2 flex-wrap text-xs">
+            {issues.map(i=><button type="button" key={i.text} className="ui-btn money min-h-[34px] text-xs" onClick={()=>{setCurrentStep(i.step);content.current?.scrollTo(0,0);}}>→ {i.step} · {i.text}</button>)}
           </div>}
           {currentStep === 1 && <MethodStep {...common} {...{
             name, setName, handle, setHandle, culturalLanguage, setCulturalLanguage,
@@ -549,7 +551,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           </div>}
           <div className="wizard-draft">
             <span>{draftError ? (ru?'Ошибка сохранения':'Save failed') : draft ? (ru?'Черновик восстановлен':'Draft resumed') : (ru?'Автосохранение':'Autosave')}</span>
-            {onRestart&&<button className="underline" onClick={()=>{if(confirm(ru?'Удалить черновик и начать заново?':'Discard draft and start over?')){discard();onRestart();}}}>{ru?'Заново':'Restart'}</button>}
+            {onRestart&&<button type="button" className="underline" onClick={()=>setConfirmRestart(true)}>{ru?'Заново':'Restart'}</button>}
           </div>
         </div>
         <div className="wizard-footer">
@@ -564,6 +566,17 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           </button>}
         </div>
       </section>
+      {confirmRestart && (
+        <ConfirmModal
+          title={ru ? 'Начать заново' : 'Restart wizard'}
+          message={ru ? 'Удалить текущий черновик конструктора и начать заново?' : 'Discard draft and start over?'}
+          confirmLabel={ru ? 'Начать заново' : 'Restart'}
+          cancelLabel={ru ? 'Отмена' : 'Cancel'}
+          danger
+          onClose={() => setConfirmRestart(false)}
+          onConfirm={() => { setConfirmRestart(false); discard(); onRestart?.(); }}
+        />
+      )}
     </Modal>
   );
 };
@@ -621,22 +634,23 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
       {method !== 'pointbuy' ? (
         /* Streetrat / Edgerunner: 1d10 Role Stat Table */
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+          <div className="ui-inset flex flex-wrap items-center justify-between gap-2.5">
             <div>
-              <span className="text-xs font-semibold text-yellow-400 uppercase block">
-                {lang === 'ru' ? `Официальная таблица характеристик роли ${roleName(role,lang)} (CPR Core Book)` : `Official stat table for ${roleName(role,lang)} (CPR Core Book)`}
+              <span className="text-sm font-semibold text-[var(--ui-text)] block">
+                {lang === 'ru' ? `Таблица характеристик роли ${roleName(role,lang)} (CPR Core Book)` : `Official stat table for ${roleName(role,lang)} (CPR Core Book)`}
               </span>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-xs text-[var(--ui-muted)]">
                 {lang === 'ru' ? (method === 'edgerunner' ? 'Отдельный бросок 1d10 на каждую характеристику.' : 'Бросьте 1d10 или выберите строку вручную.') : (method === 'edgerunner' ? 'Roll 1d10 separately for every STAT.' : 'Roll 1d10 or click a row manually.')}
               </span>
             </div>
 
             <button
+              type="button"
               onClick={handleRollRoleStat}
-              className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded flex items-center gap-2 shadow-md shadow-red-950 transition"
+              className="ui-btn primary text-xs"
             >
               <Dices size={16} />
-              {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'}
+              {lang === 'ru' ? 'Бросить 1d10' : 'ROLL 1D10'}
               {method === 'edgerunner' ? ' × 10' : rolledD10Value ? (lang === 'ru' ? ` (Выпало: ${rolledD10Value})` : ` (Rolled: ${rolledD10Value})`) : ''}
             </button>
           </div>
@@ -644,9 +658,9 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
           {method === 'edgerunner' ? (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center" aria-live="polite">
               {STAT_KEYS.map((key, index) => (
-                <div key={key} className="rounded border border-zinc-800 p-2">
-                  <strong>{key} {stats[key]}</strong>
-                  {statRolls.length > 0 && <div className="text-xs text-yellow-400">1d10 → {statRolls[index]}</div>}
+                <div key={key} className="ui-inset p-2.5">
+                  <strong className="font-mono text-sm text-[var(--ui-text)]">{key} {stats[key]}</strong>
+                  {statRolls.length > 0 && <div className="text-xs font-mono text-[var(--ui-money)]">1d10 → {statRolls[index]}</div>}
                 </div>
               ))}
             </div>
@@ -660,24 +674,21 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
                   setRolledStatIndex(idx);
                   setStats({ ...opt.stats });
                 }}
-                className={`w-full p-2.5 rounded-lg border cursor-pointer text-xs transition flex flex-wrap items-center justify-between gap-2 ${
-                  rolledStatIndex === idx
-                    ? 'bg-red-950/40 border-red-500 ring-1 ring-red-500'
-                    : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
-                }`}
+                className="ui-inset w-full cursor-pointer text-xs transition flex flex-wrap items-center justify-between gap-2 text-left"
+                style={rolledStatIndex === idx ? { background: 'var(--ui-tint-danger)', borderColor: 'var(--ui-accent)' } : undefined}
               >
-                <div className="flex items-center gap-2 min-w-[70px]">
-                  <span className="font-orbitron font-bold text-yellow-400">
+                <div className="flex items-center gap-2 min-w-[64px]">
+                  <span className="font-mono font-bold text-[var(--ui-money)]">
                     [{opt.rollRange}]
                   </span>
-                  {rolledStatIndex === idx && <Check size={14} className="text-emerald-400" />}
+                  {rolledStatIndex === idx && <Check size={14} className="text-[var(--ui-ok)]" />}
                 </div>
 
                 <div className="flex flex-wrap gap-2 font-mono">
                   {STAT_KEYS.map((k) => (
-                    <span key={k} className="text-zinc-300">
-                      <span className="text-zinc-500 text-[10px]">{k}:</span>{' '}
-                      <strong className={opt.stats[k] >= 7 ? 'text-yellow-400' : 'text-white'}>
+                    <span key={k} className="text-[var(--ui-muted)]">
+                      <span className="text-[10px]">{k}:</span>{' '}
+                      <strong className={opt.stats[k] >= 7 ? 'text-[var(--ui-money)]' : 'text-[var(--ui-text)]'}>
                         {opt.stats[k]}
                       </strong>
                     </span>
@@ -690,25 +701,15 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
       ) : (
         /* Point-Buy: 62 Points Allocation */
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-            <div>
-              <span className="text-xs font-semibold text-zinc-400 uppercase block">
-                {lang === 'ru' ? 'Point-Buy: 62 очка характеристик (Диапазон: 2 - 8)' : 'Point-Buy: 62 Stat Points (Range: 2 - 8)'}
-              </span>
-            </div>
+          <div className="ui-inset flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-[var(--ui-text)]">
+              {lang === 'ru' ? 'Point-Buy: 62 очка характеристик (диапазон 2–8)' : 'Point-Buy: 62 Stat Points (range 2–8)'}
+            </span>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-semibold text-zinc-400">
+              <span className="text-xs text-[var(--ui-muted)]">
                 {lang === 'ru' ? 'Осталось:' : 'Remaining:'}
               </span>
-              <span
-                className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
-                  statsRemaining === 0
-                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                    : statsRemaining < 0
-                    ? 'bg-red-950 text-red-400 border border-red-800'
-                    : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
-                }`}
-              >
+              <span className={`ui-badge font-mono text-base px-2.5 py-1 ${statsRemaining === 0 ? 'success' : statsRemaining < 0 ? 'danger' : 'money'}`}>
                 {statsRemaining}
               </span>
             </div>
@@ -716,24 +717,26 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {STAT_KEYS.map((k) => (
-              <div key={k} className="bg-zinc-950 border border-zinc-800 rounded p-2.5 text-center flex flex-col justify-between">
+              <div key={k} className="ui-inset text-center flex flex-col justify-between gap-1.5">
                 <div>
-                  <span className="font-orbitron font-black text-base text-red-500 block">{k}</span>
-                  <span className="text-[10px] text-zinc-400 block truncate">{t[k]}</span>
+                  <span className="font-orbitron font-bold text-sm text-[var(--ui-accent)] block">{k}</span>
+                  <span className="text-[11px] text-[var(--ui-muted)] block truncate">{t[k]}</span>
                 </div>
-                <div className="font-orbitron font-black text-2xl text-white my-1.5">{stats[k]}</div>
-                <div className="flex items-center justify-center gap-2 pt-1 border-t border-zinc-900">
+                <div className="font-orbitron font-bold text-2xl text-[var(--ui-text)] my-1">{stats[k]}</div>
+                <div className="flex items-center justify-center gap-2 pt-1.5 border-t border-[var(--ui-line)]">
                   <button
+                    type="button"
                     aria-label={k + ' -1'} onClick={() => handleStatAdjust(k, -1)}
                     disabled={stats[k] <= 2}
-                    className="min-w-[44px] min-h-[44px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
+                    className="ui-btn subtle min-w-[40px] min-h-[40px] px-0 font-bold"
                   >
                     -
                   </button>
                   <button
+                    type="button"
                     aria-label={k + ' +1'} onClick={() => handleStatAdjust(k, 1)}
                     disabled={stats[k] >= 8 || statsRemaining <= 0}
-                    className="min-w-[44px] min-h-[44px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 rounded font-bold text-sm flex items-center justify-center transition"
+                    className="ui-btn subtle min-w-[40px] min-h-[40px] px-0 font-bold"
                   >
                     +
                   </button>
@@ -745,24 +748,24 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
       )}
 
       {/* Derived Preview */}
-      <div className="grid grid-cols-3 gap-2 text-center text-xs bg-zinc-950 p-2.5 rounded border border-zinc-800">
+      <div className="grid grid-cols-3 gap-2 text-center text-xs ui-inset">
         <div>
-          <span className="text-zinc-500 text-[10px] uppercase block">
-            {lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}
+          <span className="text-[var(--ui-muted)] text-[11px] block">
+            {lang === 'ru' ? 'Здоровье (HP)' : 'Hit Points (HP)'}
           </span>
-          <span className="font-orbitron font-bold text-base text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
+          <span className="font-orbitron font-bold text-base text-[var(--ui-danger)]">{hpMax} HP</span>
         </div>
         <div>
-          <span className="text-zinc-500 text-[10px] uppercase block">
+          <span className="text-[var(--ui-muted)] text-[11px] block">
             {lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}
           </span>
-          <span className="font-orbitron font-bold text-base text-cyan-400">{baseHumanity} / {stats.EMP}</span>
+          <span className="font-orbitron font-bold text-base text-[var(--ui-info)]">{baseHumanity} / {stats.EMP}</span>
         </div>
         <div>
-          <span className="text-zinc-500 text-[10px] uppercase block">
-            {lang === 'ru' ? 'Спасбросок (ТЕЛО)' : 'Death Save (BODY)'}
+          <span className="text-[var(--ui-muted)] text-[11px] block">
+            {lang === 'ru' ? 'Спасбросок (BODY)' : 'Death Save (BODY)'}
           </span>
-          <span className="font-orbitron font-bold text-base text-yellow-400">{stats.BODY}</span>
+          <span className="font-orbitron font-bold text-base text-[var(--ui-money)]">{stats.BODY}</span>
         </div>
       </div>
     </div>
@@ -777,34 +780,26 @@ export function SkillStep({ lang, method, role, stats, skills, skillsRemaining, 
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+      <div className="ui-inset flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="text-xs font-semibold text-zinc-400 uppercase block">
+          <span className="text-sm font-semibold text-[var(--ui-text)] block">
             {method === 'streetrat'
               ? (lang === 'ru' ? `Готовый пакет навыков роли ${roleName(role,lang)} (86 очков распределено)` : `Preset skill package for ${role} (86 pts allocated)`)
               : method === 'edgerunner'
               ? (lang === 'ru' ? `Карьерные навыки роли ${roleName(role,lang)} + распределение свободных очков` : `Career skills for ${role} + customizable points`)
               : (lang === 'ru' ? 'Полное распределение 86 очков навыков' : 'Full allocation of 86 skill points')}
           </span>
-          <span className="text-[11px] text-zinc-500">
-            {lang === 'ru' ? 'Максимальный ранг: 6. Навыки (x2) стоят 2 очка.' : 'Max starting rank: 6. Skills (x2) cost 2 points per rank.'}
+          <span className="text-xs text-[var(--ui-muted)]">
+            {lang === 'ru' ? 'Максимальный ранг: 6. Навыки (×2) стоят 2 очка.' : 'Max starting rank: 6. Skills (×2) cost 2 points per rank.'}
           </span>
         </div>
 
         {method !== 'streetrat' && (
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs uppercase font-semibold text-zinc-400">
-              {lang === 'ru' ? 'Осталось очков:' : 'Points Remaining:'}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-[var(--ui-muted)]">
+              {lang === 'ru' ? 'Осталось очков:' : 'Points remaining:'}
             </span>
-            <span
-              className={`font-orbitron font-black text-xl px-2.5 py-0.5 rounded ${
-                skillsRemaining === 0
-                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                  : skillsRemaining < 0
-                  ? 'bg-red-950 text-red-400 border border-red-800'
-                  : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
-              }`}
-            >
+            <span className={`ui-badge font-mono text-base px-2.5 py-1 ${skillsRemaining === 0 ? 'success' : skillsRemaining < 0 ? 'danger' : 'money'}`}>
               {skillsRemaining}
             </span>
           </div>
@@ -820,47 +815,49 @@ export function SkillStep({ lang, method, role, stats, skills, skillsRemaining, 
           return (
             <div
               key={s.id} data-skill={s.id}
-              className="bg-zinc-950 border border-zinc-800 rounded p-2 flex items-center justify-between text-xs"
+              className="ui-inset py-2 px-3 flex items-center justify-between gap-2 text-xs"
             >
-              <div className="min-w-0 flex-1 mr-2">
-                <div className="flex items-center gap-1">
-                  <span className="font-semibold text-zinc-200 truncate">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-[var(--ui-text)] truncate">
                     {lang === 'ru' ? s.nameRu : s.nameEn}
                   </span>
                   {s.multiplier === 2 && (
                     <span
-                      className="text-[9px] bg-red-950 text-red-400 border border-red-800 px-1 rounded font-bold cursor-help"
+                      className="ui-badge danger text-[10px] py-0 px-1.5 cursor-help"
                       title={lang === 'ru' ? 'Сложный навык: стоит 2 очка за каждый ранг при генерации' : 'Difficult skill: costs 2 points per rank during creation'}
                     >
-                      x2 ({lang === 'ru' ? '2 очка' : '2 pts'})
+                      ×2
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] text-zinc-500 font-mono">
-                  {s.stat} ({statVal}) • {lang === 'ru' ? 'Итог:' : 'Total:'} {totalBase}
+                <span className="text-[11px] text-[var(--ui-muted)] font-mono">
+                  {s.stat} ({statVal}) · {lang === 'ru' ? 'База' : 'Base'} {totalBase}
                 </span>
               </div>
 
               {method === 'streetrat' ? (
-                <span className="font-orbitron font-bold text-xs text-yellow-400 bg-zinc-900 px-2 py-0.5 rounded">
+                <span className="ui-badge money font-mono">
                   {lang === 'ru' ? 'Ур.' : 'Lvl'} {s.level}
                 </span>
               ) : (
-                <div className="flex items-center gap-1.5 bg-zinc-900 px-1.5 py-1 rounded border border-zinc-800">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     aria-label={(lang==='ru'?s.nameRu:s.nameEn) + ' -1'} onClick={() => handleSkillLevelAdjust(s.id, -1)}
                     disabled={s.level <= (BASIC_SKILL_IDS.includes(s.id) || method === 'edgerunner' ? 2 : 0)}
-                    className="min-w-[44px] min-h-[44px] text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
+                    className="ui-btn subtle min-w-[38px] min-h-[38px] px-0 font-bold"
                   >
                     -
                   </button>
-                  <span data-level={s.level} className="font-orbitron font-bold text-xs text-white min-w-[20px] text-center">
+                  <span data-level={s.level} className="font-mono font-bold text-sm text-[var(--ui-text)] min-w-[22px] text-center">
                     {s.level}
                   </span>
                   <button
+                    type="button"
                     aria-label={(lang==='ru'?s.nameRu:s.nameEn) + ' +1'} onClick={() => handleSkillLevelAdjust(s.id, 1)}
                     disabled={s.level >= 6 || skillsRemaining < s.multiplier}
-                    className="min-w-[44px] min-h-[44px] text-center font-bold text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 disabled:opacity-20 rounded flex items-center justify-center transition"
+                    className="ui-btn subtle min-w-[38px] min-h-[38px] px-0 font-bold"
                   >
                     +
                   </button>
@@ -888,11 +885,11 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
       {method !== 'pointbuy' ? (
         /* Streetrat & Edgerunner: Preset Role Equipment Package */
         <div className="space-y-3">
-          <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-            <span className="text-xs font-semibold text-yellow-400 uppercase block">
-              {lang === 'ru' ? `Классовый стартовый набор экипировки роли ${roleName(role,lang)} (CPR Core Book)` : `Class starting gear package for ${roleName(role,lang)} (CPR Core Book)`}
+          <div className="ui-inset space-y-1">
+            <span className="text-sm font-semibold text-[var(--ui-text)] block">
+              {lang === 'ru' ? `Классовый стартовый набор роли ${roleName(role,lang)} (CPR Core Book)` : `Class starting gear package for ${roleName(role,lang)} (CPR Core Book)`}
             </span>
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-xs text-[var(--ui-muted)]">
               {lang === 'ru'
                 ? `Включает оружие, броню, импланты и карманные деньги (${rolePackage.equipment.pocketCashEb} eb).`
                 : `Includes weapons, armor, cyberware and pocket cash (${rolePackage.equipment.pocketCashEb} eb).`}
@@ -900,47 +897,47 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
           </div>
 
           {/* Weapons Package */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-            <span className="text-xs font-orbitron font-bold text-red-400 uppercase block">
-              {lang === 'ru' ? 'Оружие:' : 'Weapons:'}
+          <div className="ui-inset space-y-2">
+            <span className="text-xs font-semibold text-[var(--ui-danger)] block">
+              {lang === 'ru' ? 'Оружие' : 'Weapons'}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {rolePackage.equipment.weapons.map((w, i) => (
-                <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                  <div className="font-bold text-white">{w.name}</div>
-                  <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof} • {lang === 'ru' ? 'Магазин:' : 'Mag:'} {w.mag}</div>
+                <div key={i} className="ui-panel p-2.5">
+                  <div className="font-semibold text-[var(--ui-text)]">{w.name}</div>
+                  <div className="text-[11px] font-mono text-[var(--ui-muted)]">{w.damage} · ROF {w.rof} · {lang === 'ru' ? 'Маг:' : 'Mag:'} {w.mag}</div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Armor Package */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-            <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block">
-              {lang === 'ru' ? 'Броня:' : 'Armor:'}
+          <div className="ui-inset space-y-2">
+            <span className="text-xs font-semibold text-[var(--ui-money)] block">
+              {lang === 'ru' ? 'Броня' : 'Armor'}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                <div className="font-bold text-white">{rolePackage.equipment.armor.head.name}</div>
-                <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Голова' : 'Head'} • SP {rolePackage.equipment.armor.head.sp}</div>
+              <div className="ui-panel p-2.5">
+                <div className="font-semibold text-[var(--ui-text)]">{rolePackage.equipment.armor.head.name}</div>
+                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Голова' : 'Head'} · SP {rolePackage.equipment.armor.head.sp}</div>
               </div>
-              <div className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                <div className="font-bold text-white">{rolePackage.equipment.armor.body.name}</div>
-                <div className="text-[10px] text-zinc-400">{lang === 'ru' ? 'Тело' : 'Body'} • SP {rolePackage.equipment.armor.body.sp}</div>
+              <div className="ui-panel p-2.5">
+                <div className="font-semibold text-[var(--ui-text)]">{rolePackage.equipment.armor.body.name}</div>
+                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Тело' : 'Body'} · SP {rolePackage.equipment.armor.body.sp}</div>
               </div>
             </div>
           </div>
 
           {/* Cyberware Package */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-            <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block">
-              {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (-{totalHL} HL):
+          <div className="ui-inset space-y-2">
+            <span className="text-xs font-semibold text-[var(--ui-info)] block">
+              {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (-{totalHL} HL)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {rolePackage.equipment.cyberware.map((c, i) => (
-                <div key={i} className="p-2 bg-zinc-900 rounded border border-zinc-800">
-                  <div className="font-bold text-white">{c.name}</div>
-                  <div className="text-[10px] text-zinc-400">{c.desc} • {c.hl} HL</div>
+                <div key={i} className="ui-panel p-2.5">
+                  <div className="font-semibold text-[var(--ui-text)]">{c.name}</div>
+                  <div className="text-[11px] text-[var(--ui-muted)]">{c.desc} · <span className="font-mono">{c.hl} HL</span></div>
                 </div>
               ))}
             </div>
@@ -949,41 +946,47 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
       ) : (
         /* Point-Buy Shop */
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-lg border border-zinc-800">
-            <div>
-              <span className="text-xs font-semibold text-zinc-400 uppercase block">
-                {lang === 'ru' ? 'Стартовый бюджет: 2,550 eb' : 'Starting budget: 2,550 eb'}
-              </span>
-            </div>
+          <div className="ui-inset flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-[var(--ui-text)]">
+              {lang === 'ru' ? 'Стартовый бюджет: 2 550 eb' : 'Starting budget: 2,550 eb'}
+            </span>
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <span className="text-[10px] text-zinc-400 block uppercase">
-                  {lang === 'ru' ? 'Потеря Человечности:' : 'Humanity Loss:'}
+                <span className="text-[11px] text-[var(--ui-muted)] block">
+                  {lang === 'ru' ? 'Потеря Человечности' : 'Humanity loss'}
                 </span>
-                <span className="font-orbitron font-bold text-sm text-red-400">-{totalHL} HL</span>
+                <span className="font-mono font-bold text-sm text-[var(--ui-danger)]">-{totalHL} HL</span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] text-zinc-400 block uppercase">
-                  {lang === 'ru' ? 'Остаток бюджета:' : 'Remaining Budget:'}
+                <span className="text-[11px] text-[var(--ui-muted)] block">
+                  {lang === 'ru' ? 'Остаток бюджета' : 'Remaining budget'}
                 </span>
-                <span className={`font-orbitron font-black text-xl ${budgetRemaining >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className={`font-orbitron font-bold text-lg ${budgetRemaining >= 0 ? 'text-[var(--ui-ok)]' : 'text-[var(--ui-danger)]'}`}>
                   {budgetRemaining} eb
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-zinc-950 p-3 rounded border border-zinc-800 space-y-2 text-xs">
-            <p>{lang === 'ru' ? 'Дополнительно 800 eb только на одежду / Fashionware. Введите комплект одежды и его стоимость. Неиспользованный остаток сгорает. Fashionware можно выбрать ниже; его стоимость сначала списывается из этого лимита.' : 'Extra 800 eb for clothing / Fashionware only. Enter a clothing set and its cost. Unspent allowance is lost. Fashionware below uses this allowance first.'}</p>
-            <label>{lang === 'ru' ? 'Комплект одежды' : 'Clothing set'} <input aria-label="Clothing set" value={clothingName} onChange={event => setClothingName(event.target.value)} className="bg-zinc-900 border border-zinc-700" /></label>
-            <label className="ml-2">eb <input aria-label="Clothing cost" type="number" min="0" max="800" value={clothingCost} onChange={event => setClothingCost(Number(event.target.value))} className="w-20 bg-zinc-900 border border-zinc-700" /></label>
+          <div className="ui-inset space-y-2.5 text-xs">
+            <p className="text-[var(--ui-muted)] leading-relaxed">{lang === 'ru' ? 'Дополнительно 800 eb только на одежду / Fashionware. Введите комплект одежды и его стоимость. Неиспользованный остаток сгорает. Fashionware можно выбрать ниже; его стоимость сначала списывается из этого лимита.' : 'Extra 800 eb for clothing / Fashionware only. Enter a clothing set and its cost. Unspent allowance is lost. Fashionware below uses this allowance first.'}</p>
+            <div className="flex flex-wrap gap-3">
+              <label className="ui-field flex-1 min-w-[200px]">
+                <span>{lang === 'ru' ? 'Комплект одежды' : 'Clothing set'}</span>
+                <input aria-label="Clothing set" value={clothingName} onChange={event => setClothingName(event.target.value)} />
+              </label>
+              <label className="ui-field w-28">
+                <span>eb</span>
+                <input aria-label="Clothing cost" type="number" min="0" max="800" value={clothingCost} onChange={event => setClothingCost(Number(event.target.value))} className="font-mono" />
+              </label>
+            </div>
           </div>
 
           {/* Weapons */}
-          <div>
-            <span className="text-xs font-orbitron font-bold text-red-400 uppercase block mb-1">
+          <div className="space-y-1.5">
+            <h4 className="text-xs font-semibold text-[var(--ui-danger)]">
               1. {lang === 'ru' ? 'Оружие' : 'Weapons'}
-            </span>
+            </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
               {SHOP_WEAPONS.map((w) => {
                 const isSelected = selectedWeapons.some((sw) => sw.name === w.name);
@@ -994,15 +997,14 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
                       sfx.playClick();
                       setSelectedWeapons(isSelected ? selectedWeapons.filter((sw) => sw.name !== w.name) : [...selectedWeapons, w]);
                     }}
-                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                      isSelected ? 'bg-red-950/40 border-red-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                    }`}
+                    className="ui-inset text-left cursor-pointer text-xs transition flex justify-between items-center gap-2"
+                    style={isSelected ? { background: 'var(--ui-tint-danger)', borderColor: 'var(--ui-accent)' } : undefined}
                   >
                     <div>
-                      <div className="font-bold">{w.name}</div>
-                      <div className="text-[10px] text-zinc-400">{w.damage} • ROF {w.rof}</div>
+                      <div className="font-semibold text-[var(--ui-text)]">{w.name}</div>
+                      <div className="text-[11px] font-mono text-[var(--ui-muted)]">{w.damage} · ROF {w.rof}</div>
                     </div>
-                    <span className="font-mono font-bold text-emerald-400">{w.cost} eb</span>
+                    <span className="font-mono font-bold text-[var(--ui-ok)] shrink-0">{w.cost} eb</span>
                   </button>
                 );
               })}
@@ -1010,10 +1012,10 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
           </div>
 
           {/* Armor */}
-          <div>
-            <span className="text-xs font-orbitron font-bold text-yellow-400 uppercase block mb-1">
+          <div className="space-y-1.5">
+            <h4 className="text-xs font-semibold text-[var(--ui-money)]">
               2. {lang === 'ru' ? 'Броня' : 'Armor'}
-            </span>
+            </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
               {SHOP_ARMOR.map((a) => {
                 const isSelected = selectedArmor.some((sa) => sa.nameRu === a.nameRu);
@@ -1024,15 +1026,14 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
                       sfx.playClick();
                       setSelectedArmor(isSelected ? selectedArmor.filter((sa) => sa.nameRu !== a.nameRu) : [...selectedArmor.filter(sa => sa.loc !== a.loc), a]);
                     }}
-                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                      isSelected ? 'bg-yellow-950/40 border-yellow-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                    }`}
+                    className="ui-inset text-left cursor-pointer text-xs transition flex justify-between items-center gap-2"
+                    style={isSelected ? { background: 'var(--ui-tint-money)', borderColor: 'var(--ui-border-money)' } : undefined}
                   >
                     <div>
-                      <div className="font-bold">{lang === 'ru' ? a.nameRu : a.nameEn}</div>
-                      <div className="text-[10px] text-zinc-400">SP {a.sp}</div>
+                      <div className="font-semibold text-[var(--ui-text)]">{lang === 'ru' ? a.nameRu : a.nameEn}</div>
+                      <div className="text-[11px] font-mono text-[var(--ui-muted)]">SP {a.sp}</div>
                     </div>
-                    <span className="font-mono font-bold text-emerald-400">{a.cost} eb</span>
+                    <span className="font-mono font-bold text-[var(--ui-ok)] shrink-0">{a.cost} eb</span>
                   </button>
                 );
               })}
@@ -1040,10 +1041,10 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
           </div>
 
           {/* Cyberware */}
-          <div>
-            <span className="text-xs font-orbitron font-bold text-cyan-400 uppercase block mb-1">
+          <div className="space-y-1.5">
+            <h4 className="text-xs font-semibold text-[var(--ui-info)]">
               3. {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'}
-            </span>
+            </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SHOP_CYBERWARE.map((c) => {
                 const isSelected = selectedCyberware.some((sc) => sc.nameRu === c.nameRu);
@@ -1054,15 +1055,14 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
                       sfx.playClick();
                       setSelectedCyberware(isSelected ? selectedCyberware.filter((sc) => sc.nameRu !== c.nameRu) : [...selectedCyberware, c]);
                     }}
-                    className={`p-2.5 rounded border cursor-pointer text-xs transition flex justify-between items-center ${
-                      isSelected ? 'bg-cyan-950/40 border-cyan-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                    }`}
+                    className="ui-inset text-left cursor-pointer text-xs transition flex justify-between items-center gap-2"
+                    style={isSelected ? { background: 'var(--ui-tint-info)', borderColor: 'var(--ui-border-info)' } : undefined}
                   >
                     <div>
-                      <div className="font-bold">{lang === 'ru' ? c.nameRu : c.nameEn}</div>
-                      <div className="text-[10px] text-zinc-400">{lang === 'ru' ? c.descRu : c.descEn} • {c.hl} HL</div>
+                      <div className="font-semibold text-[var(--ui-text)]">{lang === 'ru' ? c.nameRu : c.nameEn}</div>
+                      <div className="text-[11px] text-[var(--ui-muted)]">{lang === 'ru' ? c.descRu : c.descEn} · <span className="font-mono">{c.hl} HL</span></div>
                     </div>
-                    <span className="font-mono font-bold text-emerald-400">{c.cost} eb</span>
+                    <span className="font-mono font-bold text-[var(--ui-ok)] shrink-0">{c.cost} eb</span>
                   </button>
                 );
               })}
@@ -1083,55 +1083,55 @@ export function ReviewStep({ lang, method, role, stats, skills, name, handle, li
   const ru = lang==='ru';
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="text-sm space-y-2 border border-zinc-700 rounded p-3">
-        <b>{STAT_KEYS.map(k=>k+' '+stats[k]).join(' · ')}</b>
-        <p>{ru?'Сильные навыки':'Top skills'} · {[...skills].sort((a,b)=>b.level+stats[b.stat]-a.level-stats[a.stat]).slice(0,5).map(s=>(ru?s.nameRu:s.nameEn)+' '+(s.level+stats[s.stat])).join(' · ')}</p>
-        <p>{[lifepathData.culturalOrigin,lifepathData.personality,lifepathData.lifeGoals].filter(Boolean).join(' · ')}</p>
+      <div className="ui-inset text-xs space-y-1.5">
+        <b className="font-mono text-[var(--ui-text)] block">{STAT_KEYS.map(k=>k+' '+stats[k]).join(' · ')}</b>
+        <p className="text-[var(--ui-muted)]">{ru?'Сильные навыки':'Top skills'} · {[...skills].sort((a,b)=>b.level+stats[b.stat]-a.level-stats[a.stat]).slice(0,5).map(s=>(ru?s.nameRu:s.nameEn)+' '+(s.level+stats[s.stat])).join(' · ')}</p>
+        <p className="text-[var(--ui-muted)]">{[lifepathData.culturalOrigin,lifepathData.personality,lifepathData.lifeGoals].filter(Boolean).join(' · ')}</p>
       </div>
-      <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+      <div className="ui-inset p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ui-line)] pb-3">
           <div>
-            <h3 className="font-orbitron font-black text-lg text-white">
-              {name} <span className="text-red-500 font-bold">«{handle}»</span>
+            <h3 className="font-bold text-lg text-[var(--ui-text)]">
+              {name} <span className="text-[var(--ui-accent)]">«{handle}»</span>
             </h3>
-            <span className="text-xs text-yellow-400 font-bold uppercase">
-              {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) • {lang === 'ru' ? 'Метод:' : 'Method:'} {method === 'streetrat' ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners') : (lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Point-Buy')}
+            <span className="text-xs text-[var(--ui-money)] font-medium">
+              {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) · {method === 'streetrat' ? (lang === 'ru' ? 'Streetrats' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Edgerunners' : 'Edgerunners') : 'Point-Buy'}
             </span>
           </div>
           <div className="text-right">
-            <span className="font-orbitron font-black text-xl text-emerald-400">
+            <span className="font-orbitron font-bold text-xl text-[var(--ui-ok)]">
               {method === 'pointbuy' ? Math.max(0, budgetRemaining) : rolePackage.equipment.pocketCashEb} eb
             </span>
-            <span className="text-[10px] text-zinc-500 block">
+            <span className="text-[11px] text-[var(--ui-muted)] block">
               {lang === 'ru' ? 'Наличные' : 'Cash'}
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div className="bg-zinc-900 p-2 rounded">
-            <span className="text-zinc-500 block">{lang === 'ru' ? 'Пункты здоровья (ПЗ)' : 'Hit Points (HP)'}</span>
-            <span className="font-orbitron font-bold text-red-400">{hpMax} {lang === 'ru' ? 'ПЗ' : 'HP'}</span>
+          <div className="ui-panel p-2.5">
+            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Здоровье (HP)' : 'Hit Points (HP)'}</span>
+            <span className="font-orbitron font-bold text-[var(--ui-danger)]">{hpMax} HP</span>
           </div>
-          <div className="bg-zinc-900 p-2 rounded">
-            <span className="text-zinc-500 block">{lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}</span>
-            <span className="font-orbitron font-bold text-cyan-400">{currentHumanity} / {currentEmp}</span>
+          <div className="ui-panel p-2.5">
+            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Человечность / ЭМП' : 'Humanity / EMP'}</span>
+            <span className="font-orbitron font-bold text-[var(--ui-info)]">{currentHumanity} / {currentEmp}</span>
           </div>
-          <div className="bg-zinc-900 p-2 rounded">
-            <span className="text-zinc-500 block">{lang === 'ru' ? 'Оружие' : 'Weapons'}</span>
-            <span className="font-orbitron font-bold text-zinc-200">
+          <div className="ui-panel p-2.5">
+            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Оружие' : 'Weapons'}</span>
+            <span className="font-orbitron font-bold text-[var(--ui-text)]">
               {method === 'pointbuy' ? selectedWeapons.length : rolePackage.equipment.weapons.length} {lang === 'ru' ? 'шт.' : 'items'}
             </span>
           </div>
-          <div className="bg-zinc-900 p-2 rounded">
-            <span className="text-zinc-500 block">{lang === 'ru' ? 'Импланты' : 'Cyberware'}</span>
-            <span className="font-orbitron font-bold text-cyan-300">
+          <div className="ui-panel p-2.5">
+            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Импланты' : 'Cyberware'}</span>
+            <span className="font-orbitron font-bold text-[var(--ui-info)]">
               {method === 'pointbuy' ? selectedCyberware.length : rolePackage.equipment.cyberware.length} {lang === 'ru' ? 'шт.' : 'items'}
             </span>
           </div>
         </div>
 
-        <div className="text-xs text-zinc-400 italic">
+        <div className="text-xs text-[var(--ui-muted)] leading-relaxed">
           {lang === 'ru'
             ? 'Перед созданием проверяются очки характеристик, навыков, обязательные минимумы и бюджет. Условия установки и особые правила предметов сверяйте с книгой.'
             : 'Creation checks STAT points, skill points, required minima and budget. Check installation requirements and item exceptions against the rulebook.'}

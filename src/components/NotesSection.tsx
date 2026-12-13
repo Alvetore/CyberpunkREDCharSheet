@@ -7,6 +7,7 @@ import { Markdown } from 'tiptap-markdown';
 import { Character } from '../types/character';
 import { Language, translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
+import { ConfirmModal } from './ConfirmModal';
 import {
   Copy,
   Check,
@@ -50,6 +51,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
   const heading = ru?'Личные записи':'Personal notes';
   const [copied, setCopied] = useState(false);
   const [isRawSourceMode, setIsRawSourceMode] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   // Initialize TipTap with Markdown and TaskList extensions
   const editor = useEditor({
@@ -112,16 +114,13 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
 
   const handleClearNotes = () => {
     if (!character.notes) return;
-    const confirmed = window.confirm(
-      lang === 'ru'
-        ? 'Очистить все заметки? Это действие нельзя отменить.'
-        : 'Clear all notes? This cannot be undone.'
-    );
-    if (confirmed) {
-      sfx.playClick();
-      editor?.commands.clearContent(false);
-      onUpdateNotes(character.id, '');
-    }
+    setConfirmClear(true);
+  };
+
+  const confirmClearNotes = () => {
+    sfx.playClick();
+    editor?.commands.clearContent(false);
+    onUpdateNotes(character.id, '');
   };
 
   const handleRawNotesChange = (newNotes: string) => {
@@ -506,6 +505,17 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
           </span>
         </div>
       </div>
+      {confirmClear && (
+        <ConfirmModal
+          title={ru ? 'Очистить заметки' : 'Clear notes'}
+          message={ru ? 'Очистить все заметки? Это действие нельзя отменить.' : 'Clear all notes? This cannot be undone.'}
+          confirmLabel={ru ? 'Очистить' : 'Clear'}
+          cancelLabel={ru ? 'Отмена' : 'Cancel'}
+          danger
+          onClose={() => setConfirmClear(false)}
+          onConfirm={confirmClearNotes}
+        />
+      )}
     </div>
   );
 };

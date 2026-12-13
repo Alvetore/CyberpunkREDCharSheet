@@ -51,12 +51,14 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
   const [manualInput, setManualInput] = useState(stats.currentHumanity.toString());
   const [medtechBase, setMedtechBase] = useState('');
   const [medtechCheck, setMedtechCheck] = useState('');
+  const [therapyError, setTherapyError] = useState('');
   useEffect(() => {
     if (isOpen) {
       setManualInput(String(character.humanityCurrent));
       setLastTherapyResult(null);
       setMedtechBase('');
       setMedtechCheck('');
+      setTherapyError('');
     }
   }, [isOpen, character.id]);
 
@@ -90,8 +92,9 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
   };
 
   const executeTherapy = (diceCount: number, costEb: number, therapyNameRu: string, therapyNameEn: string, checkDv: number) => {
+    setTherapyError('');
     if (!hasCheck || !beatsDv(checkTotal, checkDv)) {
-      alert(
+      setTherapyError(
         lang === 'ru'
           ? `Провал проверки Медтеха: требуется СЛ${checkDv}. Неделя и материалы потеряны, человечность не восстановлена.`
           : `Medtech check failed: DV${checkDv} required. The week and materials are lost, and Humanity is not restored.`
@@ -112,7 +115,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
 
     if (deductCost && costEb > 0) {
       if (updatedCash + updatedBank < costEb) {
-        alert(
+        setTherapyError(
           lang === 'ru'
             ? `Недостаточно средств для оплаты терапии! Требуется: ${costEb} eb, доступно: ${updatedCash + updatedBank} eb.`
             : `Insufficient funds for therapy! Required: ${costEb} eb, available: ${updatedCash + updatedBank} eb.`
@@ -209,35 +212,35 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
 
   return (
     <Modal label={lang === 'ru' ? 'Терапия' : 'Therapy'} onClose={onClose}>
-      <div className="bg-zinc-900 border border-zinc-700/80 rounded-xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="ui-modal-shell" style={{ width: 'min(100%, 580px)' }}>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-zinc-800 bg-zinc-950/70">
-          <div className="flex items-center gap-2">
-            <Brain size={20} className="text-cyan-400" />
-            <h2 className="font-orbitron font-bold text-sm sm:text-base text-zinc-100 uppercase tracking-wider">
-              {lang === 'ru' ? 'Медицинская терапия человечности' : 'Humanity Therapy & Psychological Recovery'}
-            </h2>
-          </div>
-          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
+        <div className="ui-modal-head">
+          <h3>
+            <Brain size={18} className="text-[var(--ui-info)]" />
+            <span>{lang === 'ru' ? 'Медицинская терапия человечности' : 'Humanity Therapy & Recovery'}</span>
+          </h3>
+          <button
+            type="button"
+            aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
             }}
-            className="text-zinc-400 hover:text-white p-1 rounded transition"
+            className="ui-btn icon-btn"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
-          {/* Rules Explanation Alert */}
-          <div className="bg-cyan-950/30 border border-cyan-800/60 rounded-lg p-3 text-cyan-200/90 leading-relaxed space-y-1">
-            <div className="font-bold font-orbitron flex items-center gap-1.5 text-cyan-300">
+        <div className="ui-modal-body space-y-4 text-xs">
+          {/* Rules Explanation */}
+          <div className="ui-alert info leading-relaxed space-y-1">
+            <div className="font-semibold flex items-center gap-1.5">
               <Sparkles size={14} />
-              <span>{lang === 'ru' ? 'Правила терапии (Corebook стр. 229)' : 'Therapy Rules (Corebook p. 229)'}</span>
+              <span>{lang === 'ru' ? 'Правила терапии (Corebook стр. 229)' : 'Therapy rules (Corebook p. 229)'}</span>
             </div>
-            <p className="text-[11px] text-zinc-300">
+            <p className="text-xs opacity-90">
               {lang === 'ru'
                 ? 'Терапия позволяет восстановить человечность, утраченную от пережитых травм и киберимплантов. Каждый установленный киберимплант снижает максимум человечности на 2 (боргирование — на 4). Терапия восстанавливает человечность вплоть до этого предела.'
                 : 'Therapy allows you to recover Humanity lost from psychological trauma and cyberware installation. Each installed cyberware lowers max Humanity by 2 (borgware by 4). Therapy restores Humanity up to this cap.'}
@@ -246,128 +249,127 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
 
           {/* Current Status Overview */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-2">
-              <div className="text-[10px] text-zinc-400 font-semibold uppercase">{lang === 'ru' ? 'Текущая' : 'Current'}</div>
-              <div className="text-lg font-orbitron font-black text-cyan-400">{stats.currentHumanity}</div>
+            <div className="ui-inset p-2.5">
+              <div className="text-[11px] text-[var(--ui-muted)]">{lang === 'ru' ? 'Текущая' : 'Current'}</div>
+              <div className="text-lg font-orbitron font-bold text-[var(--ui-info)]">{stats.currentHumanity}</div>
             </div>
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-2">
-              <div className="text-[10px] text-zinc-400 font-semibold uppercase">{lang === 'ru' ? 'Порог (с имплантами)' : 'Max Cap (Chrome)'}</div>
-              <div className="text-lg font-orbitron font-black text-emerald-400">{stats.maxRecoverableHumanity}</div>
+            <div className="ui-inset p-2.5">
+              <div className="text-[11px] text-[var(--ui-muted)]">{lang === 'ru' ? 'Порог' : 'Max cap'}</div>
+              <div className="text-lg font-orbitron font-bold text-[var(--ui-ok)]">{stats.maxRecoverableHumanity}</div>
             </div>
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-2">
-              <div className="text-[10px] text-zinc-400 font-semibold uppercase">{lang === 'ru' ? 'Постоянный штраф' : 'Permanent Loss'}</div>
-              <div className="text-lg font-orbitron font-black text-red-400">-{stats.cyberwarePermanentLoss}</div>
+            <div className="ui-inset p-2.5">
+              <div className="text-[11px] text-[var(--ui-muted)]">{lang === 'ru' ? 'Пост. штраф' : 'Cap loss'}</div>
+              <div className="text-lg font-orbitron font-bold text-[var(--ui-danger)]">-{stats.cyberwarePermanentLoss}</div>
             </div>
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-2">
-              <div className="text-[10px] text-zinc-400 font-semibold uppercase">{lang === 'ru' ? 'Текущий ЭМП' : 'Current EMP'}</div>
-              <div className="text-lg font-orbitron font-black text-amber-400">{stats.currentEmp} / {character.stats.EMP}</div>
+            <div className="ui-inset p-2.5">
+              <div className="text-[11px] text-[var(--ui-muted)]">{lang === 'ru' ? 'Текущий ЭМП' : 'Current EMP'}</div>
+              <div className="text-lg font-orbitron font-bold text-[var(--ui-money)]">{stats.currentEmp} / {character.stats.EMP}</div>
             </div>
           </div>
 
           {/* Money & Deduct checkbox */}
-          <div className="flex items-center justify-between bg-zinc-950/60 border border-zinc-800 rounded p-2.5">
-            <div className="flex items-center gap-1.5 text-zinc-300">
-              <Coins size={14} className="text-amber-400" />
-              <span>{lang === 'ru' ? 'Средства персонажа:' : 'Character Funds:'}</span>
-              <span className="font-mono font-bold text-amber-300">{totalFunds} eb</span>
-              <span className="text-[10px] text-zinc-500">({character.cashEb} наличные / {character.bankEb} банк)</span>
+          <div className="ui-inset flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-[var(--ui-text)]">
+              <Coins size={14} className="text-[var(--ui-money)]" />
+              <span>{lang === 'ru' ? 'Средства:' : 'Funds:'}</span>
+              <span className="font-mono font-bold text-[var(--ui-money)]">{totalFunds} eb</span>
+              <span className="text-[11px] text-[var(--ui-muted)]">({character.cashEb} {lang === 'ru' ? 'нал.' : 'cash'} / {character.bankEb} {lang === 'ru' ? 'банк' : 'bank'})</span>
             </div>
-            <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-300 select-none">
+            <label className="flex items-center gap-1.5 cursor-pointer text-xs text-[var(--ui-text)] select-none">
               <input
                 type="checkbox"
                 checked={deductCost}
                 onChange={(e) => setDeductCost(e.target.checked)}
-                className="rounded border-zinc-700 bg-zinc-800 text-cyan-500 focus:ring-0"
+                className="w-4 h-4 rounded accent-[var(--ui-info)]"
               />
               <span>{lang === 'ru' ? 'Списывать стоимость' : 'Deduct cost'}</span>
             </label>
           </div>
 
           {/* Medtech check (Core p.229) */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3 space-y-2">
-            <div className="font-orbitron font-bold text-cyan-300 flex items-center gap-1.5">
-              <HeartHandshake size={14} />
-              {lang === 'ru' ? 'Проверка Медтеха (Core p.229)' : 'Medtech Check (Core p.229)'}
+          <div className="ui-inset space-y-2.5">
+            <div className="font-semibold text-sm text-[var(--ui-info)] flex items-center gap-1.5">
+              <HeartHandshake size={15} />
+              <span>{lang === 'ru' ? 'Проверка Медтеха (Core p.229)' : 'Medtech Check (Core p.229)'}</span>
             </div>
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
               {lang === 'ru'
                 ? 'Каждый курс длится неделю; в конце недели Медтех проходит проверку Медицинских технологий: 1d10 + ТЕХ + навык. Стандартная терапия — СЛ15, экстремальная — СЛ17. При провале неделя и материалы потеряны, человечность не восстанавливается. Медтех не может лечить самого себя.'
                 : 'Each course lasts one week; at the end, a Medtech makes a Medical Tech check: 1d10 + TECH + skill. Standard therapy is DV15, extreme is DV17. On a failure the week and materials are lost and Humanity is not restored. A Medtech cannot treat themselves.'}
             </p>
             {character.role === 'Medtech' && (
-              <p className="text-[11px] text-amber-400">
+              <p className="ui-alert warning text-xs">
                 {lang === 'ru'
                   ? 'Этот персонаж — Медтех. Проверку должен выполнить другой Медтех.'
                   : 'This character is a Medtech. Another Medtech must make the check.'}
               </p>
             )}
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-[10px] text-zinc-400">
-                <span className="block mb-0.5">{lang === 'ru' ? 'База Медтеха (ТЕХ + навык)' : 'Medtech base (TECH + skill)'}</span>
+              <label className="ui-field">
+                <span>{lang === 'ru' ? 'База Медтеха (ТЕХ + навык)' : 'Medtech base (TECH + skill)'}</span>
                 <input
                   type="number"
                   min={0}
                   value={medtechBase}
                   onChange={(e) => setMedtechBase(e.target.value)}
                   aria-label={lang === 'ru' ? 'База проверки Медтеха' : 'Medtech check base'}
-                  className="w-32 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-center font-mono text-xs text-cyan-300"
+                  className="w-32 text-center font-mono"
                 />
               </label>
               <button
                 type="button"
                 onClick={rollMedtechCheck}
                 disabled={!Number.isFinite(Number.parseInt(medtechBase, 10))}
-                className="px-3 py-1.5 bg-cyan-950 border border-cyan-700 text-cyan-200 rounded text-[11px] font-bold disabled:opacity-40"
+                className="ui-btn info min-h-[38px] text-xs"
               >
                 {lang === 'ru' ? 'Бросить 1d10' : 'Roll 1d10'}
               </button>
-              <label className="text-[10px] text-zinc-400">
-                <span className="block mb-0.5">{lang === 'ru' ? 'Итог проверки' : 'Check total'}</span>
+              <label className="ui-field">
+                <span>{lang === 'ru' ? 'Итог проверки' : 'Check total'}</span>
                 <input
                   type="number"
                   min={0}
                   value={medtechCheck}
-                  onChange={(e) => setMedtechCheck(e.target.value)}
+                  onChange={(e) => { setTherapyError(''); setMedtechCheck(e.target.value); }}
                   aria-label={lang === 'ru' ? 'Итог проверки Медтеха' : 'Medtech check result'}
-                  className="w-28 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-center font-orbitron font-bold text-xs text-cyan-300"
+                  className="w-28 text-center font-orbitron font-bold"
                 />
               </label>
-              <span className={`text-[11px] font-semibold ${standardReady ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                {standardReady
-                  ? (lang === 'ru' ? 'СЛ15 пройдена' : 'DV15 passed')
-                  : (lang === 'ru' ? 'СЛ15 не пройдена' : 'DV15 not passed')}
-                {' · '}
-                <span className={extremeReady ? 'text-emerald-400' : 'text-zinc-500'}>
-                  {extremeReady
-                    ? (lang === 'ru' ? 'СЛ17 пройдена' : 'DV17 passed')
-                    : (lang === 'ru' ? 'СЛ17 не пройдена' : 'DV17 not passed')}
+              <div className="flex flex-wrap gap-1.5 pb-1">
+                <span className={`ui-badge ${standardReady ? 'success' : ''}`}>
+                  {standardReady ? (lang === 'ru' ? 'СЛ15 пройдена' : 'DV15 passed') : (lang === 'ru' ? 'СЛ15 не пройдена' : 'DV15 not passed')}
                 </span>
-              </span>
+                <span className={`ui-badge ${extremeReady ? 'success' : ''}`}>
+                  {extremeReady ? (lang === 'ru' ? 'СЛ17 пройдена' : 'DV17 passed') : (lang === 'ru' ? 'СЛ17 не пройдена' : 'DV17 not passed')}
+                </span>
+              </div>
             </div>
           </div>
 
+          {therapyError && <p role="alert" className="ui-alert">{therapyError}</p>}
+
           {/* Latest Result Banner */}
           {lastTherapyResult && (
-            <div className="bg-emerald-950/40 border border-emerald-700/80 rounded-lg p-3 text-emerald-200 animate-in fade-in">
-              <div className="flex items-center justify-between font-orbitron font-bold">
-                <span className="flex items-center gap-1 text-emerald-400">
-                  <CheckCircle size={14} />
-                  {lang === 'ru' ? 'Сеанс терапии завершён!' : 'Therapy Session Completed!'}
+            <div className="ui-alert success animate-fade-in space-y-1">
+              <div className="flex items-center justify-between font-semibold text-sm">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle size={15} />
+                  {lang === 'ru' ? 'Сеанс терапии завершён' : 'Therapy session completed'}
                 </span>
-                <span className="text-base text-white">
-                  {lastTherapyResult.oldHumanity} <ArrowRight size={12} className="inline mx-1 text-emerald-400" /> {lastTherapyResult.newHumanity}
+                <span className="font-mono font-bold">
+                  {lastTherapyResult.oldHumanity} <ArrowRight size={12} className="inline mx-1" /> {lastTherapyResult.newHumanity}
                 </span>
               </div>
-              <div className="text-[11px] text-zinc-300 mt-1">
-                {lang === 'ru' ? 'Восстановлено человечности:' : 'Humanity Recovered:'}{' '}
-                <strong className="text-emerald-300">+{lastTherapyResult.recovered} HL</strong>
+              <div className="text-xs opacity-90">
+                {lang === 'ru' ? 'Восстановлено человечности:' : 'Humanity recovered:'}{' '}
+                <strong>+{lastTherapyResult.recovered} HL</strong>
                 {lastTherapyResult.diceRolls.length > 0 && (
-                  <span className="ml-1 text-zinc-400">
-                    (бросок: [{lastTherapyResult.diceRolls.join(' + ')}])
+                  <span className="ml-1 font-mono">
+                    ([{lastTherapyResult.diceRolls.join(' + ')}])
                   </span>
                 )}
                 {lastTherapyResult.cost > 0 && (
-                  <span className="ml-2 text-amber-400">
+                  <span className="ml-2 font-mono">
                     ({lang === 'ru' ? 'оплачено' : 'paid'} {lastTherapyResult.cost} eb)
                   </span>
                 )}
@@ -378,90 +380,94 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
           {/* Therapy Options */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Standard Therapy */}
-            <div className="bg-zinc-950 border border-zinc-800 hover:border-cyan-800/60 rounded-lg p-3 flex flex-col justify-between transition">
+            <div className="ui-inset flex flex-col justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <h3 className="font-orbitron font-bold text-sm text-cyan-400">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <h4 className="font-bold text-sm text-[var(--ui-info)]">
                     {lang === 'ru' ? 'Стандартная терапия' : 'Standard Therapy'}
-                  </h3>
-                  <span className="font-mono font-bold text-amber-400 text-xs">500 eb</span>
+                  </h4>
+                  <span className="ui-badge money font-mono">500 eb</span>
                 </div>
-                <p className="text-[11px] text-zinc-400 mb-2 leading-relaxed">
+                <p className="text-xs text-[var(--ui-muted)] mb-2 leading-relaxed">
                   {lang === 'ru'
                     ? '1 неделя сеансов психотерапии и лёгкого нейроперепрограммирования. Восстанавливает 2d6 человечности.'
                     : '1 week of intensive therapy and mild brain reprogramming. Restores 2d6 Humanity.'}
                 </p>
-                <div className="text-[10px] text-zinc-500 font-mono mb-3">
+                <div className="text-[11px] text-[var(--ui-muted)] font-mono">
                   {lang === 'ru' ? 'Требование: Медтех СЛ15' : 'Requirement: Medtech DV15'}
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => executeTherapy(2, 500, 'Стандартная (2d6)', 'Standard (2d6)', 15)}
                 disabled={!stats.canRestore || !standardReady}
-                className="w-full py-2 bg-cyan-950/80 hover:bg-cyan-800 disabled:opacity-30 disabled:hover:bg-cyan-950/80 border border-cyan-700/80 text-cyan-200 hover:text-white rounded font-orbitron font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 shadow-xs"
+                className="ui-btn info w-full min-h-[38px] text-xs"
               >
-                <Dices size={14} className="text-cyan-400" />
+                <Dices size={14} />
                 <span>{lang === 'ru' ? 'Пройти курс (2d6)' : 'Undergo (2d6)'}</span>
               </button>
             </div>
 
             {/* Extreme Therapy */}
-            <div className="bg-zinc-950 border border-zinc-800 hover:border-emerald-800/60 rounded-lg p-3 flex flex-col justify-between transition">
+            <div className="ui-inset flex flex-col justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <h3 className="font-orbitron font-bold text-sm text-emerald-400">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <h4 className="font-bold text-sm text-[var(--ui-ok)]">
                     {lang === 'ru' ? 'Экстремальная терапия' : 'Extreme Therapy'}
-                  </h3>
-                  <span className="font-mono font-bold text-amber-400 text-xs">1 000 eb</span>
+                  </h4>
+                  <span className="ui-badge money font-mono">1 000 eb</span>
                 </div>
-                <p className="text-[11px] text-zinc-400 mb-2 leading-relaxed">
+                <p className="text-xs text-[var(--ui-muted)] mb-2 leading-relaxed">
                   {lang === 'ru'
                     ? '1 неделя глубокого нейроперепрограммирования и терапевтического брейнданса. Восстанавливает 4d6 человечности.'
                     : '1 week of deep neural reprogramming and therapeutic braindance. Restores 4d6 Humanity.'}
                 </p>
-                <div className="text-[10px] text-zinc-500 font-mono mb-3">
+                <div className="text-[11px] text-[var(--ui-muted)] font-mono">
                   {lang === 'ru' ? 'Требование: Медтех СЛ17' : 'Requirement: Medtech DV17'}
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => executeTherapy(4, 1000, 'Экстремальная (4d6)', 'Extreme (4d6)', 17)}
                 disabled={!stats.canRestore || !extremeReady}
-                className="w-full py-2 bg-emerald-950/80 hover:bg-emerald-800 disabled:opacity-30 disabled:hover:bg-emerald-950/80 border border-emerald-700/80 text-emerald-200 hover:text-white rounded font-orbitron font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 shadow-xs"
+                className="ui-btn success w-full min-h-[38px] text-xs"
               >
-                <Dices size={14} className="text-emerald-400" />
+                <Dices size={14} />
                 <span>{lang === 'ru' ? 'Пройти курс (4d6)' : 'Undergo (4d6)'}</span>
               </button>
             </div>
           </div>
 
           {/* Quick Manual Adjusters / Reset */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3 space-y-2">
-            <div className="font-semibold text-zinc-300 flex items-center justify-between">
-              <span>{lang === 'ru' ? 'Ручная корректировка человечности' : 'Manual Humanity Override'}</span>
+          <div className="ui-inset space-y-2.5">
+            <div className="font-semibold text-[var(--ui-text)] flex flex-wrap items-center justify-between gap-2">
+              <span>{lang === 'ru' ? 'Ручная корректировка человечности' : 'Manual Humanity override'}</span>
               <button
+                type="button"
                 onClick={handleSetMaxHumanity}
                 disabled={!stats.canRestore}
-                className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 text-[10px] text-zinc-200 rounded font-bold transition"
+                className="ui-btn subtle min-h-[30px] text-xs px-2.5"
               >
-                {lang === 'ru' ? `Восстановить до максимума (${stats.maxRecoverableHumanity})` : `Restore to Cap (${stats.maxRecoverableHumanity})`}
+                {lang === 'ru' ? `Восстановить до максимума (${stats.maxRecoverableHumanity})` : `Restore to cap (${stats.maxRecoverableHumanity})`}
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="number"
                 min={0}
                 max={stats.maxRecoverableHumanity}
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
-                className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1 text-center font-orbitron font-bold text-sm text-cyan-400"
+                className="w-24 bg-[var(--ui-panel)] border border-[var(--ui-line)] rounded-lg px-2.5 py-1.5 text-center font-orbitron font-bold text-sm text-[var(--ui-info)]"
               />
               <button
+                type="button"
                 onClick={handleManualSave}
-                className="px-3 py-1 bg-zinc-800 hover:bg-cyan-900 border border-zinc-700 hover:border-cyan-700 text-zinc-200 hover:text-white rounded font-bold text-xs transition"
+                className="ui-btn info min-h-[34px] text-xs"
               >
-                {lang === 'ru' ? 'Установить значение' : 'Set Value'}
+                {lang === 'ru' ? 'Установить значение' : 'Set value'}
               </button>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-xs text-[var(--ui-muted)]">
                 {lang === 'ru' ? `(максимум с имплантами: ${stats.maxRecoverableHumanity})` : `(max with chrome: ${stats.maxRecoverableHumanity})`}
               </span>
             </div>
@@ -469,13 +475,14 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-2.5 border-t border-zinc-800 bg-zinc-950/70 flex justify-end">
+        <div className="ui-modal-foot">
           <button
+            type="button"
             onClick={() => {
               sfx.playClick();
               onClose();
             }}
-            className="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs font-semibold transition"
+            className="ui-btn subtle"
           >
             {lang === 'ru' ? 'Закрыть' : 'Close'}
           </button>

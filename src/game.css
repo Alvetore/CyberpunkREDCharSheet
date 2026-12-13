@@ -109,9 +109,10 @@ html:not(.light) .game input[type=checkbox] { color-scheme:dark; }
 .health .bar b { font-size:28px; line-height:1.15; color:var(--hp); }
 .health b span, .balances dd span { font-size:.72em; font-weight:500; color:var(--quiet); }
 .health progress {
-  display:block; appearance:none; width:100%; height:9px; margin:11px 0 14px;
+  display:block; appearance:none; width:100%; height:9px; margin:0;
   background:var(--line); border:0; border-radius:2px; overflow:hidden;
 }
+.health .hp-track-wrap { margin:11px 0 14px; }
 .health progress::-webkit-progress-bar { background:var(--line); }
 .health progress::-webkit-progress-value { background:var(--hp); }
 .health progress::-moz-progress-bar { background:var(--hp); }
@@ -199,11 +200,57 @@ html:not(.light) .game input[type=checkbox] { color-scheme:dark; }
 .game .presets button { min-width:29px; }
 .game .quick-feedback { font-size:15px; }
 .quick-feedback {
-  position:fixed; bottom:84px; left:50%; transform:translateX(-50%); z-index:41;
-  width:max-content; max-width:min(94vw,600px); padding:10px 18px; background:var(--ui-panel);
-  color:var(--ui-text); font-size:14px; border:1px solid var(--ui-line); border-left:4px solid var(--accent,var(--ui-accent)); border-radius:10px;
-  box-shadow:0 6px 24px #05081842; overflow-wrap:anywhere;
+  position:fixed; bottom:84px; left:50%; transform:translateX(-50%); z-index:45;
+  display:flex; align-items:center; gap:12px; text-align:left;
+  width:max-content; max-width:min(94vw,620px); padding:10px 16px; background:var(--ui-panel);
+  color:var(--ui-text); font-size:14px; border:1px solid var(--ui-line); border-left:4px solid var(--accent,var(--ui-accent)); border-radius:11px;
+  box-shadow:0 10px 30px #03071466; overflow-wrap:anywhere;
+  animation:ui-fade-in .18s ease-out both;
 }
+.quick-feedback.crit-win {
+  border-color:color-mix(in srgb,var(--ui-cyber-yellow) 60%,var(--ui-line));
+  border-left-color:var(--ui-cyber-yellow);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--ui-cyber-yellow) 16%,var(--ui-panel)),var(--ui-panel) 65%);
+  box-shadow:0 10px 32px color-mix(in srgb,var(--ui-cyber-yellow) 22%,#03071466);
+}
+.quick-feedback.crit-fail {
+  border-color:var(--ui-border-danger);
+  border-left-color:var(--ui-danger);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--ui-danger) 18%,var(--ui-panel)),var(--ui-panel) 65%);
+}
+.quick-feedback.won {
+  border-color:var(--ui-border-success);
+  border-left-color:var(--ui-success);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--ui-success) 13%,var(--ui-panel)),var(--ui-panel) 65%);
+}
+.quick-feedback.lost {
+  border-color:var(--ui-border-danger);
+  border-left-color:var(--ui-danger);
+}
+.quick-feedback.damage {
+  border-color:var(--ui-border-money);
+  border-left-color:var(--ui-money);
+}
+.quick-feedback-total {
+  font-family:var(--ui-display-font); font-size:22px; font-weight:800; line-height:1;
+  color:var(--ui-accent); flex:none; min-width:30px; text-align:center;
+}
+.quick-feedback.crit-win .quick-feedback-total { color:var(--ui-cyber-yellow); }
+.quick-feedback.won .quick-feedback-total { color:var(--ui-success); }
+.quick-feedback.crit-fail .quick-feedback-total,.quick-feedback.lost .quick-feedback-total { color:var(--ui-danger); }
+.quick-feedback.damage .quick-feedback-total { color:var(--ui-money); }
+.quick-feedback-body { display:grid; gap:2px; min-width:0; }
+.quick-feedback-body b { font-size:14px; font-weight:650; }
+.quick-feedback-body small { font-size:12px; color:var(--ui-muted); font-family:var(--ui-mono-font); }
+.quick-feedback-badge {
+  display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:1px 6px; border-radius:5px;
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+  background:var(--ui-raised); color:var(--ui-text);
+}
+.quick-feedback.crit-win .quick-feedback-badge { background:var(--ui-tint-money); color:var(--ui-cyber-yellow); }
+.quick-feedback.crit-fail .quick-feedback-badge { background:var(--ui-tint-danger); color:var(--ui-danger); }
+.quick-feedback.won .quick-feedback-badge { background:var(--ui-tint-success); color:var(--ui-success); }
+.quick-feedback.lost .quick-feedback-badge { background:var(--ui-tint-danger); color:var(--ui-danger); }
 
 #root>div:has(.game) { overflow:clip; }
 @media(min-width:800px) {

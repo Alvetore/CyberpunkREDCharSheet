@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --font-orbitron: 'Orbitron', system-ui, sans-serif;
-  --font-rajdhani: 'Rajdhani', system-ui, sans-serif;
-  --font-mono: 'Share Tech Mono', monospace;
+  --font-orbitron: var(--ui-display-font, "Exo 2 Variable", "Exo 2", system-ui, sans-serif);
+  --font-rajdhani: var(--ui-font, "Inter Variable", "Inter", system-ui, sans-serif);
+  --font-mono: var(--ui-mono-font, "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace);
 }
 
 .font-orbitron {
@@ -12,39 +12,25 @@
 .font-rajdhani {
   font-family: var(--font-rajdhani);
 }
-.font-tech {
+.font-tech,
+.font-mono {
   font-family: var(--font-mono);
 }
 
-/* Cyberpunk cuts and shapes */
-.clip-cyber {
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.clip-cyber-sm {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-}
-
-.clip-cyber-tag {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-}
-
-.clip-cyber-btn {
-  clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
-}
-
-/* Scanline background effect (subtle) */
-.scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.03),
-    rgba(0, 255, 0, 0.01),
-    rgba(0, 0, 255, 0.03)
-  );
-  background-size: 100% 4px, 6px 100%;
+.animate-fade-in,
+.animate-in.fade-in {
+  animation: ui-fade-in 0.18s ease-out both;
 }
 
 /* Custom Cyberpunk Scrollbar */
@@ -140,40 +126,79 @@ html.light .text-white:not(button):not(button *):not([class*="bg-red-"]):not([cl
   color: #09090b;
 }
 
-/* Improve contrast of subtle badge backgrounds in light mode */
-html.light .bg-red-950\/20,
-html.light .bg-red-950\/30,
-html.light .bg-red-950\/40,
-html.light .bg-red-950\/60,
-html.light .bg-red-950\/70,
-html.light .bg-red-950 {
+/* Improve contrast of ALL tinted badge/button backgrounds in light mode (including /10../90 variants) */
+html.light [class*="bg-red-950"],
+html.light [class*="bg-red-900"] {
   background-color: #fee2e2;
   color: #991b1b;
+  border-color: #fca5a5;
+}
+html.light button[class*="bg-red-950"]:enabled:hover,
+html.light button[class*="bg-red-900"]:enabled:hover {
+  background-color: #b51a39;
+  color: #ffffff;
+  border-color: #b51a39;
 }
 
-html.light .bg-cyan-950\/20,
-html.light .bg-cyan-950\/30,
-html.light .bg-cyan-950 {
-  background-color: #cffafe;
-  color: #155e75;
+html.light [class*="bg-cyan-950"],
+html.light [class*="bg-cyan-900"] {
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #7dd3fc;
+}
+html.light button[class*="bg-cyan-950"]:enabled:hover,
+html.light button[class*="bg-cyan-900"]:enabled:hover {
+  background-color: #09618f;
+  color: #ffffff;
+  border-color: #09618f;
 }
 
-html.light .bg-yellow-950\/20,
-html.light .bg-yellow-950\/40,
-html.light .bg-yellow-950\/70,
-html.light .bg-yellow-950 {
-  background-color: #fef9c3;
-  color: #854d0e;
+html.light [class*="bg-yellow-950"],
+html.light [class*="bg-amber-950"] {
+  background-color: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+html.light button[class*="bg-yellow-950"]:enabled:hover,
+html.light button[class*="bg-amber-950"]:enabled:hover {
+  background-color: #b45309;
+  color: #ffffff;
+  border-color: #b45309;
 }
 
-html.light .bg-emerald-950 {
+html.light [class*="bg-emerald-950"] {
   background-color: #d1fae5;
   color: #065f46;
+  border-color: #6ee7b7;
 }
 
-html.light .bg-purple-950 {
+html.light [class*="bg-purple-950"] {
   background-color: #f3e8ff;
-  color: #6b21a8;
+  color: #581c87;
+  border-color: #d8b4fe;
+}
+
+html.light [class*="bg-blue-950"] {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+/* Light mode solid accent buttons: keep clean high-contrast labels */
+html.light button.bg-cyan-600,
+html.light button.bg-cyan-500 {
+  background-color: #09618f;
+  color: #ffffff;
+}
+html.light button.bg-cyan-600:enabled:hover,
+html.light button.bg-cyan-500:enabled:hover {
+  background-color: #074f75;
+  color: #ffffff;
+}
+html.light button.bg-amber-600,
+html.light button.bg-yellow-600 {
+  background-color: #b45309;
+  color: #ffffff;
 }
 
 /* Light mode inputs and selects */
@@ -181,19 +206,15 @@ html.light input:not([type="checkbox"]):not([type="radio"]),
 html.light select,
 html.light textarea {
   background-color: #ffffff;
-  color: #09090b;
-  border-color: #d4d4d8;
+  color: #141d31;
+  border-color: #c9d2e0;
 }
 
 html.light input:not([type="checkbox"]):not([type="radio"]):focus,
 html.light select:focus,
 html.light textarea:focus {
   background-color: #ffffff;
-  border-color: #dc2626;
-}
-
-html.light .scanlines {
-  background: none;
+  border-color: #b51a39;
 }
 
 /* Print styles */

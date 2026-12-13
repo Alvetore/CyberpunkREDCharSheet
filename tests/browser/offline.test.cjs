@@ -10,7 +10,7 @@ test('production shell works offline below a subpath and prints the whole sheet'
   const fs = require('node:fs');
   for (const name of ['app.svg', 'app-192.png', 'app-512.png', 'manifest.webmanifest'])
     content.set(name, fs.readFileSync('public/' + name));
-  const types = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' };
+  const types = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json', woff2: 'font/woff2' };
   const server = http.createServer((req, res) => {
     const file = req.url.slice('/cp/'.length) || 'index.html';
     if (!req.url.startsWith('/cp/') || !content.has(file)) { res.writeHead(404); res.end(); return; }

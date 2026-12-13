@@ -1,7 +1,7 @@
-import { ArrowRight, BookOpen, ChevronRight, Dices, Shield } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, Crosshair, Dices, Flame, Shield } from 'lucide-react';
 import type { Language } from '../locales/i18n';
-import type { Character, RollResult, Skill } from '../types/character';
-import { effectiveSP, effectiveStat, injuryDeathPenalty, isTrainedSkill, skillBase } from '../utils/rules';
+import type { Character, RollResult, Skill, Weapon } from '../types/character';
+import { effectiveSP, effectiveStat, injuryDeathPenalty, isTrainedSkill, selectedWeaponProfile, skillBase, weaponAttackBase } from '../utils/rules';
 import { rollOutcome } from './GameRoll';
 import { localPortrait } from './Profile';
 import { roleName } from '../locales/roles';
@@ -12,11 +12,23 @@ export interface OverviewProps {
   lang: Language;
   onProfile: () => void;
   onJournal: () => void;
-  onSection: (tab: 'gear' | 'injuries' | 'skills') => void;
+  onSection: (tab: 'gear' | 'injuries' | 'skills' | 'main') => void;
   onRollSkill: (skill: Skill, effectiveBase: number) => void;
+  onRollWeaponAttack?: (weapon: Weapon) => void;
+  onRollWeaponDamage?: (weapon: Weapon) => void;
 }
 
-export function OverviewDetails({character: c, lang, rolls, onProfile, onJournal, onSection, onRollSkill}: OverviewProps) {
+export function OverviewDetails({
+  character: c,
+  lang,
+  rolls,
+  onProfile,
+  onJournal,
+  onSection,
+  onRollSkill,
+  onRollWeaponAttack,
+  onRollWeaponDamage,
+}: OverviewProps) {
   const ru = lang === 'ru';
   const portrait = localPortrait(c);
   const injuries = c.criticalInjuries.filter(i => i.isActive);
@@ -25,6 +37,7 @@ export function OverviewDetails({character: c, lang, rolls, onProfile, onJournal
   const trained = c.skills.filter(skill => isTrainedSkill(c, skill))
     .map(skill => ({skill, base: skillBase(c, skill.id)}))
     .sort((a, b) => b.base - a.base);
+  const equippedWeapons = (c.weapons ?? []).filter(w => w.isEquipped !== false);
 
   return <>
     <button className="ui-panel defense-link" onClick={() => onSection('injuries')}>
@@ -59,11 +72,60 @@ export function OverviewDetails({character: c, lang, rolls, onProfile, onJournal
       </div>
     </section>
     <div className="overview-info">
+      {equippedWeapons.length > 0 && onRollWeaponAttack && onRollWeaponDamage && (
+        <section className="ui-panel overview-weapons" aria-label={ru ? 'Экипированное оружие' : 'Equipped weapons'}>
+          <div className="overview-weapons-head">
+            <h3><Crosshair size={16} />{ru ? 'Оружие в руках' : 'Equipped weapons'} <small className="ui-badge">{equippedWeapons.length}</small></h3>
+            <button type="button" onClick={() => onSection('main')}>
+              {ru ? 'Бой и роль' : 'Combat'}<ArrowRight size={15} />
+            </button>
+          </div>
+          <div className="overview-weapon-list">
+            {equippedWeapons.slice(0, 3).map(raw => {
+              const w = selectedWeaponProfile(raw);
+              const isMelee = w.category.includes('Melee') || ['melee_weapon', 'martial_arts', 'brawling'].includes(w.skillId || '');
+              const atkBase = weaponAttackBase(c, w);
+              const noAmmo = !!w.consumable && w.currentAmmo <= 0;
+              const meta = isMelee
+                ? `${w.damage || '—'} · ROF ${w.standardRof}`
+                : `${w.damage || '—'} · ${w.currentAmmo}/${w.magCapacity}`;
+              return (
+                <div key={w.id} className="overview-weapon-row">
+                  <div className="overview-weapon-meta">
+                    <b title={w.name}>{w.name}</b>
+                    <small>{meta}</small>
+                  </div>
+                  <div className="overview-weapon-btns">
+                    <button
+                      type="button"
+                      className="atk"
+                      disabled={w.attackRequiresRoll === false || noAmmo || w.skillId === 'autofire'}
+                      title={ru ? `Атака: 1d10 + ${atkBase}` : `Attack: 1d10 + ${atkBase}`}
+                      onClick={() => onRollWeaponAttack(raw)}
+                    >
+                      <Crosshair size={13} />{atkBase >= 0 ? '+' + atkBase : atkBase}
+                    </button>
+                    <button
+                      type="button"
+                      className="dmg"
+                      disabled={w.skillId === 'autofire' || !w.damage}
+                      title={ru ? `Урон: ${w.damage}` : `Damage: ${w.damage}`}
+                      onClick={() => onRollWeaponDamage(raw)}
+                    >
+                      <Flame size={13} />{w.damage || '—'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <button className="ui-panel dossier-link" onClick={onProfile}>
         <span className="info-title">
           {portrait ? <img className="mini-portrait" src={portrait} alt=""/> :
-            <b className="mini-portrait" aria-hidden="true">{Array.from(c.handle || c.name).slice(0,2).join('').toUpperCase()}</b>}
-          <strong>{c.name}<small>{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></strong>
+            <b className="mini-portrait" aria-hidden="true">{Array.from(c.name || c.handle).slice(0,2).join('').toUpperCase()}</b>}
+          <strong>{c.name}<small>{c.handle && c.handle !== c.name ? `${c.handle} · ` : ''}{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></strong>
           <span>{ru ? 'Досье' : 'Profile'}</span><ChevronRight size={16}/>
         </span>
         <span className="profile-values">

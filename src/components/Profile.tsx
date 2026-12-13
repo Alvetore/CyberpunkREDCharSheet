@@ -1,4 +1,5 @@
 import { Modal } from './Modal';
+import { ConfirmModal } from './ConfirmModal';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import type { Character, ContactKind, Dossier } from '../types/character';
@@ -42,6 +43,7 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [portraitError, setPortraitError] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null);
   const upload = useRef(0);
   useEffect(() => () => { upload.current++; }, []);
   const kinds: Record<ContactKind, string> = ru ? { contact: 'Контакт', ally: 'Союзник', enemy: 'Враг', organization: 'Организация' } :
@@ -127,12 +129,15 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
         <b>{row.name}</b> · {kinds[row.kind]}<p>{row.details}</p>
         {note([kinds[row.kind], row.name, row.details])}
         <button aria-label={edit + ' ' + row.name} onClick={() => {setContact(row);setForm('contact');}}><Pencil size={14} /></button>
-        <button aria-label={remove + ' ' + row.name} onClick={() => {
-          if (!confirm(ru ? 'Удалить контакт и отвязать его от заданий?' : 'Remove this contact and unlink missions?')) return;
-          save({ contacts: d.contacts.filter(a => a.id !== row.id), missions: d.missions.map(m => m.contact === row.id ? { ...m, contact: undefined } : m) }, remove + ' · ' + row.name);
-          if (contact.id === row.id) setContact(blankContact);
-          if (task.contact === row.id) setTask({ ...task, contact: '' });
-        }}><Trash2 size={14} /></button>
+        <button aria-label={remove + ' ' + row.name} onClick={() => setPendingDelete({
+          title: remove,
+          message: ru ? `Удалить контакт «${row.name}» и отвязать его от заданий?` : `Remove "${row.name}" and unlink missions?`,
+          onConfirm: () => {
+            save({ contacts: d.contacts.filter(a => a.id !== row.id), missions: d.missions.map(m => m.contact === row.id ? { ...m, contact: undefined } : m) }, remove + ' · ' + row.name);
+            if (contact.id === row.id) setContact(blankContact);
+            if (task.contact === row.id) setTask({ ...task, contact: '' });
+          }
+        })}><Trash2 size={14} /></button>
       </article>)}
     </section>
     <section className="panel">
@@ -169,11 +174,14 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
         <p>{[nameOf(row.contact), row.details].filter(Boolean).join(' · ')}</p>
         {note([row.done ? '[x]' : '[ ]', row.title, nameOf(row.contact), row.details])}
         <button aria-label={edit + ' ' + row.title} onClick={() => {setTask({ ...row, contact: row.contact ?? '' });setForm('mission');}}><Pencil size={14} /></button>
-        <button aria-label={remove + ' ' + row.title} onClick={() => {
-          if (!confirm(remove + ' ' + row.title + '?')) return;
-          save({ missions: d.missions.filter(m => m.id !== row.id) }, remove + ' · ' + row.title);
-          if (task.id === row.id) setTask(blankMission);
-        }}><Trash2 size={14} /></button>
+        <button aria-label={remove + ' ' + row.title} onClick={() => setPendingDelete({
+          title: remove,
+          message: remove + ' «' + row.title + '»?',
+          onConfirm: () => {
+            save({ missions: d.missions.filter(m => m.id !== row.id) }, remove + ' · ' + row.title);
+            if (task.id === row.id) setTask(blankMission);
+          }
+        })}><Trash2 size={14} /></button>
       </article>)}
     </section>
     <section className="panel">
@@ -199,9 +207,11 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       {full(d.timeline.length)}
       {d.timeline.map(row => <article key={row.id}><b>{row.date}</b><p>{row.text}</p>
         {note([row.date, row.text])}
-        <button aria-label={remove + ' ' + row.date} onClick={() => {
-          if (confirm(remove + '?')) save({ timeline: d.timeline.filter(t => t.id !== row.id) }, remove + ' · ' + row.date);
-        }}><Trash2 size={14} /></button>
+        <button aria-label={remove + ' ' + row.date} onClick={() => setPendingDelete({
+          title: remove,
+          message: ru ? `Удалить событие «${row.date}»?` : `Delete event "${row.date}"?`,
+          onConfirm: () => save({ timeline: d.timeline.filter(t => t.id !== row.id) }, remove + ' · ' + row.date)
+        })}><Trash2 size={14} /></button>
       </article>)}
     </section>
     <section className="panel">
@@ -230,5 +240,16 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
       </Modal>}
       {d.progress.map((p, i) => <p key={i}>{new Date(p.at).toLocaleDateString(lang)} · <b>{p.delta > 0 ? '+' : ''}{p.delta} IP</b> · {p.reason}</p>)}
     </section>
+    {pendingDelete && (
+      <ConfirmModal
+        title={pendingDelete.title}
+        message={pendingDelete.message}
+        confirmLabel={remove}
+        cancelLabel={cancel}
+        danger
+        onClose={() => setPendingDelete(null)}
+        onConfirm={pendingDelete.onConfirm}
+      />
+    )}
   </div>;
 }

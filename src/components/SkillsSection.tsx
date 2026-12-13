@@ -10,6 +10,7 @@ import {
   BookOpen, Search, ShieldAlert, HeartPulse, Trash2, Plus, Wand2, X, Dices,
   Eye, Activity, Route, GraduationCap, Swords, Sparkles, Crosshair, MessagesSquare, Wrench, type LucideIcon
 } from 'lucide-react';
+import { ConfirmModal } from './ConfirmModal';
 
 interface SkillsSectionProps {
   character: Character;
@@ -84,6 +85,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     catch { /* filters still work in memory */ }
   },[filterKey,selectedCategory,searchQuery,trainedOnly]);
   const [showAddCustom, setShowAddCustom] = useState(false);
+  const [confirmRolePkg, setConfirmRolePkg] = useState(false);
 
   // Count skills with training (rank > 0 or active role bonus)
   const trainedSkillsCount = character.skills.filter(
@@ -151,15 +153,13 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 
   const handleApplyRolePackage = () => {
     sfx.playClick();
-    const pkg = CPR_ROLE_PACKAGES[character.role];
-    const roleName = lang === 'ru' ? (pkg ? pkg.nameRu : character.role) : character.role;
-    const confirmed = window.confirm(
-      lang === 'ru'
-        ? `Пересчитать распределение навыков под текущую роль «${roleName}» (официальный пакет правил Cyberpunk RED, 86 очков)?\n\nЭто действие установит уровни навыков согласно базовому набору Streetrat для роли ${roleName}. Пользовательские навыки сохранятся.`
-        : `Recalculate skills for current role "${roleName}" (official Cyberpunk RED Streetrat package, 86 pts)?\n\nThis will reset skill levels to the default template for ${roleName}. Custom skills will be preserved.`
-    );
-    if (!confirmed || !pkg) return;
+    if (!CPR_ROLE_PACKAGES[character.role]) return;
+    setConfirmRolePkg(true);
+  };
 
+  const applyRolePackageConfirmed = () => {
+    const pkg = CPR_ROLE_PACKAGES[character.role];
+    if (!pkg) return;
     const customSkills = character.skills.filter((s) => s.isCustom);
     const updated = [
       ...CPR_SKILLS.map((s) => ({
@@ -289,94 +289,101 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 
       {/* Warnings & Modifiers notices */}
       {(woundPenalty < 0 || armorPenalty < 0) && (
-        <div className="flex flex-wrap gap-2 text-xs">
+        <div className="flex flex-wrap gap-2">
           {woundPenalty < 0 && (
-            <div className="bg-red-950/50 border border-red-800 rounded px-2.5 py-1 text-red-300 flex items-center gap-1.5">
-              <HeartPulse size={13} className="text-red-400" />
-              <span>
-                {lang === 'ru'
-                  ? `Штраф ранений: ${woundPenalty} ко всем навыкам`
-                  : `Wound penalty: ${woundPenalty} to all skills`}
-              </span>
-            </div>
+            <span className="ui-badge danger">
+              <HeartPulse size={13} />
+              {lang === 'ru'
+                ? `Штраф ранений: ${woundPenalty} ко всем навыкам`
+                : `Wound penalty: ${woundPenalty} to all skills`}
+            </span>
           )}
           {armorPenalty < 0 && (
-            <div className="bg-amber-950/40 border border-amber-800 rounded px-2.5 py-1 text-amber-300 flex items-center gap-1.5">
-              <ShieldAlert size={13} className="text-amber-400" />
-              <span>
-                {lang === 'ru'
-                  ? `Штраф брони: ${armorPenalty} к навыкам РЕФ и ЛВК`
-                  : `Armor penalty: ${armorPenalty} to REF & DEX skills`}
-              </span>
-            </div>
+            <span className="ui-badge money">
+              <ShieldAlert size={13} />
+              {lang === 'ru'
+                ? `Штраф брони: ${armorPenalty} к навыкам РЕФ и ЛВК`
+                : `Armor penalty: ${armorPenalty} to REF & DEX skills`}
+            </span>
           )}
         </div>
       )}
 
       {/* Add Custom Skill Form */}
       {showAddCustom && (
-        <div className="bg-zinc-900 border border-red-800/80 rounded-lg p-3 sm:p-4 shadow-lg space-y-3 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron font-bold text-xs uppercase text-red-400">
-              {t.addCustomSkill}
-            </span>
+        <div className="ui-section animate-fade-in">
+          <div className="ui-heading">
+            <h3 className="text-base font-bold text-[var(--ui-text)]">{t.addCustomSkill}</h3>
             <button
-              aria-label={ru ? 'Закрыть' : 'Close'} onClick={() => setShowAddCustom(false)}
-              className="text-zinc-500 hover:text-zinc-200"
+              type="button"
+              aria-label={ru ? 'Закрыть' : 'Close'}
+              onClick={() => setShowAddCustom(false)}
+              className="ui-btn icon-btn min-h-[36px] min-w-[36px]"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5">
-            <input
-              type="text"
-              placeholder={lang === 'ru' ? "Название (RU)" : "Name (RU)"}
-              value={customNameRu}
-              onChange={(e) => setCustomNameRu(e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-zinc-100"
-            />
-            <input
-              type="text"
-              placeholder="Name (EN)"
-              value={customNameEn}
-              onChange={(e) => setCustomNameEn(e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-zinc-100"
-            />
-            <select
-              aria-label={ru?'Характеристика':'Stat'} value={customStat}
-              onChange={(e) => setCustomStat(e.target.value as StatKey)}
-              className="bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
-            >
-              {(['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'] as StatKey[]).map((st) => (
-                <option key={st} value={st}>
-                  {lang === 'ru' ? 'Хар-ка:' : 'Stat:'} {st} ({STAT_DISPLAY_RU[st]})
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={ru?'Категория навыка':'Skill category'} value={customCategory}
-              onChange={(e) => setCustomCategory(e.target.value as SkillCategory)}
-              className="bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100"
-            >
-              {CATEGORY_MAP.map((cat) => (
-                <option key={cat.key} value={cat.key}>
-                  {t[cat.translationKey] as string}
-                </option>
-              ))}
-            </select>
-            <div className="flex gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5 items-end">
+            <label className="ui-field">
+              <span>{lang === 'ru' ? 'Название (RU)' : 'Name (RU)'}</span>
+              <input
+                type="text"
+                placeholder={lang === 'ru' ? 'Название (RU)' : 'Name (RU)'}
+                value={customNameRu}
+                onChange={(e) => setCustomNameRu(e.target.value)}
+              />
+            </label>
+            <label className="ui-field">
+              <span>Name (EN)</span>
+              <input
+                type="text"
+                placeholder="Name (EN)"
+                value={customNameEn}
+                onChange={(e) => setCustomNameEn(e.target.value)}
+              />
+            </label>
+            <label className="ui-field">
+              <span>{ru ? 'Характеристика' : 'Stat'}</span>
               <select
-                aria-label={ru?'Множитель IP':'IP multiplier'} value={customMultiplier}
-                onChange={(e) => setCustomMultiplier(parseInt(e.target.value, 10) as 1 | 2)}
-                className="bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-xs text-zinc-100 flex-1"
+                aria-label={ru?'Характеристика':'Stat'} value={customStat}
+                onChange={(e) => setCustomStat(e.target.value as StatKey)}
               >
-                <option value={1}>1x IP</option>
-                <option value={2}>2x IP</option>
+                {(['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'] as StatKey[]).map((st) => (
+                  <option key={st} value={st}>
+                    {st} ({STAT_DISPLAY_RU[st]})
+                  </option>
+                ))}
               </select>
+            </label>
+            <label className="ui-field">
+              <span>{ru ? 'Категория' : 'Category'}</span>
+              <select
+                aria-label={ru?'Категория навыка':'Skill category'} value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value as SkillCategory)}
+              >
+                {CATEGORY_MAP.map((cat) => (
+                  <option key={cat.key} value={cat.key}>
+                    {t[cat.translationKey] as string}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex gap-2 items-end">
+              <label className="ui-field flex-1">
+                <span>IP</span>
+                <select
+                  aria-label={ru?'Множитель IP':'IP multiplier'} value={customMultiplier}
+                  onChange={(e) => setCustomMultiplier(parseInt(e.target.value, 10) as 1 | 2)}
+                >
+                  <option value={1}>1× IP</option>
+                  <option value={2}>2× IP</option>
+                </select>
+              </label>
               <button
+                type="button"
                 onClick={handleAddCustomSkill}
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase rounded transition"
+                className="ui-btn primary shrink-0"
               >
                 {lang === 'ru' ? 'Создать' : 'Create'}
               </button>
@@ -391,6 +398,20 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
           {ru?'Сбросить фильтры':'Reset filters'}
         </button>
       </div>}
+      {confirmRolePkg && (
+        <ConfirmModal
+          title={ru ? `Пакет роли · ${roleName(character.role, lang)}` : `Role package · ${roleName(character.role, lang)}`}
+          message={
+            ru
+              ? `Пересчитать распределение навыков под текущую роль «${roleName(character.role, lang)}» (официальный пакет правил Cyberpunk RED, 86 очков)?\n\nПользовательские навыки сохранятся.`
+              : `Recalculate skills for "${roleName(character.role, lang)}" (official Cyberpunk RED Streetrat package, 86 pts)?\n\nCustom skills will be preserved.`
+          }
+          confirmLabel={ru ? 'Применить пакет' : 'Apply package'}
+          cancelLabel={ru ? 'Отмена' : 'Cancel'}
+          onClose={() => setConfirmRolePkg(false)}
+          onConfirm={applyRolePackageConfirmed}
+        />
+      )}
     </div>
   );
 };

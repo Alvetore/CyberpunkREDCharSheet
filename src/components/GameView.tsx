@@ -12,6 +12,7 @@ import { RoleSection } from './RoleSection';
 import { GameRoll, rollOutcome } from './GameRoll';
 import { NotesPanel } from './NotesPanel';
 import { SupportLink } from './SupportLink';
+import { ConfirmModal } from './ConfirmModal';
 import { gearCyberwareDevice } from '../utils/gearCyberware';
 
 type Props = {
@@ -48,6 +49,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   }, [prefsKey, query, trained, details, compact]);
   const [settings, setSettings] = useState(false);
   const [notice, setNotice] = useState('');
+  const [confirmItem, setConfirmItem] = useState<{ id: string; name: string } | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [positions] = useState(() => new Map<string, number>());
   const hp = maxHP(c), hum = calculateHumanityStats(c);
@@ -126,9 +128,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
       id: 'item:' + g.id, name: g.name, detail: (ru ? 'В рюкзаке · ' : 'Backpack · ') + g.quantity,
       run: () => {
         if (g.quantity < 1) { setError(ru ? 'Предмет закончился' : 'Out of stock'); return; }
-        if (!confirm((ru ? 'Использовать 1 шт. — ' : 'Use one — ') + g.name + '?')) return;
-        update({ ...c, gear: c.gear.map(x => x.id === g.id ? { ...x, quantity: x.quantity - 1 } : x) });
-        setNotice(g.name + ' · −1');
+        setConfirmItem({ id: g.id, name: g.name });
       }
     })),
     ...(c.shortcuts ?? []).map(s => ({
@@ -190,7 +190,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     <div className="game-top">
       {localPortrait(c) ? <img src={localPortrait(c)} className="size-12 object-cover rounded" alt="" /> : <img className="game-emblem" src="./app.svg" alt="" />}
       <label className="player"><select aria-label={ru ? 'Персонаж' : 'Character'} value={c.id} onChange={e => onSelect(e.target.value)}>
-        {characters.map(char => <option key={char.id} value={char.id}>{char.name} · {char.handle}</option>)}</select>
+        {characters.map(char => <option key={char.id} value={char.id}>{char.handle && char.handle !== char.name ? char.handle + ' · ' : ''}{char.name}</option>)}</select>
         <small>{roleName(c.role, lang)} · {ru ? 'ранг' : 'rank'} {c.roleRank}</small></label>
       <SupportLink lang={lang} />
       <button onClick={onSheet}><ArrowLeft size={16} />{ru ? 'Лист' : 'Edit'}</button>
@@ -206,7 +206,10 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
                 <h2><HeartPulse size={21} />{ru ? 'Здоровье' : 'Health'}</h2>
                 <b>{c.hpCurrent}<span> / {hp}</span></b>
               </div>
-              <progress max={Math.max(1, hp)} value={c.hpCurrent} aria-label="HP" />
+              <div className="hp-track-wrap">
+                <progress max={Math.max(1, hp)} value={c.hpCurrent} aria-label="HP" />
+                <span className="hp-threshold" style={{ left: `${Math.min(98, Math.round((Math.ceil(hp / 2) / Math.max(1, hp)) * 100))}%` }} />
+              </div>
               <div className="steps">{[-5, -1, 1, 5].map(n => <button key={n} onClick={() => changeHP(n)} disabled={n < 0 ? c.hpCurrent === 0 : c.hpCurrent >= hp}>{signed(n)}</button>)}</div>
               {!!wound && <b className="warning">{c.hpCurrent === 0 ? (ru ? 'При смерти' : 'Mortally wounded') : (ru ? 'Тяжёлое ранение' : 'Seriously wounded')} {wound}</b>}
               {!!injury && <b className="warning">{ru ? 'Штраф травм' : 'Injury penalty'} {injury}</b>}
@@ -300,5 +303,18 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     </div>
     {showResult && last && <button className="quick-feedback" onClick={() => { setShowResult(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
       {last.title} · {last.total}{last.isSuccess !== undefined && ' · ' + rollOutcome(last, ru)}</button>}
+    {confirmItem && (
+      <ConfirmModal
+        title={ru ? 'Использовать предмет' : 'Use item'}
+        message={(ru ? 'Использовать 1 шт. — ' : 'Use one — ') + confirmItem.name + '?'}
+        confirmLabel={ru ? 'Использовать' : 'Use 1'}
+        cancelLabel={ru ? 'Отмена' : 'Cancel'}
+        onClose={() => setConfirmItem(null)}
+        onConfirm={() => {
+          update({ ...c, gear: c.gear.map(x => x.id === confirmItem.id ? { ...x, quantity: Math.max(0, x.quantity - 1) } : x) });
+          setNotice(confirmItem.name + ' · −1');
+        }}
+      />
+    )}
   </div>;
 }

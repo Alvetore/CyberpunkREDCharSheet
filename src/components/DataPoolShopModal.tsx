@@ -47,6 +47,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
   const [isFreeMode, setIsFreeMode] = useState(false);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [purchaseSuccessMessage, setPurchaseSuccessMessage] = useState<string | null>(null);
+  const [shopError, setShopError] = useState<string | null>(null);
   const [vehicleUpgradeTargets, setVehicleUpgradeTargets] = useState<Record<string, string>>({});
   const ru=lang==='ru';
   const [cart,setCart]=useState<OrderLine[]>([]);
@@ -71,6 +72,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
       setActiveTab(initialCategory);
       setIsFreeMode(false);
       setSearchQuery('');
+      setShopError(null);
     }
   }, [isOpen, initialCategory]);
 
@@ -102,7 +104,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
         type: 'armor',
         categoryLabel: a.location === 'shield' ? (lang === 'ru' ? 'Щит' : 'Shield') : a.location === 'head' ? (lang === 'ru' ? 'Шлем' : 'Helmet') : (lang === 'ru' ? 'Броня' : 'Armor'),
         costEb: a.costEb,
-        description: a.notes || (lang === 'ru' ? `ОС: ${a.spMax}, Штраф: ${a.penalty}` : `SP: ${a.spMax}, Penalty: ${a.penalty}`),
+        description: a.notes || (lang === 'ru' ? `SP: ${a.spMax}, Штраф: ${a.penalty}` : `SP: ${a.spMax}, Penalty: ${a.penalty}`),
         armorData: a
       });
     });
@@ -246,8 +248,9 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
   };
 
   const purchase = (lines:OrderLine[]) => {
+    setShopError(null);
     const result=checkout(character,lines,isFreeMode,lang);
-    if(typeof result==='string'){alert(result);return false;}
+    if(typeof result==='string'){setShopError(result);return false;}
     onUpdateCharacter(result);
     sfx.playCritSuccess();
     setPurchaseSuccessMessage((ru?'Куплено · ':'Purchased · ')+lines.map(l=>l.item.name).join(', ')+' (−'+(character.cashEb-result.cashEb)+' eb)');
@@ -297,8 +300,8 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
               <option value="price_asc">{lang === 'ru' ? 'Сначала дешевые' : 'Price: Low to High'}</option>
               <option value="price_desc">{lang === 'ru' ? 'Сначала дорогие' : 'Price: High to Low'}</option>
             </select>
-              <input type="number" aria-label={ru?"Максимальная цена":"Maximum price"} min={0} className="bg-zinc-950 w-32 p-2 rounded" placeholder={ru?'До, eb':'Max eb'} value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}/>
-              <select aria-label={ru?'Источник':'Source'} className="bg-zinc-950 p-2 rounded max-w-full" value={source} onChange={e=>setSource(e.target.value)}>
+              <input type="number" aria-label={ru?"Максимальная цена":"Maximum price"} min={0} className="w-32" placeholder={ru?'До, eb':'Max eb'} value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}/>
+              <select aria-label={ru?'Источник':'Source'} className="max-w-full" value={source} onChange={e=>setSource(e.target.value)}>
                 <option value="">{ru?'Все источники':'All sources'}</option>
                 {sources.map(s=><option key={s}>{s}</option>)}
               </select>
@@ -328,6 +331,10 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
             <button className="primary" onClick={()=>setFiltersOpen(false)}>{ru?'Показать':'Show'} · {filteredItems.length}</button>
           </div>
         </div>
+        {shopError && <div role="alert" className="ui-alert mx-3 mt-2 flex items-center justify-between gap-2">
+          <span>{shopError}</span>
+          <button type="button" className="ui-btn icon-btn min-h-[28px] min-w-[28px]" aria-label={ru?'Скрыть ошибку':'Dismiss error'} onClick={()=>setShopError(null)}><X size={15}/></button>
+        </div>}
         {purchaseSuccessMessage && <div className="market-receipt" role="status">
           <span>{purchaseSuccessMessage}</span>
           <button className="ui-btn icon-btn" aria-label={ru?'Скрыть уведомление':'Dismiss'} onClick={()=>setPurchaseSuccessMessage(null)}><X size={17}/></button>
@@ -371,22 +378,22 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                     {item.description && <p className={isExpanded?'':'line-clamp-2'}>{item.description}</p>}
                     {/* Vehicle upgrade target */}
                     {item.type === 'vehicle_upgrade' && (
-                      <div className="mt-2 pt-2 border-t border-zinc-900">
-                        <label className="block text-[10px] text-zinc-400 font-semibold mb-1">
+                      <div className="mt-2 pt-2 border-t border-[var(--ui-line)]">
+                        <label className="block text-xs text-[var(--ui-muted)] font-medium mb-1">
                           {lang === 'ru' ? 'Установить на транспорт:' : 'Install on vehicle:'}
                         </label>
                         {compatibleVehicles.length > 0 ? (
                           <select
                             aria-label={ru?'Транспорт':'Vehicle'} value={selectedVehicleId}
                             onChange={(e) => setVehicleUpgradeTargets(previous => ({ ...previous, [item.id]: e.target.value }))}
-                            className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-[11px] text-zinc-100 min-h-[32px]"
+                            className="w-full bg-[var(--ui-canvas)] border border-[var(--ui-line)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--ui-text)] min-h-[34px]"
                           >
                             {compatibleVehicles.map(vehicle => (
                               <option key={vehicle.id} value={vehicle.id}>{vehicle.name}</option>
                             ))}
                           </select>
                         ) : (
-                          <p className="text-[10px] text-amber-400">
+                          <p className="text-xs text-[var(--ui-money)]">
                             {character.vehicles?.length
                               ? (lang === 'ru' ? 'Нет совместимого транспорта или улучшение уже установлено.' : 'No compatible vehicle, or the upgrade is already installed.')
                               : (lang === 'ru' ? 'Сначала купите или добавьте транспорт.' : 'Buy or add a vehicle first.')}
@@ -406,22 +413,22 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                     </div>
                     <div className="item-details" hidden={!isExpanded}>
                       {isExpanded && <>
-                      <div className="flex flex-wrap items-center gap-1.5 my-2 font-mono text-sm">
+                      <div className="flex flex-wrap items-center gap-1.5 my-2 font-mono text-xs">
                         {/* Weapon specs */}
                         {item.type === 'weapon' && item.weaponData && (
                           <>
-                            <span className="bg-red-950/60 text-red-300 border border-red-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge danger">
                               {lang === 'ru' ? 'Урон:' : 'DMG:'} <strong>{item.weaponData.damage}</strong>
                             </span>
-                            <span className="bg-zinc-900 text-zinc-300 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               ROF: <strong>{item.weaponData.standardRof}</strong>
                             </span>
                             {item.weaponData.magCapacity > 0 && (
-                              <span className="bg-zinc-900 text-zinc-300 border border-zinc-800 px-1.5 py-0.5 rounded">
+                              <span className="ui-badge">
                                 {lang === 'ru' ? 'Маг:' : 'Mag:'} <strong>{item.weaponData.magCapacity}</strong>
                               </span>
                             )}
-                            <span className="bg-zinc-900 text-zinc-400 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.weaponData.ammoType}
                             </span>
                           </>
@@ -430,15 +437,15 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                         {/* Armor specs */}
                         {item.type === 'armor' && item.armorData && (
                           <>
-                            <span className="bg-cyan-950 text-cyan-300 border border-cyan-800 px-1.5 py-0.5 rounded">
-                              {lang === 'ru' ? 'ОС:' : 'SP:'} <strong>{item.armorData.spMax}</strong>
+                            <span className="ui-badge info">
+                              SP: <strong>{item.armorData.spMax}</strong>
                             </span>
                             {item.armorData.penalty !== 0 && (
-                              <span className="bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded">
+                              <span className="ui-badge danger">
                                 {lang === 'ru' ? 'Штраф:' : 'Pen:'} <strong>{item.armorData.penalty}</strong>
                               </span>
                             )}
-                            <span className="bg-zinc-900 text-zinc-400 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.armorData.location === 'shield' ? (lang === 'ru' ? 'Щит (HP)' : 'Shield (HP)') : item.armorData.location === 'head' ? (lang === 'ru' ? 'Голова' : 'Head') : (lang === 'ru' ? 'Тело' : 'Body')}
                             </span>
                           </>
@@ -447,10 +454,10 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                         {/* Cyberware specs */}
                         {item.type === 'cyberware' && item.cyberwareData && (
                           <>
-                            <span className="bg-purple-950 text-purple-300 border border-purple-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge purple">
                               {lang === 'ru' ? 'ПЧ при установке:' : 'Installation HL:'} <strong>{item.cyberwareData.humanityCostKnown === false ? (lang === 'ru' ? 'не указана' : 'not specified') : item.cyberwareData.humanityCostFormula || item.cyberwareData.humanityCost}</strong>
                             </span>
-                            <span className="bg-zinc-900 text-zinc-400 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.cyberwareData.installLocation}
                             </span>
                           </>
@@ -459,25 +466,25 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                         {/* Vehicle specs */}
                         {item.type === 'vehicle' && item.vehicleData && (
                           <>
-                            <span className="bg-amber-950 text-amber-300 border border-amber-800 px-1.5 py-0.5 rounded">
-                              {lang === 'ru' ? 'ПЗТ:' : 'SDP:'} <strong>{item.vehicleData.sdpMax}</strong>
+                            <span className="ui-badge money">
+                              {lang === 'ru' ? 'SDP:' : 'SDP:'} <strong>{item.vehicleData.sdpMax}</strong>
                             </span>
-                            <span className="bg-zinc-900 text-zinc-300 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {lang === 'ru' ? 'Мест:' : 'Seats:'} <strong>{item.vehicleData.seats}</strong>
                             </span>
-                            <span className="bg-zinc-900 text-zinc-300 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.vehicleData.speedCombat}
                             </span>
-                            <span className="bg-zinc-900 text-zinc-400 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.vehicleData.speedNarrative}
                             </span>
                             {item.vehicleData.armorSp !== undefined && item.vehicleData.armorSp > 0 && (
-                              <span className="bg-cyan-950 text-cyan-300 border border-cyan-800 px-1.5 py-0.5 rounded">
-                                {lang === 'ru' ? 'ОС:' : 'SP:'} <strong>{item.vehicleData.armorSp}</strong>
+                              <span className="ui-badge info">
+                                SP: <strong>{item.vehicleData.armorSp}</strong>
                               </span>
                             )}
                             {item.vehicleData.nomadRankReq !== undefined && item.vehicleData.nomadRankReq > 0 && (
-                              <span className="bg-purple-950 text-purple-300 border border-purple-800 px-1.5 py-0.5 rounded">
+                              <span className="ui-badge purple">
                                 {lang === 'ru' ? `Кочевник ${item.vehicleData.nomadRankReq}` : `Nomad ${item.vehicleData.nomadRankReq}`}
                               </span>
                             )}
@@ -487,16 +494,16 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                         {/* Vehicle Upgrade specs */}
                         {item.type === 'vehicle_upgrade' && item.vehicleUpgradeData && (
                           <>
-                            <span className="bg-amber-950 text-amber-300 border border-amber-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge money">
                               {lang === 'ru' ? `Кочевник ${item.vehicleUpgradeData.nomadRank}` : `Nomad ${item.vehicleUpgradeData.nomadRank}`}
                             </span>
-                            <span className="bg-zinc-900 text-zinc-300 border border-zinc-800 px-1.5 py-0.5 rounded">
+                            <span className="ui-badge">
                               {item.vehicleUpgradeData.applicableCategory}
                             </span>
                           </>
                         )}
                       </div>
-                      {previews.has(item.id)&&<p className="my-2 text-sm text-cyan-500">
+                      {previews.has(item.id)&&<p className="my-2 text-xs text-[var(--ui-info)]">
                         {ru?'Пример установки · ':'Installation preview · '}{previews.get(item.id)?.text}
                       </p>}
                       </>}
@@ -525,26 +532,48 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
           </button> : <a href="https://alec-leon.github.io/data-pool/" target="_blank" rel="noreferrer">DataPool CPR ↗</a>}
         </div>
         {review && <Modal label={ru ? 'Корзина и сравнение' : 'Cart and comparison'} onClose={() => setReview(false)}>
-          <section className="market-cart bg-zinc-900 p-4 rounded-lg max-w-2xl w-full max-h-[90dvh] overflow-y-auto text-sm space-y-4">
-            <button className="underline p-2" onClick={()=>setReview(false)}>← {ru?'В магазин':'Back to shop'}</button>
-            {compare.length>0&&<div className="grid sm:grid-cols-2 gap-3">
-              {compare.map(i=><article key={i.id} className="min-w-0 break-words space-y-2 border border-zinc-700 rounded p-2">
-                <b>{i.name}</b><p>{i.categoryLabel} · {sourceOf(i)}</p>
-                <strong className="text-amber-500">{gearPrice(i.gearData??i,lang)}</strong>
-                {i.armorData&&<p>SP {i.armorData.spMax} · {i.armorData.penalty}</p>}
-                {i.vehicleData&&<p>SDP {i.vehicleData.sdpMax} · SP {i.vehicleData.armorSp??0}</p>}
-                <p>{previews.get(i.id)?.text}</p><p>{i.description}</p>
-                <button className="underline" onClick={()=>setCompare(compare.filter(v=>v!==i))}>{ru?'Убрать':'Remove'}</button>
-              </article>)}
-            </div>}
-            <h3 className="font-bold">{ru?'Корзина':'Cart'} · {total} eb</h3>
-            {cart.map(({item,target},i)=><div key={i} className="flex items-center justify-between gap-2">
-              <span>{item.name} {target&&' · '+character.vehicles?.find(v=>v.id===target)?.name} · {isFreeMode?0:item.costEb} eb</span>
-              <button className="p-2 underline" onClick={()=>setCart(cart.filter((_,idx)=>idx!==i))}>{ru?'Убрать':'Remove'}</button>
-            </div>)}
-            <p>{ru?'Наличные':'Cash'} {character.cashEb} → {character.cashEb-total} eb</p>
-            <button className="bg-red-600 text-white rounded p-3 disabled:opacity-40" disabled={!cart.length||total>character.cashEb}
-              onClick={()=>{if(purchase(cart)){setCart([]);setReview(false);}}}>{ru?'Оформить заказ':'Checkout'}</button>
+          <section className="market-cart ui-modal-shell" style={{ width: 'min(100%, 680px)' }}>
+            <div className="ui-modal-head">
+              <h3>
+                <ShoppingCart size={17} className="text-[var(--ui-accent)]" />
+                <span>{ru ? 'Корзина и сравнение' : 'Cart & comparison'}</span>
+              </h3>
+              <button type="button" className="ui-btn subtle min-h-[34px] text-xs" onClick={() => setReview(false)}>
+                ← {ru ? 'В магазин' : 'Back to shop'}
+              </button>
+            </div>
+            <div className="ui-modal-body space-y-4 text-sm">
+              {shopError && <p role="alert" className="ui-alert">{shopError}</p>}
+              {compare.length > 0 && <div className="grid sm:grid-cols-2 gap-3">
+                {compare.map(i => <article key={i.id} className="ui-inset min-w-0 break-words space-y-1.5">
+                  <div className="font-semibold text-[var(--ui-text)]">{i.name}</div>
+                  <p className="text-xs text-[var(--ui-muted)]">{i.categoryLabel} · {sourceOf(i)}</p>
+                  <strong className="text-[var(--ui-money)] font-mono">{gearPrice(i.gearData ?? i, lang)}</strong>
+                  {i.armorData && <p className="text-xs font-mono">SP {i.armorData.spMax} · {i.armorData.penalty}</p>}
+                  {i.vehicleData && <p className="text-xs font-mono">SDP {i.vehicleData.sdpMax} · SP {i.vehicleData.armorSp ?? 0}</p>}
+                  {previews.get(i.id)?.text && <p className="text-xs text-[var(--ui-info)]">{previews.get(i.id)?.text}</p>}
+                  <p className="text-xs text-[var(--ui-muted)] leading-relaxed">{i.description}</p>
+                  <button type="button" className="ui-btn subtle min-h-[30px] text-xs" onClick={() => setCompare(compare.filter(v => v !== i))}>{ru ? 'Убрать' : 'Remove'}</button>
+                </article>)}
+              </div>}
+              <div className="space-y-2">
+                <h4 className="font-semibold text-[var(--ui-text)]">{ru ? 'Корзина' : 'Cart'} · <span className="font-mono text-[var(--ui-money)]">{total} eb</span></h4>
+                {cart.length === 0 ? (
+                  <p className="text-xs text-[var(--ui-muted)]">{ru ? 'Корзина пуста' : 'Cart is empty'}</p>
+                ) : cart.map(({ item, target }, i) => <div key={i} className="ui-inset flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--ui-text)]">
+                    <strong>{item.name}</strong>{target && ' · ' + character.vehicles?.find(v => v.id === target)?.name} · <span className="font-mono text-[var(--ui-money)]">{isFreeMode ? 0 : item.costEb} eb</span>
+                  </span>
+                  <button type="button" className="ui-btn subtle min-h-[30px] text-xs px-2.5" onClick={() => setCart(cart.filter((_, idx) => idx !== i))}>{ru ? 'Убрать' : 'Remove'}</button>
+                </div>)}
+              </div>
+              <p className="text-xs font-mono text-[var(--ui-muted)]">{ru ? 'Наличные' : 'Cash'}: {character.cashEb} → <strong className={character.cashEb - total < 0 ? 'text-[var(--ui-danger)]' : 'text-[var(--ui-ok)]'}>{character.cashEb - total} eb</strong></p>
+            </div>
+            <div className="ui-modal-foot">
+              <button type="button" className="ui-btn subtle" onClick={() => setReview(false)}>{ru ? 'Закрыть' : 'Close'}</button>
+              <button type="button" className="ui-btn primary" disabled={!cart.length || total > character.cashEb}
+                onClick={() => { if (purchase(cart)) { setCart([]); setReview(false); } }}>{ru ? 'Оформить заказ' : 'Checkout'}</button>
+            </div>
           </section>
         </Modal>}
       </section>

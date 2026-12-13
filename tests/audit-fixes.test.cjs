@@ -308,8 +308,6 @@ test('audit: therapy rejects treatment when cash is insufficient for fee', () =>
   c.humanityCurrent = 40;
 
   let updated = null;
-  let alertMessage = null;
-  global.alert = msg => { alertMessage = msg; };
 
   const view = mount(TherapyModal, {
     isOpen: true,
@@ -331,7 +329,8 @@ test('audit: therapy rejects treatment when cash is insufficient for fee', () =>
   therapyBtn.props.onClick();
 
   assert.equal(updated, null);
-  assert.ok(alertMessage && alertMessage.includes('Insufficient funds'));
+  const alertNode = nodes(view.render(), n => n.props.role === 'alert')[0];
+  assert.ok(alertNode && label(alertNode).includes('Insufficient funds'));
 });
 
 test('audit: therapy applies only after a passing Medtech check at the matching DV', () => {
@@ -340,8 +339,6 @@ test('audit: therapy applies only after a passing Medtech check at the matching 
   c.humanityCurrent = 40;
 
   let updated = null;
-  let alertMessage = null;
-  global.alert = msg => { alertMessage = msg; };
 
   const view = mount(TherapyModal, {
     isOpen: true,
@@ -354,19 +351,23 @@ test('audit: therapy applies only after a passing Medtech check at the matching 
   const checkInput = () => nodes(view.render(), n => n.type === 'input' && n.props['aria-label'] === 'Medtech check result')[0];
   const standardButton = () => nodes(view.render(), n => n.type === 'button' && n.props.onClick?.toString().includes('executeTherapy'))[0];
   const extremeButton = () => nodes(view.render(), n => n.type === 'button' && n.props.onClick?.toString().includes('executeTherapy'))[1];
+  const alertText = () => {
+    const alertNode = nodes(view.render(), n => n.props.role === 'alert')[0];
+    return alertNode ? label(alertNode) : '';
+  };
 
   assert.equal(standardButton().props.disabled, true, 'No check yet');
   checkInput().props.onChange({ target: { value: '15' } });
   assert.equal(standardButton().props.disabled, true, 'DV15 not met');
   standardButton().props.onClick();
   assert.equal(updated, null);
-  assert.match(alertMessage, /Medtech check failed: DV15/);
+  assert.match(alertText(), /Medtech check failed: DV15/);
 
   checkInput().props.onChange({ target: { value: '17' } });
   assert.equal(extremeButton().props.disabled, true);
   extremeButton().props.onClick();
   assert.equal(updated, null);
-  assert.match(alertMessage, /Medtech check failed: DV17/);
+  assert.match(alertText(), /Medtech check failed: DV17/);
   checkInput().props.onChange({ target: { value: '18' } });
   assert.equal(extremeButton().props.disabled, false);
 

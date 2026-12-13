@@ -21,14 +21,18 @@ export const BackpackEquipmentSection: React.FC<Props> = ({ character, lang, onU
   ];
   const install = character.cyberware.find(item => item.id === installId);
   if (!rows.length && !install) return null;
-  return <section className="rounded-lg border border-cyan-900 bg-zinc-900 p-3 space-y-3">
-    <h3 className="font-semibold text-sm text-cyan-300">{lang === 'ru' ? 'Снаряжение в рюкзаке' : 'Backpack equipment'} · {rows.length}</h3>
-    <p className="text-xs text-zinc-500">{lang === 'ru' ? 'Эти предметы не используются. Их параметры и состояние сохранены.' : 'These items are inactive. Their stats and condition are preserved.'}</p>
-    <div className="grid md:grid-cols-2 gap-2">{rows.map(row => <article key={row.id} className="rounded border border-zinc-800 bg-zinc-950 p-3 space-y-2">
-      <div className="flex flex-wrap justify-between gap-2"><strong className="text-xs text-zinc-200">{row.name}</strong><span className="text-[10px] text-cyan-400">{row.type}</span></div>
-      <p className="text-[11px] text-zinc-400">{row.stats}</p>
-      <details className="text-xs text-zinc-500"><summary>{lang === 'ru' ? 'Описание' : 'Description'}</summary><p className="whitespace-pre-line max-h-40 overflow-y-auto mt-2">{row.notes}</p></details>
-      <div className="flex justify-between gap-2"><button onClick={row.use} className="px-2 py-1 rounded bg-cyan-950 text-cyan-300 text-xs">{row.useLabel}</button><button aria-label={`${lang === 'ru' ? 'Удалить из рюкзака' : 'Remove from backpack'}: ${row.name}`} onClick={row.remove} className="text-xs text-zinc-500 hover:text-red-400">{lang === 'ru' ? 'Удалить' : 'Remove'}</button></div>
+  return <section className="ui-section">
+    <div>
+      <h3 className="font-bold text-base text-[var(--ui-text)]">{lang === 'ru' ? 'Снаряжение в рюкзаке' : 'Backpack equipment'} <small className="ui-badge">{rows.length}</small></h3>
+      <p className="ui-heading-sub">{lang === 'ru' ? 'Эти предметы не используются. Их параметры и состояние сохранены.' : 'These items are inactive. Their stats and condition are preserved.'}</p>
+    </div>
+    <div className="grid md:grid-cols-2 gap-3">{rows.map(row => <article key={row.id} className="ui-inset flex flex-col justify-between gap-2.5">
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm text-[var(--ui-text)]">{row.name}</strong><span className="ui-badge info">{row.type}</span></div>
+        <p className="text-xs font-mono text-[var(--ui-muted)]">{row.stats}</p>
+        {row.notes && <details className="text-xs text-[var(--ui-muted)]"><summary className="cursor-pointer">{lang === 'ru' ? 'Описание' : 'Description'}</summary><p className="whitespace-pre-line max-h-40 overflow-y-auto mt-2">{row.notes}</p></details>}
+      </div>
+      <div className="flex justify-between items-center gap-2 pt-2 border-t border-[var(--ui-line)]"><button onClick={row.use} className="ui-btn info min-h-[36px] text-xs">{row.useLabel}</button><button aria-label={`${lang === 'ru' ? 'Удалить из рюкзака' : 'Remove from backpack'}: ${row.name}`} onClick={row.remove} className="ui-btn danger min-h-[36px] text-xs">{lang === 'ru' ? 'Удалить' : 'Remove'}</button></div>
     </article>)}</div>
     {install && <CyberwareInstallModal key={install.id} character={character} item={install} lang={lang} onUpdateCharacter={onUpdateCharacter} onClose={() => setInstallId(null)} />}
   </section>;

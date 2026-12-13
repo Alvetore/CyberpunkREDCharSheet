@@ -111,35 +111,33 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
 
   return (
     <Modal label={lang === 'ru' ? 'Расчёт урона' : 'Damage calculator'} onClose={onClose}>
-      <div className="bg-zinc-900 border-2 border-red-600 w-full max-w-xl rounded-lg shadow-2xl shadow-red-950 flex flex-col max-h-[94dvh] sm:max-h-[90vh] overflow-hidden">
+      <div className="ui-modal-shell" style={{ width: 'min(100%, 640px)' }}>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-zinc-950 border-b border-red-800">
-          <div className="flex items-center gap-2 text-red-500 font-orbitron font-bold">
-            <HeartCrack size={20} className="animate-pulse" />
-            <span className="tracking-wider uppercase text-sm sm:text-base">
-              {lang === 'ru' ? 'Калькулятор урона и абляции брони (CPR)' : 'Damage & Armor Ablation Calculator (CPR)'}
-            </span>
-          </div>
-          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
+        <div className="ui-modal-head">
+          <h3>
+            <HeartCrack size={18} className="text-[var(--ui-danger)]" />
+            <span>{lang === 'ru' ? 'Калькулятор урона и абляции брони' : 'Damage & Armor Ablation Calculator'}</span>
+          </h3>
+          <button
+            type="button"
+            aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
             }}
-            className="text-zinc-400 hover:text-white p-1 hover:bg-zinc-800 rounded transition"
+            className="ui-btn icon-btn"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
         {/* Form Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="ui-modal-body space-y-4">
           {/* Location & Attack type selectors */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Hit Location */}
-            <div>
-              <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                {lang === 'ru' ? 'Локация попадания' : 'Hit Location'}
-              </label>
+            <div className="ui-field">
+              <label>{lang === 'ru' ? 'Локация попадания' : 'Hit location'}</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -148,14 +146,10 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                     setHitLocation('body');
                     setIsCalculated(false);
                   }}
-                  className={`py-2 px-3 rounded text-xs font-bold transition flex items-center justify-center gap-1.5 border ${
-                    hitLocation === 'body'
-                      ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-950'
-                      : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-                  }`}
+                  className={`ui-btn min-h-[38px] text-xs px-2 whitespace-nowrap ${hitLocation === 'body' ? 'primary' : 'subtle'}`}
                 >
                   <ShieldCheck size={14} />
-                  <span>{lang === 'ru' ? 'Тело' : 'Body'} (SP {effectiveSP(character, 'body')})</span>
+                  <span>{lang === 'ru' ? 'Тело' : 'Body'} · SP {effectiveSP(character, 'body')}</span>
                 </button>
 
                 <button
@@ -165,48 +159,41 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                     setHitLocation('head');
                     setIsCalculated(false);
                   }}
-                  className={`py-2 px-3 rounded text-xs font-bold transition flex items-center justify-center gap-1.5 border ${
-                    hitLocation === 'head'
-                      ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-950'
-                      : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-                  }`}
+                  className={`ui-btn min-h-[38px] text-xs px-2 whitespace-nowrap ${hitLocation === 'head' ? 'primary' : 'subtle'}`}
                 >
                   <Crosshair size={14} />
-                  <span>{lang === 'ru' ? 'Голова x2' : 'Head x2'} (SP {effectiveSP(character, 'head')})</span>
+                  <span>{lang === 'ru' ? 'Голова ×2' : 'Head ×2'} · SP {effectiveSP(character, 'head')}</span>
                 </button>
               </div>
             </div>
 
             {/* Attack Type */}
-            <div>
-              <label className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                {lang === 'ru' ? 'Тип атаки и боеприпасов' : 'Attack & Ammo Type'}
-              </label>
+            <div className="ui-field">
+              <label>{lang === 'ru' ? 'Тип атаки и боеприпасов' : 'Attack & ammo type'}</label>
               <select
                 value={attackType}
                 onChange={(e) => {
                   setAttackType(e.target.value as AttackType);
                   setIsCalculated(false);
                 }}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-2 text-xs text-zinc-100 font-semibold focus:border-red-500 focus:outline-none"
               >
                 <option value="ranged">
-                  {lang === 'ru' ? 'Стандартная / Огнестрел (Абляция -1 SP)' : 'Standard / Ranged (Ablation -1 SP)'}
+                  {lang === 'ru' ? 'Стандартная / Огнестрел (абляция -1 SP)' : 'Standard / Ranged (ablation -1 SP)'}
                 </option>
                 <option value="melee">
-                  {lang === 'ru' ? 'Холодное оружие / Боевые искусства (Игнорирует 50% SP!)' : 'Melee / Martial Arts (Ignores 50% SP!)'}
+                  {lang === 'ru' ? 'Холодное / БИ (игнор 50% SP)' : 'Melee / Martial Arts (halves SP)'}
                 </option>
                 <option value="brawling">{lang === 'ru' ? 'Драка (полная броня)' : 'Brawling (full SP)'}</option>
                 <option value="direct">{lang === 'ru' ? 'Прямой урон (без брони и абляции)' : 'Direct HP (no armor or ablation)'}</option>
                 <option value="ap">
-                  {lang === 'ru' ? 'Бронебойные патроны (AP) (Абляция -2 SP!)' : 'Armor-Piercing (AP) (Ablation -2 SP!)'}
+                  {lang === 'ru' ? 'Бронебойные AP (абляция -2 SP)' : 'Armor-Piercing AP (ablation -2 SP)'}
                 </option>
               </select>
             </div>
           </div>
 
           {/* Shield option */}
-          <div className="bg-zinc-950 border border-zinc-800 p-2.5 rounded-lg flex items-center justify-between text-xs">
+          <div className="ui-inset flex items-center justify-between gap-2 text-xs">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -215,52 +202,48 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   setHasShield(e.target.checked);
                   setIsCalculated(false);
                 }}
-                className="w-4 h-4 rounded accent-red-600 bg-zinc-900 border-zinc-700"
+                className="w-4 h-4 rounded accent-[var(--ui-accent)]"
               />
-              <span className="font-semibold text-zinc-200">
+              <span className="font-semibold text-[var(--ui-text)]">
                 {lang === 'ru' ? 'Защитный щит (Bulletproof Shield)' : 'Bulletproof Shield'}
               </span>
             </label>
 
             {hasShield && (
               <div className="flex items-center gap-1.5">
-                <span className="text-zinc-400 text-[11px]">{lang === 'ru' ? 'HP щита:' : 'Shield HP:'}</span>
+                <span className="text-[var(--ui-muted)] text-xs">{lang === 'ru' ? 'HP щита:' : 'Shield HP:'}</span>
                 <input
                   type="number"
                   min="0"
                   max="50"
                   value={shieldHp}
                   onChange={(e) => { setShieldHp(parseInt(e.target.value, 10) || 0); setIsCalculated(false); }}
-                  className="w-14 bg-zinc-900 border border-zinc-700 rounded px-1.5 py-0.5 text-center font-bold text-yellow-400"
+                  className="w-16 bg-[var(--ui-panel)] border border-[var(--ui-line)] rounded px-2 py-1 text-center font-mono font-bold text-[var(--ui-money)]"
                 />
               </div>
             )}
           </div>
 
           {/* Damage Input Options */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs text-zinc-400 uppercase font-semibold">
-                {lang === 'ru' ? 'Входящий урон' : 'Incoming Damage'}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-[var(--ui-muted)]">
+                {lang === 'ru' ? 'Входящий урон' : 'Incoming damage'}
               </label>
-              <div className="flex gap-2 text-xs">
+              <div className="ui-tabs">
                 <button
                   type="button"
+                  aria-pressed={damageInputMode === 'dice'}
                   onClick={() => { setDamageInputMode('dice'); setIsCalculated(false); }}
-                  className={`px-2 py-0.5 rounded font-semibold ${
-                    damageInputMode === 'dice' ? 'bg-red-950 text-red-400 border border-red-800' : 'text-zinc-500'
-                  }`}
                 >
                   {lang === 'ru' ? 'Бросить Nd6' : 'Roll Nd6'}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={damageInputMode === 'manual'}
                   onClick={() => { setDamageInputMode('manual'); setIsCalculated(false); }}
-                  className={`px-2 py-0.5 rounded font-semibold ${
-                    damageInputMode === 'manual' ? 'bg-red-950 text-red-400 border border-red-800' : 'text-zinc-500'
-                  }`}
                 >
-                  {lang === 'ru' ? 'Число урона' : 'Manual Flat'}
+                  {lang === 'ru' ? 'Число урона' : 'Manual flat'}
                 </button>
               </div>
             </div>
@@ -276,7 +259,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                       setIsCalculated(false);
                     }}
                     placeholder="e.g. 3d6, 4d6, 5d6"
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded px-3 py-2 text-zinc-100 font-bold text-center text-sm focus:border-red-500 focus:outline-none font-mono min-h-[38px]"
+                    className="flex-1 bg-[var(--ui-canvas)] border border-[var(--ui-line)] rounded-lg px-3 py-2 text-[var(--ui-text)] font-bold text-center text-sm font-mono min-h-[38px]"
                   />
                   <div className="flex flex-wrap gap-1.5 justify-center sm:justify-start">
                     {['2d6', '3d6', '4d6', '5d6'].map((preset) => (
@@ -287,7 +270,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                           setDiceFormula(preset);
                           setIsCalculated(false);
                         }}
-                        className="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded text-xs text-zinc-200 font-mono font-bold min-h-[34px] min-w-[40px] flex items-center justify-center transition"
+                        className={`ui-btn min-h-[36px] px-2.5 font-mono text-xs ${diceFormula === preset ? 'primary' : 'subtle'}`}
                       >
                         {preset}
                       </button>
@@ -296,15 +279,16 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 </div>
 
                 {rolledDice.length > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs text-zinc-400 bg-zinc-950 p-2 rounded border border-zinc-850 overflow-x-auto">
-                    <span className="shrink-0">{lang === 'ru' ? 'Выпало на кубиках:' : 'Rolled Dice:'}</span>
-                    <div className="flex gap-1">
+                  <div className="ui-inset flex items-center gap-2 text-xs text-[var(--ui-muted)] overflow-x-auto">
+                    <span className="shrink-0">{lang === 'ru' ? 'Выпало на кубиках:' : 'Rolled dice:'}</span>
+                    <div className="flex gap-1.5">
                       {rolledDice.map((d, i) => (
                         <span
                           key={i}
-                          className={`w-6 h-6 rounded flex items-center justify-center font-bold font-mono text-xs ${
-                            d === 6 ? 'bg-amber-600 text-black animate-pulse' : 'bg-zinc-800 text-zinc-200'
-                          }`}
+                          className="w-6 h-6 rounded flex items-center justify-center font-bold font-mono text-xs"
+                          style={d === 6
+                            ? { background: 'var(--ui-tint-money)', border: '1px solid var(--ui-border-money)', color: 'var(--ui-money)' }
+                            : { background: 'var(--ui-panel)', border: '1px solid var(--ui-line)', color: 'var(--ui-text)' }}
                         >
                           {d}
                         </span>
@@ -322,121 +306,122 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   setManualDamage(parseInt(e.target.value, 10) || 0);
                   setIsCalculated(false);
                 }}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded px-3 py-2 text-zinc-100 font-bold text-center text-lg focus:border-red-500 focus:outline-none min-h-[42px]"
+                className="w-full bg-[var(--ui-canvas)] border border-[var(--ui-line)] rounded-lg px-3 py-2 text-[var(--ui-text)] font-mono font-bold text-center text-lg min-h-[42px]"
               />
             )}
           </div>
 
-          {calculationError && <p role="alert" className="text-red-400 text-sm">{calculationError}</p>}
+          {calculationError && <p role="alert" className="ui-alert">{calculationError}</p>}
+
           {/* Calculate button */}
           <button
             type="button"
             onClick={handleRollAndCalculate}
-            className="w-full py-2.5 min-h-[42px] bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded transition flex items-center justify-center gap-2 shadow-lg shadow-red-950"
+            className="ui-btn primary w-full min-h-[42px]"
           >
             <Dices size={16} />
-            {lang === 'ru' ? 'РАССЧИТАТЬ УРОН И АБЛЯЦИЮ' : 'CALCULATE DAMAGE & ABLATION'}
+            <span>{lang === 'ru' ? 'Рассчитать урон и абляцию' : 'Calculate damage & ablation'}</span>
           </button>
 
           {/* RESULTS CARD */}
           {isCalculated && calcResult && (
-            <div className="bg-zinc-950 border border-red-800 rounded-lg p-3 sm:p-4 space-y-3 animate-fade-in">
-              <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="font-orbitron font-bold text-xs uppercase text-yellow-400">
-                  {lang === 'ru' ? 'Результат попадания' : 'Hit Result'} ({hitLocation === 'head' ? (lang === 'ru' ? 'Голова' : 'Head') : (lang === 'ru' ? 'Тело' : 'Body')})
+            <div className="ui-inset space-y-3 animate-fade-in" style={{ borderColor: calcResult.isPenetrated ? 'var(--ui-border-danger)' : 'var(--ui-border-ok)' }}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ui-line)] pb-2">
+                <span className="font-semibold text-sm text-[var(--ui-text)]">
+                  {lang === 'ru' ? 'Результат попадания' : 'Hit result'} ({hitLocation === 'head' ? (lang === 'ru' ? 'Голова' : 'Head') : (lang === 'ru' ? 'Тело' : 'Body')})
                 </span>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                    calcResult.isPenetrated
-                      ? 'bg-red-600 text-white'
-                      : 'bg-emerald-900 text-emerald-300'
-                  }`}
-                >
-                  {calcResult.shieldDamageTaken > 0 ? (lang === 'ru' ? 'ЩИТ ПРИНЯЛ ПОПАДАНИЕ' : 'SHIELD BLOCKED THE HIT') : calcResult.isPenetrated ? (lang === 'ru' ? 'БРОНЯ ПРОБИТА!' : 'ARMOR PENETRATED!') : (lang === 'ru' ? 'БРОНЯ ВЫДЕРЖАЛА!' : 'ARMOR DEFENDED!')}
+                <span className={`ui-badge ${calcResult.isPenetrated ? 'danger' : 'success'}`}>
+                  {calcResult.shieldDamageTaken > 0
+                    ? (lang === 'ru' ? 'Щит принял попадание' : 'Shield blocked hit')
+                    : calcResult.isPenetrated
+                    ? (lang === 'ru' ? 'Броня пробита' : 'Armor penetrated')
+                    : (lang === 'ru' ? 'Броня выдержала' : 'Armor defended')}
                 </span>
               </div>
 
               {/* Step-by-step breakdown */}
-              <div className="space-y-1.5 text-xs text-zinc-300 font-mono">
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">{lang === 'ru' ? 'Входящий урон:' : 'Incoming Damage:'}</span>
-                  <span className="font-bold text-white">{calcResult.totalDamageBeforeArmor}</span>
+              <div className="space-y-1.5 text-xs text-[var(--ui-text)] font-mono">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[var(--ui-muted)]">{lang === 'ru' ? 'Входящий урон:' : 'Incoming damage:'}</span>
+                  <span className="font-bold">{calcResult.totalDamageBeforeArmor}</span>
                 </div>
 
                 {hasShield && (
-                  <div className="flex justify-between text-yellow-400">
+                  <div className="flex justify-between gap-2 text-[var(--ui-money)]">
                     <span>{lang === 'ru' ? 'Потеря HP щита:' : 'Shield HP lost:'}</span>
-                    <span>-{calcResult.shieldDamageTaken} HP ({calcResult.shieldDestroyed ? (lang === 'ru' ? 'Щит РАЗРУШЕН!' : 'Shield DESTROYED!') : (lang === 'ru' ? `Осталось ${calcResult.remainingShieldHp} HP` : `${calcResult.remainingShieldHp} HP remaining`)})</span>
+                    <span>-{calcResult.shieldDamageTaken} HP ({calcResult.shieldDestroyed ? (lang === 'ru' ? 'Щит разрушен' : 'Shield destroyed') : (lang === 'ru' ? `осталось ${calcResult.remainingShieldHp} HP` : `${calcResult.remainingShieldHp} HP left`)})</span>
                   </div>
                 )}
 
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[var(--ui-muted)]">
                     {lang === 'ru' ? 'SP брони' : 'Armor SP'} ({currentArmor.name}):
                   </span>
-                  <span className="font-bold text-zinc-200">
-                    {currentSp} {attackType === 'melee' ? (lang === 'ru' ? `➔ ${calcResult.effectiveSp} (игнор 50%)` : `➔ ${calcResult.effectiveSp} (50% ignored)`) : ''}
+                  <span className="font-bold">
+                    {currentSp} {attackType === 'melee' ? (lang === 'ru' ? `→ ${calcResult.effectiveSp} (игнор 50%)` : `→ ${calcResult.effectiveSp} (50% ignored)`) : ''}
                   </span>
                 </div>
 
                 {calcResult.isPenetrated ? (
                   <>
-                    <div className="flex justify-between text-red-400">
-                      <span>{lang === 'ru' ? 'Пробивающий урон:' : 'Penetrating Damage:'}</span>
-                      <span>{calcResult.penetratingDamage}</span>
+                    <div className="flex justify-between gap-2 text-[var(--ui-danger)]">
+                      <span>{lang === 'ru' ? 'Пробивающий урон:' : 'Penetrating damage:'}</span>
+                      <span className="font-bold">{calcResult.penetratingDamage}</span>
                     </div>
 
                     {calcResult.headshotMultiplier > 1 && (
-                      <div className="flex justify-between text-amber-400 font-bold">
-                        <span>{lang === 'ru' ? 'Множитель выстрела в голову:' : 'Headshot Multiplier:'}</span>
-                        <span>x2 (+{calcResult.penetratingDamage} {lang === 'ru' ? 'доп.' : 'bonus'})</span>
+                      <div className="flex justify-between gap-2 text-[var(--ui-money)] font-bold">
+                        <span>{lang === 'ru' ? 'Множитель в голову:' : 'Headshot multiplier:'}</span>
+                        <span>×{calcResult.headshotMultiplier}</span>
                       </div>
                     )}
 
                     {calcResult.isCritInjury && (
-                      <div className="flex justify-between text-amber-300 font-bold">
-                        <span>{lang === 'ru' ? 'Критическое ранение (две 6):' : 'Critical Injury (two 6s):'}</span>
-                        <span>{lang === 'ru' ? '+5 урона напрямую в ОЗ!' : '+5 damage directly to HP!'}</span>
+                      <div className="flex justify-between gap-2 text-[var(--ui-money)] font-bold">
+                        <span>{lang === 'ru' ? 'Критическая травма (две 6):' : 'Critical injury (two 6s):'}</span>
+                        <span>{lang === 'ru' ? '+5 урона напрямую в HP' : '+5 direct HP damage'}</span>
                       </div>
                     )}
 
-                    <div className="flex justify-between text-red-300">
-                      <span>{lang === 'ru' ? 'Абляция брони' : 'Armor Ablation'} ({attackType === 'ap' ? (lang === 'ru' ? 'AP патроны' : 'AP ammo') : (lang === 'ru' ? 'стандарт' : 'standard')}):</span>
-                      <span className="font-bold">-{calcResult.ablationAmount} SP ({currentSp} ➔ {Math.max(0, currentSp - calcResult.ablationAmount)})</span>
+                    <div className="flex justify-between gap-2 text-[var(--ui-danger)]">
+                      <span>{lang === 'ru' ? 'Абляция брони' : 'Armor ablation'} ({attackType === 'ap' ? (lang === 'ru' ? 'AP' : 'AP') : (lang === 'ru' ? 'стандарт' : 'standard')}):</span>
+                      <span className="font-bold">-{calcResult.ablationAmount} SP ({currentSp} → {Math.max(0, currentSp - calcResult.ablationAmount)})</span>
                     </div>
                   </>
                 ) : (
-                  <div className="text-emerald-400 text-[11px] pt-1">
-                    {calcResult.shieldDamageTaken > 0 ? (lang === 'ru' ? 'Щит поглотил всё попадание. Персонаж и броня не повреждены.' : 'Shield absorbed the entire hit. Character and armor are unharmed.') : (lang === 'ru' ? 'Броня полностью поглотила урон. Броня не повреждена (абляция 0 SP).' : 'Armor absorbed all damage. Armor takes no damage (0 SP ablation).')}
+                  <div className="text-[var(--ui-ok)] text-xs pt-1 font-sans">
+                    {calcResult.shieldDamageTaken > 0
+                      ? (lang === 'ru' ? 'Щит поглотил всё попадание. Персонаж и броня не повреждены.' : 'Shield absorbed the entire hit. Character and armor are unharmed.')
+                      : (lang === 'ru' ? 'Броня полностью поглотила урон. Броня не повреждена (абляция 0 SP).' : 'Armor absorbed all damage. Armor takes no damage (0 SP ablation).')}
                   </div>
                 )}
               </div>
 
               {/* Critical Injury Alert */}
               {calcResult.rolledInjury && (
-                <div className="p-2.5 bg-red-950/60 border border-red-600 rounded text-xs space-y-1">
-                  <div className="flex items-center gap-1.5 font-orbitron font-bold text-red-400 uppercase">
+                <div className="ui-alert text-xs space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold">
                     <Flame size={14} />
-                    <span>{lang === 'ru' ? 'Получена критическая травма:' : 'Suffered Critical Injury:'} {lang === 'ru' ? calcResult.rolledInjury.nameRu : calcResult.rolledInjury.nameEn}!</span>
+                    <span>{lang === 'ru' ? 'Получена критическая травма:' : 'Suffered critical injury:'} {lang === 'ru' ? calcResult.rolledInjury.nameRu : calcResult.rolledInjury.nameEn}</span>
                   </div>
-                  <div className="text-[11px] text-zinc-300">
+                  <div className="text-xs opacity-90">
                     {lang === 'ru' ? calcResult.rolledInjury.effectRu : calcResult.rolledInjury.effectEn}
                   </div>
                 </div>
               )}
 
               {/* Final Summary Banner */}
-              <div className="pt-2 border-t border-zinc-850 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="pt-2.5 border-t border-[var(--ui-line)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] uppercase text-zinc-400 block font-semibold">
-                    {lang === 'ru' ? 'Итоговый урон по ОЗ' : 'Final HP Damage'}
+                  <span className="text-xs text-[var(--ui-muted)] block">
+                    {lang === 'ru' ? 'Итоговый урон по HP' : 'Final HP damage'}
                   </span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-orbitron font-black text-2xl text-red-500">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-orbitron font-bold text-2xl text-[var(--ui-danger)]">
                       -{calcResult.finalHpDamage} HP
                     </span>
-                    <span className="text-zinc-500 text-xs">
-                      ({character.hpCurrent} ➔ {calcResult.newHp})
+                    <span className="text-[var(--ui-muted)] font-mono text-xs">
+                      ({character.hpCurrent} → {calcResult.newHp})
                     </span>
                   </div>
                 </div>
@@ -444,10 +429,10 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 <button
                   type="button"
                   onClick={handleApplyDamageToCharacter}
-                  className="w-full sm:w-auto px-4 py-2.5 min-h-[42px] bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider rounded shadow-md shadow-red-950 transition flex items-center justify-center gap-1.5"
+                  className="ui-btn primary min-h-[42px]"
                 >
                   <CheckCircle2 size={16} />
-                  {lang === 'ru' ? 'ПРИМЕНИТЬ К ПЕРСОНАЖУ' : 'APPLY TO CHARACTER'}
+                  <span>{lang === 'ru' ? 'Применить к персонажу' : 'Apply to character'}</span>
                 </button>
               </div>
             </div>

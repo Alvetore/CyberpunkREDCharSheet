@@ -1,6 +1,7 @@
 import { ImportDialog } from './components/ImportDialog';
+import { ConfirmModal } from './components/ConfirmModal';
 import React, { useState, useEffect } from 'react';
-import { Undo2 } from 'lucide-react';
+import { Undo2, X } from 'lucide-react';
 import { Character, RollResult, Skill, Weapon, ProgramItem, StatKey } from './types/character';
 import { Language, translations } from './locales/i18n';
 import { useCharacterCollection } from './useCharacterCollection';
@@ -145,11 +146,18 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   const [gamePage, setGamePage] = useState('play');
   const [pendingImport, setPendingImport] = useState<Character | Character[]>();
   const [importNotice, setImportNotice] = useState('');
+  const [appAlert, setAppAlert] = useState('');
+  const [confirmState, setConfirmState] = useState<{ title: string; message: string; confirmLabel: string; danger?: boolean; onConfirm: () => void } | null>(null);
   useEffect(() => {
     if (!importNotice) return;
     const timer = setTimeout(() => setImportNotice(''), 4000);
     return () => clearTimeout(timer);
   }, [importNotice]);
+  useEffect(() => {
+    if (!appAlert) return;
+    const timer = setTimeout(() => setAppAlert(''), 5500);
+    return () => clearTimeout(timer);
+  }, [appAlert]);
   useEffect(() => setPendingImport(undefined), [documentVersion]);
   const [lastEdit,setLastEdit] = useState<{before:Character; version:number}>();
 
@@ -271,14 +279,19 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
 
   const handleDeleteCharacter = () => {
     if (characters.length <= 1) return;
-    const confirmed = window.confirm(lang === 'ru' ? `Удалить персонажа "${activeChar.name}"?` : `Delete character "${activeChar.name}"?`);
-    if (!confirmed) return;
-    setLastEdit(undefined);
-    setQuickRoll(undefined);
-
-    const remaining = characters.filter((c) => c.id !== activeChar.id);
-    setCharacters(remaining);
-    setActiveId(remaining[0].id);
+    setConfirmState({
+      title: lang === 'ru' ? 'Удалить персонажа' : 'Delete character',
+      message: lang === 'ru' ? `Удалить персонажа «${activeChar.name}»? Это действие нельзя отменить.` : `Delete character "${activeChar.name}"? This cannot be undone.`,
+      confirmLabel: lang === 'ru' ? 'Удалить' : 'Delete',
+      danger: true,
+      onConfirm: () => {
+        setLastEdit(undefined);
+        setQuickRoll(undefined);
+        const remaining = characters.filter((c) => c.id !== activeChar.id);
+        setCharacters(remaining);
+        setActiveId(remaining[0].id);
+      },
+    });
   };
 
   const handleExportCharacter = () => {
@@ -306,7 +319,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     setImportNotice('');
     const parsed = parseImportedJson(jsonText);
     if (!parsed) {
-      alert(lang === 'ru' ? 'Ошибка: некорректный формат файла JSON.' : 'Error: Invalid JSON file format.');
+      setAppAlert(lang === 'ru' ? 'Ошибка: некорректный формат файла JSON.' : 'Error: Invalid JSON file format.');
       return;
     }
 
@@ -382,9 +395,9 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     if (weapon.attackRequiresRoll === false) return;
     if (weapon.consumable && weapon.currentAmmo < 1) return;
     autofire = autofire || weapon.skillId === 'autofire';
-    if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { alert(`BODY ${weapon.bodyRequirement}+`); return; }
+    if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { setAppAlert(`BODY ${weapon.bodyRequirement}+`); return; }
     if (autofire && (weapon.currentAmmo < 10 || targetDv === undefined)) {
-      alert(lang === 'ru' ? 'Автоогонь требует 10 патронов и DV дистанции.' : 'Autofire needs 10 rounds and a range DV.');
+      setAppAlert(lang === 'ru' ? 'Автоогонь требует 10 патронов и DV дистанции.' : 'Autofire needs 10 rounds and a range DV.');
       return;
     }
     const isMelee = weapon.skillId === 'melee_weapon' || weapon.skillId === 'brawling' || weapon.skillId === 'martial_arts' || weapon.category.includes('Melee');
@@ -422,8 +435,8 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     const owned = activeChar.weapons.find(item => item.id === weapon.id);
     if (!owned || owned.isEquipped === false) return;
     weapon = selectedWeaponProfile(owned);
-    if (weapon.skillId === 'autofire') { alert(lang === 'ru' ? 'Используйте строку Автоогонь в таблице дистанций: урон зависит от превышения DV.' : 'Use Autofire in the range table: damage depends on the margin over DV.'); return; }
-    if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { alert(`BODY ${weapon.bodyRequirement}+`); return; }
+    if (weapon.skillId === 'autofire') { setAppAlert(lang === 'ru' ? 'Используйте строку Автоогонь в таблице дистанций: урон зависит от превышения DV.' : 'Use Autofire in the range table: damage depends on the margin over DV.'); return; }
+    if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { setAppAlert(`BODY ${weapon.bodyRequirement}+`); return; }
     const isMelee = weaponPenetration(weapon) === 'half';
     const title = lang === 'ru' 
       ? `Урон: ${weapon.name}${isMelee ? ' (Игнорирует 50% SP)' : ''}` 
@@ -440,7 +453,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
         handleUpdateActiveCharacter({ ...activeChar, soloSpotWeaknessUsed: true });
       }
       addRollResult(result);
-    } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
+    } catch (error) { setAppAlert(error instanceof Error ? error.message : String(error)); }
   };
 
   const handleRollCustomCheck = (title: string, baseVal: number, targetDv?: number, modifiers?: { name: string; val: number }[], isAttack=false) => {
@@ -462,7 +475,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
       if (/^\d+$/.test(formula)) {
         addRollResult({ id: crypto.randomUUID(), timestamp: Date.now(), title, type: 'damage', total: Number(formula), rawDamage: Number(formula), summary: `${formula} HP · ${lang === 'ru' ? 'Напрямую, без кубов и абляции' : 'Direct, no dice or ablation'}` });
       } else addRollResult(executeDamageRoll(title, formula, lang));
-    } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
+    } catch (error) { setAppAlert(error instanceof Error ? error.message : String(error)); }
   };
 
   const handleRollInterfaceAction = (actionName: string, dv?: number, bonus = 0) => {
@@ -503,7 +516,17 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
       {backupError&&<p role="alert" className="p-3 text-amber-500">{ru?'Не удалось сохранить копию сессии. Выгрузите JSON.':'Session backup failed. Export a JSON copy.'}</p>}
       {pendingImport && <ImportDialog key={documentVersion} data={pendingImport} current={characters} ru={ru}
         canReplace={status === 'saved' && !saving} onClose={() => setPendingImport(undefined)} onImport={importCharacters} />}
-      {importNotice && <p role="status" className="text-center p-2">{importNotice}</p>}
+      {importNotice && <p role="status" className="text-center p-2 text-sm text-[var(--ui-success)]">{importNotice}</p>}
+      {appAlert && (
+        <div role="alert" className="max-w-7xl w-full mx-auto px-3 pt-2">
+          <div className="ui-alert">
+            <span>{appAlert}</span>
+            <button type="button" className="ui-btn icon-btn min-h-[32px] min-w-[32px]" aria-label={ru ? 'Скрыть' : 'Dismiss'} onClick={() => setAppAlert('')}>
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
       {/* Top Navbar */}
       {!playing && <Header
         onPlay={() => {setGamePage('play');navigate(true);}}
@@ -603,6 +626,8 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
               onProfile={openProfile}
               onSection={tab => navigate(false, tab)}
               onRollSkill={handleRollSkill}
+              onRollWeaponAttack={handleRollWeaponAttack}
+              onRollWeaponDamage={handleRollWeaponDamage}
               rolls={rollHistory}
               undo={undo}
               saved={status==='saved' && !saving}
@@ -694,6 +719,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
                   onUpdateCharacter={handleUpdateActiveCharacter}
                   onRollCustomCheck={handleRollCustomCheck}
                   onRollCustomDamage={handleRollCustomDamage}
+                  onOpenShop={handleOpenShop}
                   lang={lang}
                 />
               )}
@@ -720,9 +746,54 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
         </div>}
       </main>
 
-      {!playing && quickRoll && <button className="quick-feedback" role="status" onClick={()=>setQuickRoll(undefined)}>
-        <b>{quickRoll.title} · {quickRoll.total}</b> {quickRoll.summary}
-      </button>}
+      {!playing && quickRoll && (() => {
+        const variant = quickRoll.isCritSuccess
+          ? 'crit-win'
+          : quickRoll.isCritFail
+          ? 'crit-fail'
+          : quickRoll.type === 'damage'
+          ? 'damage'
+          : quickRoll.isSuccess === true
+          ? 'won'
+          : quickRoll.isSuccess === false
+          ? 'lost'
+          : '';
+        const badge = quickRoll.isCritSuccess
+          ? (ru ? 'Крит 10!' : 'Crit 10!')
+          : quickRoll.isCritFail
+          ? (ru ? 'Провал 1!' : 'Fumble 1!')
+          : quickRoll.isCritInjury
+          ? (ru ? 'Крит-травма +5' : 'Crit Injury +5')
+          : quickRoll.isSuccess === true
+          ? (ru ? 'Успех' : 'Success')
+          : quickRoll.isSuccess === false
+          ? (ru ? 'Провал' : 'Fail')
+          : '';
+        return (
+          <button className={`quick-feedback ${variant}`} role="status" onClick={() => setQuickRoll(undefined)}>
+            <span className="quick-feedback-total">{quickRoll.total}</span>
+            <span className="quick-feedback-body">
+              <b>
+                {quickRoll.title}
+                {badge && <span className="quick-feedback-badge">{badge}</span>}
+              </b>
+              <small>{quickRoll.summary}</small>
+            </span>
+          </button>
+        );
+      })()}
+
+      {confirmState && (
+        <ConfirmModal
+          title={confirmState.title}
+          message={confirmState.message}
+          confirmLabel={confirmState.confirmLabel}
+          cancelLabel={ru ? 'Отмена' : 'Cancel'}
+          danger={confirmState.danger}
+          onClose={() => setConfirmState(null)}
+          onConfirm={confirmState.onConfirm}
+        />
+      )}
 
       {/* Dice Roller Modal */}
       <DiceRollerModal
@@ -734,11 +805,17 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
         rollHistory={rollHistory}
         onAddRollResult={roll=>append({kind:'roll',title:roll.title,roll})}
         onClearHistory={()=>{
-          if(!window.confirm(ru?'Удалить броски из всех сессий этого персонажа? Остальные записи останутся.':
-            'Delete rolls from all sessions for this character? Other entries will be kept.'))return;
-          setCharacters(prev=>prev.map(c=>c.id===activeChar.id?
-            {...c,journal:c.journal?.filter(e=>!e.roll),updatedAt:Date.now()}:c));
-          setQuickRoll(undefined);
+          setConfirmState({
+            title: ru ? 'Очистить историю бросков' : 'Clear roll history',
+            message: ru ? 'Удалить броски из всех сессий этого персонажа? Остальные записи останутся.' : 'Delete rolls from all sessions for this character? Other entries will be kept.',
+            confirmLabel: ru ? 'Удалить броски' : 'Clear rolls',
+            danger: true,
+            onConfirm: () => {
+              setCharacters(prev=>prev.map(c=>c.id===activeChar.id?
+                {...c,journal:c.journal?.filter(e=>!e.roll),updatedAt:Date.now()}:c));
+              setQuickRoll(undefined);
+            },
+          });
         }}
       />
 

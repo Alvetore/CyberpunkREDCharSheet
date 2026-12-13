@@ -10,10 +10,10 @@ export const RoleActions:React.FC<Props> = ({character:c,lang,onUpdateCharacter,
   const [techSkill,setTechSkill]=useState('basic_tech');
   const emit=(result:RollResult)=>onRollResult?.(result);
   const check=(title:string,base:number,dv?:number)=>emit(rollRoleSkill(c,title,base,lang,dv));
-  const button=(text:string,act:()=>void,disabled=false)=><button type="button" key={text} disabled={disabled} onClick={act} className="px-3 py-2 text-xs rounded bg-cyan-950 border border-cyan-700 text-cyan-200 disabled:opacity-40">{text}</button>;
+  const button=(text:string,act:()=>void,disabled=false)=><button type="button" key={text} disabled={disabled} onClick={act} className="ui-btn info text-xs min-h-[38px]">{text}</button>;
   const members=c.roleAbilities.exec?.members??[];
   const setMembers=(next:typeof members)=>onUpdateCharacter({...c,roleAbilities:{...c.roleAbilities,exec:{...c.roleAbilities.exec,members:next}}});
-  const panel='bg-zinc-950 border border-zinc-800 p-3 rounded space-y-3 text-xs text-zinc-300';
+  const panel='ui-inset space-y-3 text-sm text-[var(--ui-muted)]';
   if(c.role==='Rockerboy') return <section className={panel}><h3 className="text-cyan-300 font-bold">{ru?'Харизматическое влияние':'Charismatic Impact'} · {rank}</h3>
     <p>{ru?'1d10 + ранг, без характеристики, со штрафами ранений. Превращение в фанатов — вне боя; услуги зависят от ранга. После отказа ту же услугу нельзя просить неделю.':'1d10 + rank, no STAT, wound penalties apply. Convert non-fans outside combat; favors depend on rank. Wait a week before repeating a failed favor.'}</p>
     <p>{ru?['Небольшие клубы; мелкая услуга одному фанату.','Известные клубы; крупная услуга одному, компания до 6 фанатов.','Крупные клубы; мелкое преступление от одного, личная компания до 6 фанатов.','Небольшие концертные залы; один фанат рискует жизнью, малая группа совершает мелкое преступление.','Крупные залы и национальные трансляции; преступление от одного, серьёзное преступление от малой группы.','Мировые туры; фанаты готовы жертвовать собой, группы действуют как преданный культ.'][rank>=10?5:rank>=9?4:Math.floor((rank-1)/2)]:'Core pp.144–145: use the current rank to limit favors and performance venues.'}</p>

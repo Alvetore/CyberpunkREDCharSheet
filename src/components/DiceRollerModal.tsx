@@ -43,17 +43,20 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
   // Active tab inside roller: 'check' | 'damage' | 'history'
   const [activeTab, setActiveTab] = useState<'check' | 'damage' | 'history'>('check');
+  const [diceError, setDiceError] = useState('');
 
   if (!isOpen) return null;
 
   const handleRollCheck = () => {
+    setDiceError('');
     const dvNumber = targetDv.trim() === '' ? undefined : parseInt(targetDv, 10);
     const modifiers = situationalMod !== 0 ? [{ name: lang === 'ru' ? 'Модификатор' : 'Modifier', val: situationalMod }] : [];
 
     const penalty = woundPenalty(character) + injuryActionPenalty(character);
     if (penalty) modifiers.push({ name: lang === 'ru' ? 'Ранения и травмы' : 'Wounds and injuries', val: penalty });
     if (!Number.isInteger(luckSpent) || luckSpent < 0 || luckSpent > character.luckCurrent) {
-      alert(lang === 'ru' ? 'Недостаточно очков Удачи.' : 'Not enough Luck points.'); return;
+      setDiceError(lang === 'ru' ? 'Недостаточно очков Удачи.' : 'Not enough Luck points.');
+      return;
     }
 
     const result = executeCyberpunkCheck({
@@ -78,11 +81,13 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
   };
 
   const handleRollDamage = () => {
+    setDiceError('');
     try { onAddRollResult(executeDamageRoll(damageTitle, damageFormula, lang)); }
-    catch (error) { alert(error instanceof Error ? error.message : String(error)); }
+    catch (error) { setDiceError(error instanceof Error ? error.message : String(error)); }
   };
 
   const handleRollDeathSave = () => {
+    setDiceError('');
     const result = executeDeathSave(effectiveStat(character, 'BODY'), character.deathSavePenalties + injuryDeathPenalty(character), lang);
     onUpdateCharacter({ ...character, deathSavePenalties: character.deathSavePenalties + 1 });
     onAddRollResult(result);
@@ -90,207 +95,193 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
   const latestRoll = rollHistory[0];
 
+  const latestToneStyle = latestRoll?.isCritSuccess
+    ? { background: 'var(--ui-tint-money)', borderColor: 'var(--ui-border-money)' }
+    : latestRoll?.isCritFail
+    ? { background: 'var(--ui-tint-danger)', borderColor: 'var(--ui-border-danger)' }
+    : latestRoll?.isCritInjury
+    ? { background: 'var(--ui-tint-money)', borderColor: 'var(--ui-border-money)' }
+    : latestRoll?.isSuccess === true
+    ? { background: 'var(--ui-tint-ok)', borderColor: 'var(--ui-border-ok)' }
+    : latestRoll?.isSuccess === false
+    ? { background: 'var(--ui-tint-danger)', borderColor: 'var(--ui-border-danger)' }
+    : undefined;
+
   return (
     <Modal label={lang === 'ru' ? 'Кубики' : 'Dice'} onClose={onClose}>
-      <div className="dice-panel ui-panel">
-        <div className="wizard-heading">
-          <h2><Dices size={18}/>{lang==='ru'?'Дайсроллер':'Dice roller'}</h2>
-          <button aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
+      <div className="dice-panel ui-modal-shell" style={{ width: 'min(100%, 640px)' }}>
+        <div className="ui-modal-head">
+          <h3>
+            <Dices size={18} className="text-[var(--ui-accent)]" />
+            <span>{lang === 'ru' ? 'Дайсроллер' : 'Dice roller'}</span>
+          </h3>
+          <button
+            type="button"
+            aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}
             onClick={() => {
               sfx.playClick();
               onClose();
             }}
-            className="text-zinc-400 hover:text-white p-1 hover:bg-zinc-800 rounded transition"
+            className="ui-btn icon-btn"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
         {/* Tab buttons */}
-        <div className="flex border-b border-zinc-800 text-sm font-semibold">
-          <button aria-pressed={activeTab==='check'}
-            onClick={() => {
-              sfx.playClick();
-              setActiveTab('check');
-            }}
-            className={`flex-1 py-2.5 text-center transition ${
-              activeTab === 'check'
-                ? 'text-red-500 border-b-2 border-red-500 bg-red-950/20'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            1d10 {t.rollSkill}
-          </button>
-          <button aria-pressed={activeTab==='damage'}
-            onClick={() => {
-              sfx.playClick();
-              setActiveTab('damage');
-            }}
-            className={`flex-1 py-2.5 text-center transition ${
-              activeTab === 'damage'
-                ? 'text-red-500 border-b-2 border-red-500 bg-red-950/20'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            Nd6 {t.damage}
-          </button>
-          <button aria-pressed={activeTab==='history'}
-            onClick={() => {
-              sfx.playClick();
-              setActiveTab('history');
-            }}
-            className={`flex-1 py-2.5 text-center transition flex items-center justify-center gap-1.5 ${
-              activeTab === 'history'
-                ? 'text-red-500 border-b-2 border-red-500 bg-red-950/20'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <History size={14} />
-            {t.rollHistory} ({rollHistory.length})
-          </button>
+        <div className="px-4 sm:px-5 pt-3">
+          <div className="ui-tabs w-full">
+            <button
+              type="button"
+              aria-pressed={activeTab === 'check'}
+              onClick={() => {
+                sfx.playClick();
+                setDiceError('');
+                setActiveTab('check');
+              }}
+              className="flex-1 justify-center whitespace-nowrap"
+            >
+              1d10 {t.rollSkill}
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeTab === 'damage'}
+              onClick={() => {
+                sfx.playClick();
+                setDiceError('');
+                setActiveTab('damage');
+              }}
+              className="flex-1 justify-center whitespace-nowrap"
+            >
+              Nd6 {t.damage}
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeTab === 'history'}
+              onClick={() => {
+                sfx.playClick();
+                setDiceError('');
+                setActiveTab('history');
+              }}
+              className="flex-1 justify-center whitespace-nowrap"
+            >
+              <History size={14} />
+              <span>{t.rollHistory} ({rollHistory.length})</span>
+            </button>
+          </div>
         </div>
 
         {/* Body content */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="ui-modal-body space-y-4">
+          {diceError && <p role="alert" className="ui-alert">{diceError}</p>}
+
           {/* Latest Roll Banner */}
           {latestRoll && activeTab !== 'history' && (
-            <div
-              className={`p-3 rounded-lg border text-sm transition-all ${
-                latestRoll.isCritSuccess
-                  ? 'bg-yellow-950/30 border-yellow-500 text-yellow-300'
-                  : latestRoll.isCritFail
-                  ? 'bg-red-950/40 border-red-500 text-red-300'
-                  : latestRoll.isCritInjury
-                  ? 'bg-amber-950/40 border-amber-500 text-amber-300'
-                  : latestRoll.isSuccess === true
-                  ? 'bg-emerald-950/30 border-emerald-500 text-emerald-300'
-                  : latestRoll.isSuccess === false
-                  ? 'bg-zinc-800 border-red-900 text-zinc-300'
-                  : 'bg-zinc-800/80 border-zinc-700 text-zinc-200'
-              }`}
-            >
-              <div className="flex items-center justify-between font-orbitron font-bold">
-                <span className="truncate">{latestRoll.title}</span>
-                <span className="text-xl sm:text-2xl text-white font-black ml-2">
+            <div className="ui-inset space-y-1.5" style={latestToneStyle}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-sm text-[var(--ui-text)] truncate">{latestRoll.title}</span>
+                <span className="font-orbitron font-bold text-2xl text-[var(--ui-text)] shrink-0">
                   {latestRoll.total}
                 </span>
               </div>
-              <div className="text-xs font-mono mt-1 opacity-90">{latestRoll.summary}</div>
-              {latestRoll.isCritSuccess && (
-                <div className="flex items-center gap-1 text-xs font-bold text-yellow-400 mt-1 uppercase">
-                  <Sparkles size={14} /> {t.critSuccessNotice}
-                </div>
-              )}
-              {latestRoll.isCritFail && (
-                <div className="flex items-center gap-1 text-xs font-bold text-red-400 mt-1 uppercase">
-                  <ShieldAlert size={14} /> {t.critFailNotice}
-                </div>
-              )}
-              {latestRoll.isCritInjury && (
-                <div className="flex items-center gap-1 text-xs font-bold text-amber-400 mt-1 uppercase">
-                  <Flame size={14} /> {t.critInjuryNotice}
-                </div>
-              )}
-              {latestRoll.isSuccess !== undefined && (
-                <div
-                  className={`text-xs font-bold mt-1 uppercase ${
-                    latestRoll.isSuccess ? 'text-emerald-400' : 'text-red-400'
-                  }`}
-                >
-                  {latestRoll.isSuccess ? t.success : t.failure}
-                  {latestRoll.margin !== undefined && (
-                    <span className="ml-1">
-                      (Margin: {latestRoll.margin >= 0 ? `+${latestRoll.margin}` : latestRoll.margin})
-                    </span>
-                  )}
-                </div>
-              )}
+              <div className="text-xs font-mono text-[var(--ui-muted)]">{latestRoll.summary}</div>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {latestRoll.isCritSuccess && (
+                  <span className="ui-badge money"><Sparkles size={12} /> {t.critSuccessNotice}</span>
+                )}
+                {latestRoll.isCritFail && (
+                  <span className="ui-badge danger"><ShieldAlert size={12} /> {t.critFailNotice}</span>
+                )}
+                {latestRoll.isCritInjury && (
+                  <span className="ui-badge money"><Flame size={12} /> {t.critInjuryNotice}</span>
+                )}
+                {latestRoll.isSuccess !== undefined && (
+                  <span className={`ui-badge ${latestRoll.isSuccess ? 'success' : 'danger'}`}>
+                    {latestRoll.isSuccess ? t.success : t.failure}
+                    {latestRoll.margin !== undefined && ` (${latestRoll.margin >= 0 ? `+${latestRoll.margin}` : latestRoll.margin})`}
+                  </span>
+                )}
+              </div>
             </div>
           )}
 
           {/* TAB 1: 1d10 Check */}
           {activeTab === 'check' && (
             <div className="space-y-4">
-              <div>
-                <label htmlFor="dice-title" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                  {lang === 'ru' ? 'Название броска' : 'Roll Title'}
-                </label>
-                <input id="dice-title"
+              <div className="ui-field">
+                <label htmlFor="dice-title">{lang === 'ru' ? 'Название броска' : 'Roll title'}</label>
+                <input
+                  id="dice-title"
                   type="text"
                   value={checkTitle}
                   onChange={(e) => setCheckTitle(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 text-sm focus:border-red-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid items-end grid-cols-2 sm:grid-cols-4 gap-3">
-                {/* Base Value */}
-                <div>
-                  <label htmlFor="dice-base" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                    {t.skillBase} (Stat + Skill)
-                  </label>
-                  <input id="dice-base"
+                <div className="ui-field">
+                  <label htmlFor="dice-base">{t.skillBase}</label>
+                  <input
+                    id="dice-base"
                     type="number"
                     value={baseVal}
                     onChange={(e) => setBaseVal(parseInt(e.target.value, 10) || 0)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 font-bold text-center focus:border-red-500 focus:outline-none"
+                    className="font-mono font-bold text-center"
                   />
                 </div>
 
-                {/* Target DV */}
-                <div>
-                  <label htmlFor="dice-dv" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                    {t.targetDv}
-                  </label>
-                  <input id="dice-dv"
+                <div className="ui-field">
+                  <label htmlFor="dice-dv">{lang === 'ru' ? 'Сложность (DV)' : 'Target DV'}</label>
+                  <input
+                    id="dice-dv"
                     type="number"
                     value={targetDv}
                     placeholder="DV"
                     onChange={(e) => setTargetDv(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 font-bold text-center focus:border-red-500 focus:outline-none"
+                    className="font-mono font-bold text-center"
                   />
                 </div>
 
-                {/* Spend Luck */}
-                <div>
-                  <label htmlFor="dice-luck" className="text-xs text-yellow-400 uppercase font-semibold block mb-1">
-                    {t.luckPoints} ({lang === 'ru' ? 'Доступно:' : 'Available:'} {character.luckCurrent})
+                <div className="ui-field">
+                  <label htmlFor="dice-luck" style={{ color: 'var(--ui-money)' }}>
+                    {t.luckPoints} ({character.luckCurrent})
                   </label>
-                  <input id="dice-luck"
+                  <input
+                    id="dice-luck"
                     type="number"
                     min="0"
                     max={character.luckCurrent}
                     value={luckSpent}
-                    onChange={(e) => setLuckSpent(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                    className="w-full bg-zinc-800 border border-yellow-700/60 rounded px-3 py-1.5 text-yellow-300 font-bold text-center focus:border-yellow-400 focus:outline-none"
+                    onChange={(e) => { setDiceError(''); setLuckSpent(Math.max(0, parseInt(e.target.value, 10) || 0)); }}
+                    className="font-mono font-bold text-center"
+                    style={{ borderColor: 'var(--ui-border-money)', color: 'var(--ui-money)' }}
                   />
                 </div>
 
-                {/* Situational Modifier */}
-                <div>
-                  <label htmlFor="dice-modifier" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                    {t.situationalMod}
-                  </label>
-                  <input id="dice-modifier"
+                <div className="ui-field">
+                  <label htmlFor="dice-modifier">{t.situationalMod}</label>
+                  <input
+                    id="dice-modifier"
                     type="number"
                     value={situationalMod}
                     onChange={(e) => setSituationalMod(parseInt(e.target.value, 10) || 0)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 font-bold text-center focus:border-red-500 focus:outline-none"
+                    className="font-mono font-bold text-center"
                   />
                 </div>
               </div>
 
               {/* Quick DV Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap text-xs text-zinc-400">
-                <span className="font-semibold uppercase text-zinc-500">
-                  {lang === 'ru' ? 'Пресеты DV:' : 'DV Presets:'}
+              <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                <span className="font-medium text-[var(--ui-muted)]">
+                  {lang === 'ru' ? 'Пресеты DV:' : 'DV presets:'}
                 </span>
                 {[9, 13, 15, 17, 21, 24, 29].map((dv) => (
                   <button
-                    key={dv} aria-pressed={targetDv===String(dv)}
+                    key={dv}
+                    aria-pressed={targetDv === String(dv)}
                     type="button"
                     onClick={() => setTargetDv(dv.toString())}
-                    className="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded text-zinc-300 font-mono transition"
+                    className={`ui-btn min-h-[30px] px-2 font-mono text-xs ${targetDv === String(dv) ? 'primary' : 'subtle'}`}
                   >
                     DV {dv}
                   </button>
@@ -298,21 +289,23 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
               </div>
 
               {/* Action buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button
+                  type="button"
                   onClick={handleRollCheck}
-                  className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-sm tracking-wider uppercase rounded shadow-lg shadow-red-950 transition flex items-center justify-center gap-2"
+                  className="ui-btn primary min-h-[42px] whitespace-nowrap"
                 >
-                  <Dices size={18} />
-                  {lang === 'ru' ? 'БРОСИТЬ 1D10' : 'ROLL 1D10'}
+                  <Dices size={17} />
+                  <span>{lang === 'ru' ? 'Бросить 1d10' : 'ROLL 1D10'}</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleRollDeathSave}
-                  className="w-full py-2.5 bg-zinc-800 hover:bg-red-950 border border-red-700 text-red-400 hover:text-white font-orbitron font-bold text-xs tracking-wider uppercase rounded transition flex items-center justify-center gap-2"
+                  className="ui-btn danger min-h-[42px] text-xs whitespace-nowrap"
                 >
-                  <ShieldAlert size={16} />
-                  {t.rollDeathSave} (BODY {character.stats.BODY})
+                  <ShieldAlert size={15} />
+                  <span>{lang === 'ru' ? 'Спасбросок' : t.rollDeathSave} (BODY {character.stats.BODY})</span>
                 </button>
               </div>
             </div>
@@ -321,63 +314,61 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           {/* TAB 2: Nd6 Damage */}
           {activeTab === 'damage' && (
             <div className="space-y-4">
-              <div>
-                <label htmlFor="dice-source" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                  {lang === 'ru' ? 'Название источника урона' : 'Damage Source Name'}
-                </label>
-                <input id="dice-source"
+              <div className="ui-field">
+                <label htmlFor="dice-source">{lang === 'ru' ? 'Название источника урона' : 'Damage source name'}</label>
+                <input
+                  id="dice-source"
                   type="text"
                   value={damageTitle}
                   onChange={(e) => setDamageTitle(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 text-sm focus:border-red-500 focus:outline-none"
                 />
               </div>
 
-              <div>
-                <label htmlFor="dice-formula" className="text-xs text-zinc-400 uppercase font-semibold block mb-1">
-                  {lang === 'ru' ? 'Формула урона' : 'Damage Formula'}
-                </label>
-                <input id="dice-formula"
+              <div className="ui-field">
+                <label htmlFor="dice-formula">{lang === 'ru' ? 'Формула урона' : 'Damage formula'}</label>
+                <input
+                  id="dice-formula"
                   type="text"
                   value={damageFormula}
-                  onChange={(e) => setDamageFormula(e.target.value)}
+                  onChange={(e) => { setDiceError(''); setDamageFormula(e.target.value); }}
                   placeholder="e.g. 3d6, 4d6, 5d6"
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-zinc-100 font-bold text-center text-lg focus:border-red-500 focus:outline-none"
+                  className="font-mono font-bold text-center text-lg"
                 />
               </div>
 
               {/* Quick damage presets */}
-              <div className="flex items-center gap-2 flex-wrap text-xs">
-                <span className="font-semibold uppercase text-zinc-500">
+              <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                <span className="font-medium text-[var(--ui-muted)]">
                   {lang === 'ru' ? 'Пресеты:' : 'Presets:'}
                 </span>
                 {['1d6', '2d6', '3d6', '4d6', '5d6', '6d6', '8d6'].map((preset) => (
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setDamageFormula(preset)}
-                    className="px-2.5 py-1 bg-zinc-800 hover:bg-red-900 border border-zinc-700 rounded text-zinc-200 font-mono font-bold transition"
+                    onClick={() => { setDiceError(''); setDamageFormula(preset); }}
+                    className={`ui-btn min-h-[30px] px-2.5 font-mono text-xs ${damageFormula === preset ? 'primary' : 'subtle'}`}
                   >
                     {preset}
                   </button>
                 ))}
               </div>
 
-              <div className="p-3 bg-zinc-950/80 border border-zinc-800 rounded text-xs text-zinc-400">
-                <span className="text-yellow-400 font-bold block mb-1">
-                  {lang === 'ru' ? 'Правило Cyberpunk RED (Критическое ранение):' : 'Cyberpunk RED Rule (Critical Injury):'}
-                </span>
+              <div className="ui-inset text-xs text-[var(--ui-muted)] leading-relaxed">
+                <strong className="text-[var(--ui-money)] block mb-1">
+                  {lang === 'ru' ? 'Правило Cyberpunk RED (критическая травма)' : 'Cyberpunk RED rule (critical injury)'}
+                </strong>
                 {lang === 'ru'
-                  ? 'Если при броске урона выпадают как минимум две шестёрки (6, 6), цель получает дополнительно +5 урона напрямую в ОЗ и критическую травму!'
-                  : 'If at least two sixes (6, 6) are rolled for damage, the target takes +5 bonus damage directly to HP and suffers a Critical Injury!'}
+                  ? 'Если при броске урона выпадают как минимум две шестёрки (6, 6), цель получает дополнительно +5 урона напрямую в HP и критическую травму.'
+                  : 'If at least two sixes (6, 6) are rolled for damage, the target takes +5 bonus damage directly to HP and suffers a Critical Injury.'}
               </div>
 
               <button
+                type="button"
                 onClick={handleRollDamage}
-                className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-sm tracking-wider uppercase rounded shadow-lg shadow-red-950 transition flex items-center justify-center gap-2"
+                className="ui-btn primary w-full min-h-[42px]"
               >
-                <Flame size={18} />
-                {t.rollDamage} ({damageFormula})
+                <Flame size={17} />
+                <span>{t.rollDamage} ({damageFormula})</span>
               </button>
             </div>
           )}
@@ -385,60 +376,54 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           {/* TAB 3: Roll History */}
           {activeTab === 'history' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-zinc-400 pb-2 border-b border-zinc-800">
+              <div className="flex items-center justify-between text-xs text-[var(--ui-muted)] pb-2 border-b border-[var(--ui-line)]">
                 <span>{lang === 'ru' ? 'Всего бросков:' : 'Total rolls:'} {rollHistory.length}</span>
                 {rollHistory.length > 0 && (
                   <button
+                    type="button"
                     onClick={() => {
                       sfx.playClick();
                       onClearHistory();
                     }}
-                    className="flex items-center gap-1 text-red-400 hover:text-red-300 transition"
+                    className="ui-btn danger min-h-[30px] text-xs px-2.5"
                   >
-                    <Trash2 size={14} />
-                    {t.clearHistory}
+                    <Trash2 size={13} />
+                    <span>{t.clearHistory}</span>
                   </button>
                 )}
               </div>
 
               {rollHistory.length === 0 ? (
-                <div className="text-center py-8 text-zinc-500 text-sm">
-                  {lang === 'ru' ? 'История бросков пуста' : 'Roll history is empty'}
+                <div className="ui-empty py-8">
+                  <div className="ui-empty-icon"><Dices size={22} /></div>
+                  <h3>{lang === 'ru' ? 'История бросков пуста' : 'Roll history is empty'}</h3>
+                  <p>{lang === 'ru' ? 'Выполните проверку характеристики, навыка или урона — результат появится здесь.' : 'Roll any stat, skill, or damage check to see it here.'}</p>
                 </div>
               ) : (
                 <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
                   {rollHistory.map((roll) => (
-                    <div
-                      key={roll.id}
-                      className="p-2.5 bg-zinc-950 border border-zinc-800 rounded hover:border-zinc-700 transition text-xs font-mono"
-                    >
-                      <div className="flex items-center justify-between font-orbitron font-bold text-zinc-200">
-                        <span className="truncate">{roll.title}</span>
-                        <span className="text-base font-black text-white ml-2">{roll.total}</span>
+                    <div key={roll.id} className="ui-inset text-xs font-mono space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-sans">
+                        <span className="font-semibold text-[var(--ui-text)] truncate">{roll.title}</span>
+                        <span className="font-orbitron font-bold text-base text-[var(--ui-text)] shrink-0">{roll.total}</span>
                       </div>
-                      <div className="text-zinc-400 mt-1">{roll.summary}</div>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="text-[var(--ui-muted)]">{roll.summary}</div>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5 font-sans">
                         {roll.isCritSuccess && (
-                          <span className="text-yellow-400 font-bold uppercase">
-                            {lang === 'ru' ? 'Крит (+10)' : 'Crit (+10)'}
-                          </span>
+                          <span className="ui-badge money">{lang === 'ru' ? 'Крит (+10)' : 'Crit (+10)'}</span>
                         )}
                         {roll.isCritFail && (
-                          <span className="text-red-400 font-bold uppercase">
-                            {lang === 'ru' ? 'Провал (-1)' : 'Fumble (-1)'}
-                          </span>
+                          <span className="ui-badge danger">{lang === 'ru' ? 'Провал (-1)' : 'Fumble (-1)'}</span>
                         )}
                         {roll.isCritInjury && (
-                          <span className="text-amber-400 font-bold uppercase">
-                            {lang === 'ru' ? '+5 Крит. травма' : '+5 Crit Injury'}
-                          </span>
+                          <span className="ui-badge money">{lang === 'ru' ? '+5 крит. травма' : '+5 crit injury'}</span>
                         )}
                         {roll.isSuccess !== undefined && (
-                          <span className={roll.isSuccess ? 'text-emerald-400' : 'text-red-400'}>
-                            {roll.isSuccess ? (lang === 'ru' ? 'УСПЕХ' : 'SUCCESS') : (lang === 'ru' ? 'ПРОВАЛ' : 'FAILURE')} (DV {roll.targetDv})
+                          <span className={`ui-badge ${roll.isSuccess ? 'success' : 'danger'}`}>
+                            {roll.isSuccess ? (lang === 'ru' ? 'Успех' : 'Success') : (lang === 'ru' ? 'Провал' : 'Failure')} (DV {roll.targetDv})
                           </span>
                         )}
-                        <span className="text-zinc-600 text-[10px] ml-auto">
+                        <span className="text-[var(--ui-muted)] text-[11px] font-mono ml-auto">
                           {new Date(roll.timestamp).toLocaleTimeString()}
                         </span>
                       </div>
