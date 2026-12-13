@@ -483,6 +483,85 @@ test('sheet overview, fixed navigation and scroll restoration work from phone to
   await p.getByRole('searchbox').waitFor();
 });
 
+test('overview exposes resources and quick checks without scrolling or hiding the bottom navigation', async t => {
+  const p = await openSheet(t);
+  const visibleCount = selector => p.locator(selector).evaluateAll(elements => {
+    const nav = document.querySelector('.sheet-nav');
+    const end = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight;
+    return elements.filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 && box.top >= 0 && box.bottom <= end;
+    }).length;
+  });
+  for (const [width, height, checks] of [[320,640,0], [390,844,2], [768,1024,10], [1366,768,12]]) {
+    await p.setViewportSize({width,height});
+    assert.equal(await visibleCount('.stat-card'), 10, 'stats at ' + width);
+    assert.equal(await visibleCount('.overview-vitals .hp-actions button, .resource-step button'), 9);
+    assert.ok(await visibleCount('.trained-grid button') >= checks, 'quick rolls at ' + width);
+    assert.ok(await p.locator('.overview').evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  await click(p, 'К навыкам');
+  assert.ok(await visibleCount('.skill-row') >= 12);
+  await p.setViewportSize({width:390,height:844});
+  assert.ok(await visibleCount('.skill-row') >= 6);
+});
+
+test('overview changes resources once, updates trained checks and keeps rolls per character', async t => {
+  const alpha = { ...characters[0], hpCurrent:20, deathSavePenalties:1 };
+  const p = await openSheet(t, { [key]:JSON.stringify([alpha,characters[1]]) });
+  await p.setViewportSize({width:390,height:844});
+  const stealth = p.locator('.trained-grid button').filter({hasText:'Скрытность'});
+  const bonus = async () => Number(await stealth.locator('b').innerText());
+  const base = await bonus();
+  await click(p,'Здоровье -1');
+  assert.equal(await bonus(),base-2);
+  assert.match(await p.locator('.overview-hp').innerText(),/Тяжело ранен/);
+  await click(p,'Отменить последнее изменение');
+  assert.equal(await bonus(),base);
+  await click(p,'Удача -1');
+  await click(p,'Человечность -1');
+  await stealth.click();
+  await p.locator('.quick-feedback').waitFor();
+  await waitForWrites(p);
+  const [saved] = await read(p);
+  assert.equal(saved.hpCurrent,20);
+  assert.equal(saved.luckCurrent,alpha.luckCurrent-1);
+  assert.equal(saved.humanityCurrent,alpha.humanityCurrent-1);
+  assert.equal(saved.journal.filter(e=>e.roll).length,1);
+  assert.match(await p.locator('.recent-rolls').innerText(),/Скрытность/);
+  await select(p,'Bravo');
+  assert.equal(await p.locator('.recent-rolls').count(),0);
+  await select(p,'Alpha');
+  await p.reload();
+  assert.match(await p.locator('.recent-rolls').innerText(),/Скрытность/);
+  await p.locator('.recent-rolls').click();
+  assert.match(await p.locator('.journal .roll-out').innerText(),/Скрытность/);
+});
+
+test('overview shows the active injuries and allows a death save only at zero HP', async t => {
+  const c = structuredClone(characters[0]);
+  c.hpCurrent = 1;
+  c.armor.head.spCurrent = 7;
+  const injury = c.criticalInjuries.find(i=>i.location==='head' && i.rollNumber===3);
+  injury.isActive = true;
+  const p = await openSheet(t,{[key]:JSON.stringify([c])});
+  await p.setViewportSize({width:320,height:640});
+  const defense = p.locator('.defense-link');
+  assert.ok((await defense.innerText()).includes(injury.nameRu));
+  assert.equal(await defense.locator('.defense-values b').first().innerText(),'7');
+  const save = p.locator('.death-roll');
+  assert.equal(await save.count(),0);
+  await click(p,'Здоровье -1');
+  await save.click();
+  await waitForWrites(p);
+  assert.equal((await read(p))[0].deathSavePenalties,1);
+  await click(p,'Здоровье +1');
+  await waitForWrites(p);
+  assert.equal((await read(p))[0].deathSavePenalties,0);
+  assert.equal(await save.count(),0);
+  assert.match(await defense.innerText(),/\(\+1\)/);
+});
+
 test('resource controls receive taps, editor labels have contrast and the mobile menu can be forced', async t => {
   const p=await openSheet(t,{cpr_theme_v1:'light',cpr_layout_mode_v1:'mobile'});
   assert.ok(await p.getByRole('button',{name:'Ещё'}).isVisible());

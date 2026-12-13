@@ -5,7 +5,7 @@ import { CPR_SKILLS } from '../data/initialData';
 import { roleName } from '../locales/roles';
 import { CPR_ROLE_PACKAGES } from '../data/roleTemplates';
 import { sfx } from '../utils/audio';
-import { isTrainedSkill, martialArtsLevel, skillParts, woundPenalty as getWoundPenalty } from '../utils/rules';
+import { armorPenalty as getArmorPenalty, isTrainedSkill, martialArtsLevel, skillParts, woundPenalty as getWoundPenalty } from '../utils/rules';
 import {
   BookOpen, Search, ShieldAlert, HeartPulse, Trash2, Plus, Wand2, X, Dices,
   Eye, Activity, Route, GraduationCap, Swords, Sparkles, Crosshair, MessagesSquare, Wrench, type LucideIcon
@@ -101,7 +101,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
   const woundPenalty = getWoundPenalty(character);
 
   // Armor penalty (applies to REF and DEX)
-  const armorPenalty = Math.min(character.armor.head.penalty || 0, character.armor.body.penalty || 0);
+  const armorPenalty = getArmorPenalty(character);
 
   const handleLevelChange = (skillId: string, delta: number) => {
     sfx.playClick();
@@ -385,7 +385,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
         </div>
       )}
 
-      {groups.length ? groups : <div className="ui-panel ui-heading p-4">
+      {groups.length ? <div className={editing || groups.length === 1 ? 'skill-groups' : 'skill-groups split'}>{groups}</div> : <div className="ui-panel ui-heading p-4">
         <p role="status">{ru?'Навыков не найдено':'No matching skills'}</p>
         <button className="ui-btn" onClick={()=>{setSelectedCategory('all');setSearchQuery('');setTrainedOnly(false);}}>
           {ru?'Сбросить фильтры':'Reset filters'}

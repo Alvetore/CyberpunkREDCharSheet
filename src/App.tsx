@@ -1,5 +1,6 @@
 import { ImportDialog } from './components/ImportDialog';
 import React, { useState, useEffect } from 'react';
+import { Undo2 } from 'lucide-react';
 import { Character, RollResult, Skill, Weapon, ProgramItem, StatKey } from './types/character';
 import { Language, translations } from './locales/i18n';
 import { useCharacterCollection } from './useCharacterCollection';
@@ -171,6 +172,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   const activeChar = characters.find((c) => c.id === activeCharId) || characters[0];
   const rollHistory = (activeChar?.journal??[]).flatMap(e=>e.roll?[e.roll]:[]).slice(0,50);
   const ru=lang==='ru';
+  const openProfile = () => { setGamePage('profile'); navigate(true); };
 
   // Update active character ID in storage
   useEffect(() => {
@@ -222,14 +224,15 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     setActiveId(copy.id);
   };
   const canUndo = lastEdit && lastEdit.version===documentVersion && lastEdit.before.id===activeChar?.id;
-  const undo = canUndo && <button className="text-sm underline px-2 py-1" onClick={()=>{
+  const undoLabel = ru ? 'Отменить последнее изменение' : 'Undo last change';
+  const undo = canUndo && <button className="text-sm underline px-2 py-1" title={undoLabel} aria-label={undoLabel} onClick={()=>{
     setCharacters(prev=>prev.map(c=>{
       if(c.id!==activeChar.id)return c;
       const restored={...lastEdit.before,notes:c.notes,journal:c.journal,session:c.session};
       return recordChange(c,restored,ru,'',true);
     }));
     setLastEdit(undefined);
-  }}>{ru?'Отменить последнее изменение':'Undo last change'}</button>;
+  }}>{!playing && <Undo2 size={17}/>}<span>{undoLabel}</span></button>;
 
   const handleUpdateNotes = (id: string, notes: string) => {
     setCharacters(prev => prev.map(c => c.id === id ? { ...c, notes, updatedAt: Date.now() } : c));
@@ -587,7 +590,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
           <SectionNav
             activeTab={activeTab}
             onChangeTab={tab => navigate(false, tab)}
-            onProfile={() => {setGamePage('profile'); navigate(true);}}
+            onProfile={openProfile}
             character={activeChar}
             lang={lang}
           />
@@ -596,6 +599,10 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
               key={`${documentVersion}:${activeChar.id}:${activeTab}`}
               compact={activeTab !== 'overview'}
               onJournal={() => {setGamePage('history'); navigate(true);}}
+              onProfile={openProfile}
+              onSection={tab => navigate(false, tab)}
+              onRollSkill={handleRollSkill}
+              rolls={rollHistory}
               undo={undo}
               saved={status==='saved' && !saving}
               character={activeChar}

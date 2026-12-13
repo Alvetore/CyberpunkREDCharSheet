@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Character, StatKey, RoleType, RollResult } from '../types/character';
 import { roleName } from '../locales/roles';
-import { Language, translations } from '../locales/i18n';
+import { translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
 import { calculateHumanityStats, setRoleRank } from '../utils/roleUtils';
 import { TherapyModal } from './TherapyModal';
-import { effectiveStat, initiativeBase, injuryDeathPenalty, maxHP } from '../utils/rules';
+import { armorPenalty, effectiveSP, effectiveStat, initiativeBase, injuryDeathPenalty, maxHP, woundPenalty } from '../utils/rules';
+import { OverviewDetails, type OverviewProps } from './OverviewDetails';
 import {
   Heart,
   Brain,
@@ -13,25 +14,22 @@ import {
   Sparkles,
   RotateCcw,
   Dices,
-  Pencil, History, ChevronRight, HardDrive, HeartPulse,
+  Pencil, History, HardDrive, HeartPulse, Clover, ChevronRight,
   Skull,
   Zap,
   HeartCrack
 } from 'lucide-react';
 
-interface StatsSectionProps {
+interface StatsSectionProps extends OverviewProps {
   compact?: boolean;
-  onJournal?: () => void;
   undo?: React.ReactNode;
   saved?: boolean;
-  character: Character;
   onUpdateCharacter: (char: Character) => void;
   onRollStat: (statKey: StatKey, statVal: number) => void;
   onRollInitiative: () => void;
   onRollDeathSave: () => void;
   onOpenDamageCalc: () => void;
   onAddRollResult?: (roll: RollResult) => void;
-  lang: Language;
 }
 
 const STAT_ORDER: StatKey[] = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
@@ -50,7 +48,7 @@ const ROLES: RoleType[] = [
 ];
 
 export const StatsSection: React.FC<StatsSectionProps> = ({
-  character, compact, onJournal, undo, saved,
+  character, compact, onJournal, onProfile, onSection, onRollSkill, rolls, undo, saved,
   onUpdateCharacter,
   onRollStat,
   onRollInitiative,
@@ -87,15 +85,11 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
     }
   }, [character.humanityCurrent, maxRecoverableHumanity]);
 
-  // Armor penalty
-  const armorPenalty = Math.min(
-    character.armor.head.penalty || 0,
-    character.armor.body.penalty || 0
-  );
-
-  // Wound state
+  const penalty = armorPenalty(character);
+  const initiative = initiativeBase(character);
+  const wound = woundPenalty(character);
   const isMortallyWounded = character.hpCurrent <= 0;
-  const isSeriouslyWounded = !isMortallyWounded && character.hpCurrent < seriouslyWoundedThreshold;
+  const isSeriouslyWounded = !isMortallyWounded && wound < 0;
 
   const handleStatChange = (key: StatKey, delta: number) => {
     sfx.playClick();
@@ -149,6 +143,12 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
     });
   };
 
+  const handleLuckChange = (delta: number) => {
+    sfx.playClick();
+    const luckCurrent = Math.max(0, Math.min(character.stats.LUCK, character.luckCurrent + delta));
+    onUpdateCharacter({ ...character, luckCurrent });
+  };
+
   const handleRoleChange = (newRole: RoleType) => {
     sfx.playClick();
     if (newRole === character.role) return;
@@ -165,14 +165,26 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
   const hp = <><strong>{character.hpCurrent}</strong> / {hpMax}</>;
   const luck = <><strong>{character.luckCurrent}</strong> / {character.stats.LUCK}</>;
   const cash = <><strong>{character.cashEb.toLocaleString(lang)}</strong> eb</>;
+  const healthLabel = ru ? 'Здоровье' : 'Health';
+  const hpButtons = [-5, -1, 1, 5].map(delta => {
+    const text = delta > 0 ? '+' + delta : String(delta);
+    return <button key={delta} aria-label={healthLabel + ' ' + text}
+      disabled={delta > 0 ? character.hpCurrent >= hpMax : character.hpCurrent <= 0}
+      onClick={() => handleHpChange(delta)}>{text}</button>;
+  });
+  const luckLabel = ru ? 'Удача' : 'Luck';
+  const humanityLabel = ru ? 'Человечность' : 'Humanity';
 
   return (
     <section className={compact ? 'sheet-stats compact' : 'sheet-stats'}>
       <details className="stats-editor">
-        <summary aria-label={compact ? (ru ? 'Состояние и редактирование' : 'Status and editing') : undefined}>
+        <summary aria-label={ru ? 'Состояние и редактирование' : 'Status and editing'}>
           {compact ? <>
             <span className={low ? 'low' : ''}>HP {hp}</span>
-            <span>{ru ? 'Удача' : 'Luck'} {luck}</span>
+            <span>{luckLabel} {luck}</span>
+            <span className="wide-status">{humanityLabel} <strong>{effectiveHumanity}</strong> / {maxRecoverableHumanity}</span>
+            <span className="wide-status">{ru ? 'SP головы' : 'Head SP'} <strong>{effectiveSP(character, 'head')}</strong></span>
+            <span className="wide-status">{ru ? 'SP тела' : 'Body SP'} <strong>{effectiveSP(character, 'body')}</strong></span>
             <span>{cash}</span>
           </> : <strong>{ru ? 'Состояние' : 'Status'}</strong>}
           <span className="edit-toggle"><Pencil size={15}/>
@@ -268,10 +280,10 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
                     type="button"
                     onClick={onRollInitiative}
                     className="w-full bg-zinc-950 hover:bg-yellow-950/40 border border-yellow-700/60 text-yellow-300 font-bold text-sm py-1.5 rounded flex items-center justify-center gap-1 transition"
-                    title={`${t.rollInitiative}: REF (${initiativeBase(character)}) + 1d10`}
+                    title={`${t.rollInitiative}: REF (${initiative}) + 1d10`}
                   >
                     <Zap size={13} />
-                    <span>{initiativeBase(character)}</span>
+                    <span>{initiative}</span>
                   </button>
                 </div>
               </div>
@@ -340,37 +352,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
                 />
               </div>
 
-              {/* Quick HP adjusters */}
-              <div className="flex items-center justify-between gap-1 text-xs">
-                <button
-                  aria-label={(ru ? 'Здоровье' : 'Health') + ' -5'}
-                  onClick={() => handleHpChange(-5)}
-                  className="flex-1 py-1.5 sm:py-0.5 min-h-[32px] sm:min-h-[26px] bg-zinc-800 hover:bg-red-900 border border-zinc-700 text-red-300 rounded font-mono font-bold text-center"
-                >
-                  -5
-                </button>
-                <button
-                  aria-label={(ru ? 'Здоровье' : 'Health') + ' -1'}
-                  onClick={() => handleHpChange(-1)}
-                  className="flex-1 py-1.5 sm:py-0.5 min-h-[32px] sm:min-h-[26px] bg-zinc-800 hover:bg-red-900 border border-zinc-700 text-red-300 rounded font-mono font-bold text-center"
-                >
-                  -1
-                </button>
-                <button
-                  aria-label={(ru ? 'Здоровье' : 'Health') + ' +1'}
-                  onClick={() => handleHpChange(1)}
-                  className="flex-1 py-1.5 sm:py-0.5 min-h-[32px] sm:min-h-[26px] bg-zinc-800 hover:bg-emerald-900 border border-zinc-700 text-emerald-300 rounded font-mono font-bold text-center"
-                >
-                  +1
-                </button>
-                <button
-                  aria-label={(ru ? 'Здоровье' : 'Health') + ' +5'}
-                  onClick={() => handleHpChange(5)}
-                  className="flex-1 py-1.5 sm:py-0.5 min-h-[32px] sm:min-h-[26px] bg-zinc-800 hover:bg-emerald-900 border border-zinc-700 text-emerald-300 rounded font-mono font-bold text-center"
-                >
-                  +5
-                </button>
-              </div>
+              <div className="hp-actions">{hpButtons}</div>
 
               {isSeriouslyWounded && (
                 <div className="mt-2 text-[10px] text-amber-400 font-semibold text-center">
@@ -546,23 +528,14 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
               <div className="flex items-center justify-between gap-1 text-xs">
                 <button
                   disabled={character.luckCurrent <= 0}
-                  onClick={() => {
-                    sfx.playClick();
-                    onUpdateCharacter({ ...character, luckCurrent: Math.max(0, character.luckCurrent - 1) });
-                  }}
+                  onClick={() => handleLuckChange(-1)}
                   className="flex-1 py-1.5 sm:py-0.5 min-h-[34px] bg-zinc-800 hover:bg-yellow-900 border border-zinc-700 text-yellow-300 rounded font-bold transition disabled:opacity-40"
                 >
                   {lang === 'ru' ? '-1 Потратить' : '-1 Spend'}
                 </button>
                 <button
                   disabled={character.luckCurrent >= character.stats.LUCK}
-                  onClick={() => {
-                    sfx.playClick();
-                    onUpdateCharacter({
-                      ...character,
-                      luckCurrent: Math.min(character.stats.LUCK, character.luckCurrent + 1)
-                    });
-                  }}
+                  onClick={() => handleLuckChange(1)}
                   className="flex-1 py-1.5 sm:py-0.5 min-h-[34px] bg-zinc-800 hover:bg-yellow-900 border border-zinc-700 text-yellow-300 rounded font-bold transition disabled:opacity-40"
                 >
                   {lang === 'ru' ? '+1 Добавить' : '+1 Add'}
@@ -643,30 +616,64 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
         </div>
       </details>
 
+      {(!compact || undo) && <div className="overview-tools">
+        {undo}
+        {!compact && <button className="journal-link" onClick={onJournal}>
+          <History size={17}/>{ru ? 'Журнал сессий' : 'Session journal'}
+        </button>}
+      </div>}
       <div className="overview">
-        <div className="ui-panel overview-vitals">
+        {!compact && <div className="ui-panel overview-vitals">
           <div className={low ? 'overview-hp low' : 'overview-hp'}>
             <div className="ui-heading">
-              <b><HeartPulse size={18}/>{ru ? 'Здоровье' : 'Health'}</b>
+              <b><HeartPulse size={18}/>{healthLabel}</b>
+              <small>{ru ? 'Порог' : 'Threshold'} {seriouslyWoundedThreshold}</small>
               <span>{hp}</span>
             </div>
             <div className="hp-track"><div style={{width:hpPercent+'%'}} /></div>
-            {low && <b>{isMortallyWounded ? t.mortallyWounded : t.seriouslyWounded}</b>}
+            <div className="hp-actions">
+              {hpButtons}
+              <button className="damage-link" onClick={onOpenDamageCalc}>
+                <HeartCrack size={15}/>{ru ? 'Урон' : 'Damage'}
+              </button>
+            </div>
+            {low && <b>{isMortallyWounded ? t.mortallyWounded : t.seriouslyWounded} · {wound}</b>}
+            {isMortallyWounded && <button className="ui-btn primary death-roll" onClick={onRollDeathSave}>
+              <Dices size={16}/>{t.rollDeathSave}
+            </button>}
           </div>
-          <div><small>{ru ? 'Удача' : 'Luck'}</small>{luck}</div>
-          <div><small>{ru ? 'Человечность' : 'Humanity'}</small><strong>{effectiveHumanity}</strong> / {maxRecoverableHumanity}</div>
-          <div><small>{ru ? 'Наличные' : 'Cash'}</small>{cash}</div>
-          <button onClick={onRollInitiative} title={t.rollInitiative}>
-            <small>{t.initiative} <Dices size={14}/></small>
-            <strong>{initiativeBase(character) >= 0 ? '+' : ''}{initiativeBase(character)}</strong>
-          </button>
-        </div>
+          <div className="resource-pair">
+            <div className="resource-step">
+              <small><Clover size={15}/>{luckLabel}</small>
+              <button aria-label={luckLabel+' -1'} disabled={character.luckCurrent <= 0} onClick={() => handleLuckChange(-1)}>−</button>
+              <span>{luck}</span>
+              <button aria-label={luckLabel+' +1'} disabled={character.luckCurrent >= character.stats.LUCK} onClick={() => handleLuckChange(1)}>+</button>
+            </div>
+            <div className="resource-step">
+              <small><Brain size={15}/>{humanityLabel}</small>
+              <button aria-label={humanityLabel+' -1'} onClick={() => handleHumanityChange(-1)}>−</button>
+              <span><strong>{effectiveHumanity}</strong> / {maxRecoverableHumanity}</span>
+              <button aria-label={humanityLabel+' +1'} disabled={effectiveHumanity >= maxRecoverableHumanity} onClick={() => handleHumanityChange(1)}>+</button>
+            </div>
+          </div>
+          <div className="resource-links">
+            <button onClick={() => onSection('gear')}>
+              <span><small>{ru ? 'Наличные' : 'Cash'}</small>{cash}</span>
+              <span><small>{ru ? 'В банке' : 'Bank'}</small><strong>{character.bankEb.toLocaleString(lang)}</strong> eb</span>
+              <ChevronRight size={15}/>
+            </button>
+            <button onClick={onRollInitiative} title={t.rollInitiative}>
+              <span><small>{t.initiative}</small><strong>{initiative >= 0 ? '+' : ''}{initiative}</strong></span>
+              <Dices size={17}/>
+            </button>
+          </div>
+        </div>}
         <div className="stat-block">
           <div className="ui-heading">
             <h2>{ru ? 'Характеристики' : 'Stats'}</h2>
             <span><Dices size={15}/> {ru ? 'Бросок' : 'Roll'} 1d10</span>
           </div>
-          {armorPenalty < 0 && <p className="low">{t.armorPenaltyNotice} {armorPenalty}</p>}
+          {penalty < 0 && <p className="low">{t.armorPenaltyNotice} {penalty}</p>}
           <div className="stat-grid">
             {STAT_ORDER.map(key => {
               const value = effectiveStat(character, key);
@@ -687,13 +694,10 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
             })}
           </div>
         </div>
-        <button className="ui-panel journal-link" onClick={onJournal}>
-          <History size={18}/>{ru ? 'Журнал сессий' : 'Session journal'}
-          <ChevronRight size={17} />
-        </button>
-        {saved && <span className="save-label"><HardDrive size={15}/>{ru ? 'Данные на этом устройстве' : 'Saved on this device'}</span>}
+        {!compact && <OverviewDetails character={character} lang={lang} rolls={rolls}
+          onProfile={onProfile} onSection={onSection} onRollSkill={onRollSkill} onJournal={onJournal} />}
       </div>
-      {undo && <div className="undo-row">{undo}</div>}
+      {!compact && saved && <span className="save-label"><HardDrive size={15}/>{ru ? 'Данные на этом устройстве' : 'Saved on this device'}</span>}
 
       {/* Humanity Therapy Modal */}
       <TherapyModal
