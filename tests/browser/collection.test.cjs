@@ -281,7 +281,7 @@ test('play keeps actions in place on desktop and bonuses readable on a narrow ph
   await actions.first().click();
   await p.locator('.roll-out').waitFor();
   assert.deepEqual(await actions.first().boundingBox(), first);
-  await click(p, 'Выбрать действия');
+  await click(p, 'Выбрать навыки');
   await p.setViewportSize({ width: 320, height: 720 });
   assert.ok(await actions.count() > 20);
   assert.ok(await actions.evaluateAll(buttons => buttons.every(button => {
@@ -314,7 +314,7 @@ test('play keeps a quick roll, Luck, undo, session backups and per-character fav
   await click(p,'-5');
   await click(p,'Отменить последнее изменение');
   await click(p,'Навыки');
-  const search=p.getByPlaceholder('Найти навык или действие');
+  const search=p.getByPlaceholder('Найти навык');
   await search.fill('Скрытность');
   await p.locator('.pin').click();
   await click(p,'Игра');

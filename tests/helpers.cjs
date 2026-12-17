@@ -7,8 +7,11 @@ const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
 const cache = new Map();
 let current;
+const realReact = require('react');
 const react = {
-  lazy: require('react').lazy,
+  Component: realReact.Component,
+  Suspense: realReact.Suspense,
+  lazy: realReact.lazy,
   useState(initial) {
     const state = current, i = state.cursor++;
     if (!(i in state.values)) state.values[i] = typeof initial === 'function' ? initial() : initial;

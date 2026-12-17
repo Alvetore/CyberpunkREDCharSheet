@@ -1,13 +1,15 @@
 import { useState, useEffect, type ReactNode, type CSSProperties } from 'react';
 import { Profile, localPortrait } from './Profile';
 import { Activity, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clover, Coins, Dice5, HeartPulse, History, NotebookPen, Search, Shield, ShoppingBag, SlidersHorizontal, Star, Trash2, UserRound, Zap } from 'lucide-react';
-import type { Character, RollResult, StatKey } from '../types/character';
-import type { Language } from '../locales/i18n';
+import type { Character, RollResult, Skill, SkillCategory, StatKey } from '../types/character';
+import { translations, type Language } from '../locales/i18n';
+import { CPR_SKILLS } from '../data/initialData';
 import { roleName } from '../locales/roles';
 import { executeCyberpunkCheck } from '../utils/dice';
-import { isTrainedSkill, effectiveSP, effectiveStat, initiativeBase, injuryActionPenalty, maxHP, skillParts, woundPenalty } from '../utils/rules';
+import { isTrainedSkill, effectiveSP, effectiveStat, initiativeBase, injuryActionPenalty, martialArtsLevel, maxHP, skillParts, woundPenalty } from '../utils/rules';
 import { charismaticImpactBase, fixerTradingBase, medtechSkills, roleTechnicalBase, rollLawmanBackup, rollExecLoyalty } from '../utils/roleAbilities';
 import { calculateHumanityStats } from '../utils/roleUtils';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_ICONS, STAT_DISPLAY_RU, sortCategorySkills } from '../utils/skillCategories';
 import { RoleSection } from './RoleSection';
 import { GameRoll, rollOutcome } from './GameRoll';
 import { NotesPanel } from './NotesPanel';
@@ -22,17 +24,22 @@ type Props = {
   rolls: RollResult[]; journal: ReactNode; undo?: ReactNode;
   onAction: (name: string) => void; page: string; onPage: (page: string) => void;
 };
-type Action = { id: string; name: string; detail: string; base?: number; type?: RollResult['type']; run?: () => void };
+type Action = { id: string; name: string; detail: string; base?: number; type?: RollResult['type']; multiplier?: 1 | 2; run?: () => void };
 const defaults = ['skill:perception', 'skill:stealth', 'skill:evasion', 'skill:first_aid', 'initiative', 'role'];
 const signed = (n: number) => (n >= 0 ? '+' : '') + n;
+const canonicalSkills = new Map(CPR_SKILLS.map(skill => [skill.id, skill]));
 
 export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop, onDice, update, onRoll, onNotes, rolls, journal, undo, onAction, page, onPage }: Props) {
   const ru = lang === 'ru';
+  const t = translations[lang];
   const prefsKey = 'cpr_play_options:' + c.id;
   const [prefs] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(prefsKey) ?? '{}'); } catch { return {}; }
   });
   const [query, setQuery] = useState<string>(typeof prefs?.query === 'string' ? prefs.query : '');
+  const [category, setCategory] = useState<'all' | SkillCategory>(
+    SKILL_CATEGORIES.find(cat => cat.key === prefs?.category)?.key ?? 'all'
+  );
   const [dv, setDv] = useState('');
   const [mod, setMod] = useState(0);
   const [spend, setSpend] = useState(0);
@@ -41,12 +48,11 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
   const [error, setError] = useState('');
   const [trained, setTrained] = useState(prefs?.trained === true);
   const [details, setDetails] = useState(prefs?.details !== false);
-  const [compact, setCompact] = useState(prefs?.compact === true);
   const [cash, setCash] = useState('');
   useEffect(() => {
-    try { sessionStorage.setItem(prefsKey, JSON.stringify({ query, trained, details, compact })); }
+    try { sessionStorage.setItem(prefsKey, JSON.stringify({ query, category, trained, details })); }
     catch { /* continue with in-memory filters */ }
-  }, [prefsKey, query, trained, details, compact]);
+  }, [prefsKey, query, category, trained, details]);
   const [settings, setSettings] = useState(false);
   const [notice, setNotice] = useState('');
   const [confirmItem, setConfirmItem] = useState<{ id: string; name: string } | null>(null);
@@ -87,61 +93,71 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     onRoll(result);
     setShowResult(window.scrollY > 100);
   };
-  const roleActions: Action[] = [];
-  const roleCheck = (id: string, name: string, base: number) => roleActions.push({
-    id: 'role:' + id, name, detail: roleName(c.role, lang), base, type: 'custom'
-  });
-  if (c.role === 'Fixer') roleCheck('haggle', ru ? 'Торг' : 'Haggle', fixerTradingBase(c));
-  if (c.role === 'Rockerboy') roleCheck('impact', ru ? 'Харизматическое влияние' : 'Charismatic impact', charismaticImpactBase(c));
-  if (c.role === 'Medtech') {
-    const levels = medtechSkills(c);
-    if (levels.surgery) roleCheck('surgery', ru ? 'Хирургия' : 'Surgery', roleTechnicalBase(c, levels.surgery));
-    if (levels.medicalTech) roleCheck('medtech', ru ? 'Медицинские технологии' : 'Medical tech', roleTechnicalBase(c, levels.medicalTech));
-  }
-  if (c.role === 'Lawman') roleActions.push({
-    id: 'role:backup', name: ru ? 'Вызвать подкрепление' : 'Call backup',
-    detail: '1d10 ≤ ' + c.roleRank, run: () => emit(rollLawmanBackup(c, lang))
-  });
-  if (c.role === 'Exec') for (const member of c.roleAbilities.exec?.members ?? []) {
-    roleActions.push({
-      id: 'loyalty:' + member.id, name: (ru ? 'Лояльность · ' : 'Loyalty · ') + member.name,
-      detail: '1d6 < ' + member.loyalty, run: () => emit(rollExecLoyalty(member.name, member.loyalty, lang))
-    });
-  }
+  const skillToAction = (s: Skill): Action => {
+    const effective = s.id === 'martial_arts' ? { ...s, level: martialArtsLevel(c) } : s;
+    const canonical = canonicalSkills.get(s.id);
+    const parts = skillParts(c, effective, lang);
+    return {
+      id: 'skill:' + s.id,
+      name: ru ? (canonical?.nameRu ?? s.nameRu) : (canonical?.nameEn ?? s.nameEn),
+      type: 'skill',
+      multiplier: canonical?.multiplier ?? s.multiplier ?? 1,
+      base: parts.reduce((sum, p) => sum + p.value, 0),
+      detail: parts.map(p => p.label + ' ' + p.value).join(' · ')
+    };
+  };
   const pinned = c.favorites ?? defaults;
-  const actions: Action[] = page !== 'play' && page !== 'skills' ? [] : [
-    ...c.skills.filter(s => page === 'skills' || pinned.includes('skill:' + s.id)).map(s => {
-      const parts = skillParts(c, s, lang);
-      return {
-        id: 'skill:' + s.id, name: ru ? s.nameRu : s.nameEn, type: 'skill' as const,
-        base: parts.reduce((sum, p) => sum + p.value, 0), detail: parts.map(p => p.label + ' ' + p.value).join(' · ')
-      };
-    }),
-    {
-      id: 'initiative', name: ru ? 'Инициатива' : 'Initiative', base: initiativeBase(c), type: 'initiative',
-      detail: 'REF ' + effectiveStat(c, 'REF') + ' · ' + (ru ? 'Бонусы ' : 'Bonuses ') + signed(initiativeBase(c) - effectiveStat(c, 'REF'))
-    },
-    { id: 'role', name: roleName(c.role, lang), detail: ru ? 'Способности роли' : 'Role abilities', run: () => go('role') },
-    ...roleActions,
-    ...Object.keys(c.stats).map(k => ({ id: 'stat:' + k, name: k, detail: ru ? 'Характеристика' : 'Attribute', base: effectiveStat(c, k as StatKey), type: 'stat' as const })),
-    ...c.gear.filter(g => !g.storage && !gearCyberwareDevice(g)).map(g => ({
-      id: 'item:' + g.id, name: g.name, detail: (ru ? 'В рюкзаке · ' : 'Backpack · ') + g.quantity,
-      run: () => {
-        if (g.quantity < 1) { setError(ru ? 'Предмет закончился' : 'Out of stock'); return; }
-        setConfirmItem({ id: g.id, name: g.name });
-      }
-    })),
-    ...(c.shortcuts ?? []).map(s => ({
-      id: 'custom:' + s.id, name: s.name, detail: s.base === undefined ? (ru ? 'Действие' : 'Action') :
-        (ru ? 'База ' : 'Base ') + s.base + ' · ' + (ru ? 'Ранения и травмы ' : 'Wounds and injuries ') + signed(wound + injury),
-      base: s.base === undefined ? undefined : s.base + wound + injury, type: 'custom' as const,
-      run: s.base === undefined ? () => {
-        onAction(s.name);
-        setNotice(s.name + ' ✓');
-      } : undefined
-    }))
-  ];
-  const favorites = pinned.map(id => actions.find(a => a.id === id)).filter((a): a is Action => !!a);
+  const buildFavoriteActions = (): Action[] => {
+    const roleActions: Action[] = [];
+    const roleCheck = (id: string, label: string, base: number) => roleActions.push({
+      id: 'role:' + id, name: label, detail: roleName(c.role, lang), base, type: 'custom'
+    });
+    if (c.role === 'Fixer') roleCheck('haggle', ru ? 'Торг' : 'Haggle', fixerTradingBase(c));
+    if (c.role === 'Rockerboy') roleCheck('impact', ru ? 'Харизматическое влияние' : 'Charismatic impact', charismaticImpactBase(c));
+    if (c.role === 'Medtech') {
+      const levels = medtechSkills(c);
+      if (levels.surgery) roleCheck('surgery', ru ? 'Хирургия' : 'Surgery', roleTechnicalBase(c, levels.surgery));
+      if (levels.medicalTech) roleCheck('medtech', ru ? 'Медицинские технологии' : 'Medical tech', roleTechnicalBase(c, levels.medicalTech));
+    }
+    if (c.role === 'Lawman') roleActions.push({
+      id: 'role:backup', name: ru ? 'Вызвать подкрепление' : 'Call backup',
+      detail: '1d10 ≤ ' + c.roleRank, run: () => emit(rollLawmanBackup(c, lang))
+    });
+    if (c.role === 'Exec') for (const member of c.roleAbilities.exec?.members ?? []) {
+      roleActions.push({
+        id: 'loyalty:' + member.id, name: (ru ? 'Лояльность · ' : 'Loyalty · ') + member.name,
+        detail: '1d6 < ' + member.loyalty, run: () => emit(rollExecLoyalty(member.name, member.loyalty, lang))
+      });
+    }
+    return [
+      ...c.skills.filter(s => pinned.includes('skill:' + s.id)).map(skillToAction),
+      {
+        id: 'initiative', name: ru ? 'Инициатива' : 'Initiative', base: initiativeBase(c), type: 'initiative',
+        detail: 'REF ' + effectiveStat(c, 'REF') + ' · ' + (ru ? 'Бонусы ' : 'Bonuses ') + signed(initiativeBase(c) - effectiveStat(c, 'REF'))
+      },
+      { id: 'role', name: roleName(c.role, lang), detail: ru ? 'Способности роли' : 'Role abilities', run: () => go('role') },
+      ...roleActions,
+      ...Object.keys(c.stats).map(k => ({ id: 'stat:' + k, name: k, detail: ru ? 'Характеристика' : 'Attribute', base: effectiveStat(c, k as StatKey), type: 'stat' as const })),
+      ...c.gear.filter(g => !g.storage && !gearCyberwareDevice(g)).map(g => ({
+        id: 'item:' + g.id, name: g.name, detail: (ru ? 'В рюкзаке · ' : 'Backpack · ') + g.quantity,
+        run: () => {
+          if (g.quantity < 1) { setError(ru ? 'Предмет закончился' : 'Out of stock'); return; }
+          setConfirmItem({ id: g.id, name: g.name });
+        }
+      })),
+      ...(c.shortcuts ?? []).map(s => ({
+        id: 'custom:' + s.id, name: s.name, detail: s.base === undefined ? (ru ? 'Действие' : 'Action') :
+          (ru ? 'База ' : 'Base ') + s.base + ' · ' + (ru ? 'Ранения и травмы ' : 'Wounds and injuries ') + signed(wound + injury),
+        base: s.base === undefined ? undefined : s.base + wound + injury, type: 'custom' as const,
+        run: s.base === undefined ? () => {
+          onAction(s.name);
+          setNotice(s.name + ' ✓');
+        } : undefined
+      }))
+    ];
+  };
+  const favoriteActions = page === 'play' ? buildFavoriteActions() : [];
+  const favorites = pinned.map(id => favoriteActions.find(a => a.id === id)).filter((a): a is Action => !!a);
   const toggle = (id: string) => {
     if (!pinned.includes(id) && pinned.length >= 100) { setError(ru ? 'До 100 избранных' : 'Up to 100 favorites'); return; }
     update({ ...c, favorites: pinned.includes(id) ? pinned.filter(i => i !== id) : [...pinned, id] });
@@ -166,27 +182,60 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
     const checked = pinned.includes(a.id);
     return <div key={a.id} className="act-row">
       {picker && <button className="pin" aria-label={(ru ? 'Избранное · ' : 'Favorite · ') + a.name} aria-pressed={checked} onClick={() => toggle(a.id)}>
-        <Star size={17} fill={checked ? 'currentColor' : 'none'} /></button>}
+        <Star size={15} fill={checked ? 'currentColor' : 'none'} /></button>}
       <button className="run" onClick={() => run(a)}>
-        <span><b>{a.name}</b>{details && <small>{a.detail}</small>}</span>
+        <span>
+          <b>{a.name}{a.multiplier === 2 && <em className="skill-x2" title={t.x2Notice}> ×2</em>}</b>
+          {details && <small>{a.detail}</small>}
+        </span>
         {a.base !== undefined
-          ? <strong><Dice5 size={17} />{signed(a.base + mod + spend)}</strong>
-          : a.id === 'role' ? <ArrowRight size={20} /> : <Zap size={18} />}
+          ? <strong><Dice5 size={15} />{signed(a.base + mod + spend)}</strong>
+          : a.id === 'role' ? <ArrowRight size={18} /> : <Zap size={16} />}
       </button>
-      {picker && a.id.startsWith('custom:') && <button aria-label={ru ? 'Удалить действие' : 'Remove action'} onClick={() => update({ ...c, shortcuts: c.shortcuts?.filter(x => 'custom:' + x.id !== a.id), favorites: pinned.filter(i => i !== a.id) })}><Trash2 size={16} /></button>}
+      {!picker && a.id.startsWith('custom:') && <button aria-label={ru ? 'Удалить действие' : 'Remove action'} onClick={() => update({ ...c, shortcuts: c.shortcuts?.filter(x => 'custom:' + x.id !== a.id), favorites: pinned.filter(i => i !== a.id) })}><Trash2 size={15} /></button>}
     </div>;
   }
-  const visible = actions.filter(a => {
-    const sk = c.skills.find(s => 'skill:' + s.id === a.id);
-    return (!trained || (sk && isTrainedSkill(c, sk))) && [a.name, a.detail, sk?.nameRu, sk?.nameEn].join(' ').toLowerCase().includes(query.trim().toLowerCase());
-  });
-  const listed = page === 'play' ? favorites : visible;
+  const normalizedQuery = query.trim().toLowerCase();
+  const trainedCount = page === 'skills'
+    ? c.skills.filter(s => isTrainedSkill(c, s.id === 'martial_arts' ? { ...s, level: martialArtsLevel(c) } : s)).length
+    : 0;
+  const skillGroups = page === 'skills'
+    ? SKILL_CATEGORIES
+        .filter(cat => category === 'all' || cat.key === category)
+        .map(cat => {
+          const items = sortCategorySkills(c.skills.filter(s => s.category === cat.key))
+            .filter(s => {
+              const effective = s.id === 'martial_arts' ? { ...s, level: martialArtsLevel(c) } : s;
+              if (trained && !isTrainedSkill(c, effective)) return false;
+              if (!normalizedQuery) return true;
+              const canonical = canonicalSkills.get(s.id);
+              const statRu = STAT_DISPLAY_RU[s.stat] ?? '';
+              return [
+                canonical?.nameRu ?? s.nameRu,
+                canonical?.nameEn ?? s.nameEn,
+                s.nameRu,
+                s.nameEn,
+                s.stat,
+                statRu,
+              ].join(' ').toLowerCase().includes(normalizedQuery);
+            })
+            .map(skillToAction);
+          return {
+            key: cat.key,
+            title: (t[cat.translationKey] as string) || cat.key,
+            Icon: SKILL_CATEGORY_ICONS[cat.key] || BookOpen,
+            items,
+          };
+        })
+        .filter(group => group.items.length > 0)
+    : [];
+  const visibleSkillCount = skillGroups.reduce((sum, group) => sum + group.items.length, 0);
+  const listedCount = page === 'play' ? favorites.length : visibleSkillCount;
   const result = last && <GameRoll roll={last} ru={ru} caption={ru ? 'Последний бросок' : 'Latest roll'} />;
   const viewOptions = <div className="view-options">
     <label><input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> {ru ? 'Состав базы' : 'Show base'}</label>
-    <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)} /> {ru ? 'Компактно' : 'Compact'}</label>
   </div>;
-  return <div className={'game ' + (compact ? 'compact' : '')} style={{ '--player-accent': c.accent } as CSSProperties} aria-label={ru ? 'Игровой режим' : 'Play mode'}>
+  return <div className="game" style={{ '--player-accent': c.accent } as CSSProperties} aria-label={ru ? 'Игровой режим' : 'Play mode'}>
     <div className="game-top">
       {localPortrait(c) ? <img src={localPortrait(c)} className="size-12 object-cover rounded" alt="" /> : <img className="game-emblem" src="./app.svg" alt="" />}
       <label className="player"><select aria-label={ru ? 'Персонаж' : 'Character'} value={c.id} onChange={e => onSelect(e.target.value)}>
@@ -242,21 +291,25 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
             </details>
           </section> : <div className="action-filters">
             <div className="action-search"><Search size={18} />
-              <input type="search" aria-label={ru ? 'Поиск действий' : 'Search actions'} placeholder={ru ? 'Найти навык или действие' : 'Find skill or action'} value={query} onChange={e => {
+              <input type="search" aria-label={ru ? 'Поиск навыков' : 'Search skills'} placeholder={ru ? 'Найти навык' : 'Find skill'} value={query} onChange={e => {
                 setQuery(e.target.value);
-                window.scrollTo(0, 0);
+                globalThis.window?.scrollTo?.(0, 0);
               }} />
             </div>
-            <label><input type="checkbox" checked={trained} onChange={e => setTrained(e.target.checked)} /> {ru ? 'Изученные' : 'Trained'}</label>
-            <details className="subtle"><summary>{ru ? 'Добавить свой бросок или действие' : 'New check or action'}</summary>
-              <label>{ru ? 'Название' : 'Name'}<input maxLength={70} value={name} onChange={e => setName(e.target.value)} /></label>
-              <label>{ru ? 'База · оставьте пустой для действия без броска' : 'Base · empty for a non-roll action'}<input type="number" value={customBase} onChange={e => setCustomBase(e.target.value)} /></label>
-              <button disabled={!name.trim() || !Number.isSafeInteger(+customBase) || (c.shortcuts?.length ?? 0) >= 50 || pinned.length >= 100} onClick={() => {
-                const id = crypto.randomUUID();
-                update({ ...c, shortcuts: [...c.shortcuts ?? [], { id, name: name.trim(), base: customBase === '' ? undefined : +customBase }], favorites: [...pinned, 'custom:' + id] });
-                setName(''); setQuery(''); setTrained(false); go('play');
-              }}><Check size={16} />{ru ? 'Закрепить' : 'Pin'}</button>
-            </details>
+            <select
+              aria-label={ru ? 'Категория навыков' : 'Skill category'}
+              value={category}
+              onChange={e => {
+                setCategory(e.target.value as 'all' | SkillCategory);
+                globalThis.window?.scrollTo?.(0, 0);
+              }}
+            >
+              <option value="all">{t.allCategories}</option>
+              {SKILL_CATEGORIES.map(cat => (
+                <option key={cat.key} value={cat.key}>{t[cat.translationKey] as string}</option>
+              ))}
+            </select>
+            <label><input type="checkbox" checked={trained} onChange={e => setTrained(e.target.checked)} /> {ru ? 'Изученные' : 'Trained'} · {trainedCount}</label>
           </div>}
           <div className="roll-feedback" aria-live="polite">{result}{notice && <p>{notice}</p>}</div>
           {undo}
@@ -269,8 +322,8 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
         <section className="game-actions">
           <div className="actions-heading">
             <h2>{page === 'play' ? <Star size={19} /> : <BookOpen size={19} />}
-              {page === 'play' ? (ru ? 'Избранное' : 'Favorites') : (ru ? 'Все действия' : 'All actions')}
-              <span>{listed.length}</span>
+              {page === 'play' ? (ru ? 'Избранное' : 'Favorites') : (ru ? 'Навыки' : 'Skills')}
+              <span>{listedCount}</span>
             </h2>
             <button onClick={() => setSettings(!settings)} aria-expanded={settings}><SlidersHorizontal size={16} />{dv ? (ru ? 'СЛ ' : 'DV ') + dv : ru ? 'Без СЛ' : 'No DV'}{mod !== 0 && ' ' + signed(mod)}{spend > 0 && <><Clover size={14} />{spend}</>}</button>
           </div>
@@ -283,16 +336,46 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
           </div>}
           {error && <p role="alert">{error}</p>}
           {page === 'skills' && viewOptions}
-          <div className="action-list">{listed.map(a => actionRow(a, page === 'skills'))}</div>
-          {!listed.length && (page === 'play'
-            ? <button onClick={() => go('skills')}>{ru ? 'Закрепить действия' : 'Pin actions'}</button>
-            : <div className="empty-search"><p>{ru ? 'Ничего не найдено' : 'No matches'}</p>
-              <button onClick={() => { setTrained(false); setQuery(''); }}>{ru ? 'Сбросить фильтры' : 'Reset filters'}</button>
-            </div>)}
-          {page === 'play' && !!listed.length && <div className="favorites-options">
-            {viewOptions}
-            <button onClick={() => go('skills')}><Star size={15} />{ru ? 'Выбрать действия' : 'Choose actions'}</button>
-          </div>}
+          {page === 'play' ? (
+            <>
+              <div className="action-list">{favorites.map(a => actionRow(a, false))}</div>
+              {!favorites.length && <button onClick={() => go('skills')}>{ru ? 'Закрепить навыки' : 'Pin skills'}</button>}
+              {!!favorites.length && <div className="favorites-options">
+                {viewOptions}
+                <button onClick={() => go('skills')}><Star size={15} />{ru ? 'Выбрать навыки' : 'Choose skills'}</button>
+              </div>}
+              <details className="subtle"><summary>{ru ? 'Добавить свой бросок или действие' : 'New check or action'}</summary>
+                <label>{ru ? 'Название' : 'Name'}<input maxLength={70} value={name} onChange={e => setName(e.target.value)} /></label>
+                <label>{ru ? 'База · оставьте пустой для действия без броска' : 'Base · empty for a non-roll action'}<input type="number" value={customBase} onChange={e => setCustomBase(e.target.value)} /></label>
+                <button disabled={!name.trim() || !Number.isSafeInteger(+customBase) || (c.shortcuts?.length ?? 0) >= 50 || pinned.length >= 100} onClick={() => {
+                  const id = crypto.randomUUID();
+                  update({ ...c, shortcuts: [...c.shortcuts ?? [], { id, name: name.trim(), base: customBase === '' ? undefined : +customBase }], favorites: [...pinned, 'custom:' + id] });
+                  setName('');
+                }}><Check size={16} />{ru ? 'Закрепить' : 'Pin'}</button>
+              </details>
+            </>
+          ) : (
+            <>
+              {skillGroups.length > 0 ? (
+                <div className="game-skill-groups">
+                  {skillGroups.map(({ key, title, Icon, items }) => (
+                    <section className="game-skill-group" key={key} aria-label={title}>
+                      <h3 className="game-skill-group-head">
+                        <Icon size={16} />
+                        <span>{title}</span>
+                        <small>{items.length}</small>
+                      </h3>
+                      <div className="action-list">{items.map(a => actionRow(a, true))}</div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-search"><p>{ru ? 'Ничего не найдено' : 'No matches'}</p>
+                  <button onClick={() => { setTrained(false); setQuery(''); setCategory('all'); }}>{ru ? 'Сбросить фильтры' : 'Reset filters'}</button>
+                </div>
+              )}
+            </>
+          )}
         </section>
       </>}
       {page === 'role' && <><button className="back" onClick={() => go('play')}><ArrowLeft size={16} />{ru ? 'Игра' : 'Play'}</button>{result}<RoleSection character={c} lang={lang} onRollResult={emit} onUpdateCharacter={update} /></>}

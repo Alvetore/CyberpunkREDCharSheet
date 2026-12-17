@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { load } = require('./helpers.cjs');
+const { load, mount, nodes, label } = require('./helpers.cjs');
 const { createEmptyCharacter } = load('src/data/initialData');
+const { GameView } = load('src/components/GameView.tsx');
 const { DATAPOOL_GEAR, DATAPOOL_CYBERWARE } = load('src/data/datapoolCatalog');
 const { record, recordChange, summarize } = load('src/utils/journal');
 const { parseImportedJson } = load('src/utils/storage');
@@ -80,4 +81,82 @@ test('expanded skill base contains each wound and injury penalty once', () => {
   assert.equal(parts.filter(p => p.value === -2).length, 2);
   assert.equal(skillBase(c, 'stealth'), c.stats.DEX + skill.level - 4);
   assert.equal(parts.reduce((sum, p) => sum + p.value, 0), skillBase(c, 'stealth'));
+});
+
+test('play mode Skills tab groups skills by sheet categories and excludes initiative, gear, stats, role and shortcuts', () => {
+  const c = fresh();
+  c.gear = [
+    { id: 'cloth-1', name: 'Куртка кочевника', category: 'Clothing', quantity: 1, costEb: 50, notes: '' },
+    { id: 'gear-1', name: 'Агент', category: 'Gear', quantity: 1, costEb: 100, notes: '' },
+  ];
+  c.shortcuts = [{ id: 'sc-1', name: 'Быстрый бросок', base: 12 }];
+  c.favorites = ['skill:perception', 'initiative', 'role', 'custom:sc-1'];
+
+  const noop = () => {};
+  const skillsView = mount(GameView, {
+    c,
+    characters: [c],
+    lang: 'ru',
+    saved: true,
+    onSelect: noop,
+    onSheet: noop,
+    onShop: noop,
+    onDice: noop,
+    update: noop,
+    onRoll: noop,
+    onNotes: noop,
+    rolls: [],
+    journal: null,
+    onAction: noop,
+    page: 'skills',
+    onPage: noop,
+  });
+
+  const tree = skillsView.render();
+  const sections = nodes(tree, n => n.type === 'section' && n.props.className === 'game-skill-group');
+  assert.equal(sections.length, 9);
+
+  const runButtons = nodes(tree, n => n.type === 'button' && n.props.className === 'run');
+  const names = runButtons.map(b => label(b));
+  assert.equal(runButtons.length, c.skills.length);
+  assert.ok(!names.some(text => text.includes('Инициатива')));
+  assert.ok(!names.some(text => text.includes('Куртка кочевника')));
+  assert.ok(!names.some(text => text.includes('Агент')));
+  assert.ok(!names.some(text => text.includes('Быстрый бросок')));
+  assert.ok(!names.some(text => text.includes('Способности роли')));
+  assert.ok(!names.some(text => /\bREF\b.*Характеристика/.test(text)));
+  assert.ok(!label(tree).includes('Компактно'));
+
+  // Category select filters to a single skill section
+  const catSelect = nodes(tree, n => n.type === 'select' && n.props['aria-label'] === 'Категория навыков')[0];
+  assert.ok(catSelect);
+  catSelect.props.onChange({ target: { value: 'Fighting' } });
+  const filtered = skillsView.render();
+  const filteredSections = nodes(filtered, n => n.type === 'section' && n.props.className === 'game-skill-group');
+  assert.equal(filteredSections.length, 1);
+  assert.equal(filteredSections[0].props['aria-label'], 'Навыки рукопашного боя');
+
+  // Favorites on Play tab still resolve initiative, role, skills and custom shortcuts
+  const playView = mount(GameView, {
+    c,
+    characters: [c],
+    lang: 'ru',
+    saved: true,
+    onSelect: noop,
+    onSheet: noop,
+    onShop: noop,
+    onDice: noop,
+    update: noop,
+    onRoll: noop,
+    onNotes: noop,
+    rolls: [],
+    journal: null,
+    onAction: noop,
+    page: 'play',
+    onPage: noop,
+  });
+  const favNames = nodes(playView.render(), n => n.type === 'button' && n.props.className === 'run').map(b => label(b));
+  assert.equal(favNames.length, 4);
+  assert.ok(favNames.some(text => text.includes('Инициатива')));
+  assert.ok(favNames.some(text => text.includes('Быстрый бросок')));
 });

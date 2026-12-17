@@ -7,9 +7,15 @@ import { CPR_ROLE_PACKAGES } from '../data/roleTemplates';
 import { sfx } from '../utils/audio';
 import { armorPenalty as getArmorPenalty, isTrainedSkill, martialArtsLevel, skillParts, woundPenalty as getWoundPenalty } from '../utils/rules';
 import {
-  BookOpen, Search, ShieldAlert, HeartPulse, Trash2, Plus, Wand2, X, Dices,
-  Eye, Activity, Route, GraduationCap, Swords, Sparkles, Crosshair, MessagesSquare, Wrench, type LucideIcon
+  BookOpen, Search, ShieldAlert, HeartPulse, Trash2, Plus, Wand2, X, Dices
 } from 'lucide-react';
+import {
+  SKILL_CATEGORIES,
+  SKILL_CATEGORY_ICONS,
+  STAT_DISPLAY_RU,
+  sortCategorySkills,
+  type SkillCategoryConfig,
+} from '../utils/skillCategories';
 import { ConfirmModal } from './ConfirmModal';
 
 interface SkillsSectionProps {
@@ -20,47 +26,8 @@ interface SkillsSectionProps {
   dualTerms: boolean;
 }
 
-interface CategoryConfig {
-  key: SkillCategory;
-  translationKey: keyof typeof translations['ru'];
-}
-
-const CATEGORY_MAP: CategoryConfig[] = [
-  { key: 'Awareness', translationKey: 'catAwareness' },
-  { key: 'Body', translationKey: 'catBody' },
-  { key: 'Control', translationKey: 'catControl' },
-  { key: 'Education', translationKey: 'catEducation' },
-  { key: 'Fighting', translationKey: 'catFighting' },
-  { key: 'Performance', translationKey: 'catPerformance' },
-  { key: 'Ranged', translationKey: 'catRanged' },
-  { key: 'Social', translationKey: 'catSocial' },
-  { key: 'Technique', translationKey: 'catTechnique' },
-];
-
-export const CATEGORY_ICON_MAP: Record<SkillCategory, LucideIcon> = {
-  Awareness: Eye,
-  Body: Activity,
-  Control: Route,
-  Education: GraduationCap,
-  Fighting: Swords,
-  Performance: Sparkles,
-  Ranged: Crosshair,
-  Social: MessagesSquare,
-  Technique: Wrench,
-};
-
-const STAT_DISPLAY_RU: Record<StatKey, string> = {
-  INT: 'ИНТ',
-  REF: 'РЕФ',
-  DEX: 'ЛВК',
-  TECH: 'ТЕХ',
-  COOL: 'КРУТ',
-  WILL: 'ВОЛЯ',
-  LUCK: 'УДЧ',
-  MOVE: 'СКО',
-  BODY: 'ТЕЛО',
-  EMP: 'ЭМП',
-};
+const CATEGORY_MAP = SKILL_CATEGORIES;
+export const CATEGORY_ICON_MAP = SKILL_CATEGORY_ICONS;
 
 export const SkillsSection: React.FC<SkillsSectionProps> = ({
   character,
@@ -196,7 +163,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
   };
 
   // Render an individual category table
-  const renderCategoryTable = (catConfig: CategoryConfig) => {
+  const renderCategoryTable = (catConfig: SkillCategoryConfig) => {
     const categoryTitle = (t[catConfig.translationKey] as string) || catConfig.key;
     const CategoryIcon = CATEGORY_ICON_MAP[catConfig.key] || BookOpen;
 
@@ -204,14 +171,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     const skillsInCat = character.skills.filter((s) => s.category === catConfig.key).map(skill => skill.id === 'martial_arts' ? { ...skill, level: martialArtsLevel(character) } : skill);
 
     // Sort to match official sheet order (canonical order from CPR_SKILLS)
-    const sortedSkills = [...skillsInCat].sort((a, b) => {
-      const idxA = CPR_SKILLS.findIndex((cs) => cs.id === a.id);
-      const idxB = CPR_SKILLS.findIndex((cs) => cs.id === b.id);
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return a.nameRu.localeCompare(b.nameRu);
-    });
+    const sortedSkills = sortCategorySkills(skillsInCat);
 
     const visibleSkills = sortedSkills.filter((s) => {
       if (!matchesSearch(s)) return false;
@@ -221,7 +181,8 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 
     if (!visibleSkills.length) return null;
     return <section className="ui-panel skill-category" key={catConfig.key}>
-      <h3><CategoryIcon size={16}/> {categoryTitle} <small>{visibleSkills.length}</small></h3>
+      <h3><CategoryIcon size={15}/> {categoryTitle} <small>{visibleSkills.length}</small></h3>
+      <div className="skill-rows">
       {visibleSkills.map(skill => {
         const {nameRu, nameEn, multiplier} = getSkillDetails(skill);
         const name = ru ? nameRu : nameEn;
@@ -251,10 +212,11 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
             <b>{skill.level}</b>
             <button className="ui-btn" disabled={skill.level >= 10} onClick={() => handleLevelChange(skill.id,1)} aria-label={name+' +1'}>+</button>
           </div> : <button className="ui-btn skill-roll" title={title} aria-label={title} onClick={() => onRollSkill(skill,value)}>
-            <Dices size={16}/>{value}
+            <Dices size={15}/>{value}
           </button>}
         </div>;
       })}
+      </div>
     </section>;
   };
 
@@ -392,7 +354,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
         </div>
       )}
 
-      {groups.length ? <div className={editing || groups.length === 1 ? 'skill-groups' : 'skill-groups split'}>{groups}</div> : <div className="ui-panel ui-heading p-4">
+      {groups.length ? <div className={editing ? 'skill-groups editing' : 'skill-groups'}>{groups}</div> : <div className="ui-panel ui-heading p-4">
         <p role="status">{ru?'Навыков не найдено':'No matching skills'}</p>
         <button className="ui-btn" onClick={()=>{setSelectedCategory('all');setSearchQuery('');setTrainedOnly(false);}}>
           {ru?'Сбросить фильтры':'Reset filters'}

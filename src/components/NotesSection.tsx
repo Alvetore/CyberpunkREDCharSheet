@@ -192,74 +192,80 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
           <summary>{ru?'Шаблоны':'Templates'}</summary>
           <div className="note-tools">
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `### 📅 Сессия [${new Date().toLocaleDateString()}]:\n- **Место:** \n- **События:** \n- **Итоги:** `
                 : `### 📅 Session [${new Date().toLocaleDateString()}]:\n- **Location:** \n- **Events:** \n- **Outcome:** `
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <Calendar size={12} className="text-cyan-400" />
+            <Calendar size={13} className="text-[var(--ui-info)]" />
             <span>{lang === 'ru' ? '+ Сессия' : '+ Session'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `- **👤 NPC / Контакт:** [Имя]\n  - Роль: \n  - Связь: \n  - Отношение: \n  - Заметки: `
                 : `- **👤 NPC / Contact:** [Name]\n  - Role: \n  - Affiliation: \n  - Attitude: \n  - Notes: `
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <UserPlus size={12} className="text-emerald-400" />
+            <UserPlus size={13} className="text-[var(--ui-success)]" />
             <span>{lang === 'ru' ? '+ Контакт / NPC' : '+ NPC Contact'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `- **🎯 Контракт:** [Название/Цель]\n  - Заказчик: \n  - Задача: \n  - Награда: [eb]\n  - Дедлайн / Риски: `
                 : `- **🎯 Contract:** [Name/Target]\n  - Employer: \n  - Objective: \n  - Reward: [eb]\n  - Deadline / Risks: `
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <Target size={12} className="text-red-400" />
+            <Target size={13} className="text-[var(--ui-danger)]" />
             <span>{lang === 'ru' ? '+ Контракт' : '+ Contract'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `### 📋 Задачи:\n- [ ] Разведка объекта\n- [ ] Связаться с фиксером\n- [ ] Купить боеприпасы`
                 : `### 📋 Action Plan:\n- [ ] Recon the target\n- [ ] Contact fixer\n- [ ] Buy ammunition`
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <ListTodo size={12} className="text-teal-400" />
+            <ListTodo size={13} className="text-[var(--ui-success)]" />
             <span>{lang === 'ru' ? '+ Чеклист' : '+ Checklist'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `- **📦 Лут / Схрон:** \n  - Предметы: \n  - Локация / Код: `
                 : `- **📦 Loot / Stash:** \n  - Items: \n  - Location / Code: `
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <Coins size={12} className="text-yellow-400" />
+            <Coins size={13} className="text-[var(--ui-money)]" />
             <span>{lang === 'ru' ? '+ Лут' : '+ Loot'}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => handleInsertTemplate(
               lang === 'ru'
                 ? `- **💀 Долг / Враг:** [Кто]\n  - Сумма / Причина: \n  - Срок расплаты: `
                 : `- **💀 Debt / Nemesis:** [Who]\n  - Amount / Reason: \n  - Due Date: `
             )}
-            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300 hover:text-white transition text-[11px] shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 min-h-[30px] bg-[var(--ui-canvas)] hover:bg-[var(--ui-raised)] border border-[var(--ui-line)] rounded text-[var(--ui-text)] transition text-xs shrink-0"
           >
-            <Skull size={12} className="text-purple-400" />
+            <Skull size={13} className="text-[var(--ui-purple)]" />
             <span>{lang === 'ru' ? '+ Долг / Угроза' : '+ Debt / Enemy'}</span>
           </button>
           </div>
