@@ -15,14 +15,15 @@ const sections = [
   ['netrunner', 'Нетраннинг', 'Netrunning', Cpu],
   ['vehicles', 'Гараж', 'Garage', Car],
   ['lifepath', 'Жизненный путь', 'Lifepath', Compass],
+  ['profile', 'Досье', 'Profile', UserRound],
 ] as const;
 export type NavigationTab = typeof sections[number][0];
 type Props = {
   activeTab: NavigationTab; onChangeTab: (tab: NavigationTab) => void; character: Character;
-  lang: Language; onProfile: () => void;
+  lang: Language;
 };
 
-export function SectionNav({activeTab, onChangeTab, character, lang, onProfile}: Props) {
+export function SectionNav({activeTab, onChangeTab, character, lang}: Props) {
   const [more, setMore] = useState(false);
   const ru = lang === 'ru';
   const title = ru ? 'Разделы листа' : 'Sheet sections';
@@ -39,17 +40,16 @@ export function SectionNav({activeTab, onChangeTab, character, lang, onProfile}:
       {id==='injuries' && injured && <b>!</b>}
     </button>;
   });
-  const profile = <button onClick={()=>{setMore(false);onProfile();}}><UserRound size={18}/>{ru?'Досье':'Profile'}</button>;
   return <nav className="sheet-nav" aria-label={title}>
     {links.slice(0,4)}
-    <div className="extra-links">{links.slice(4)}{profile}</div>
+    <div className="extra-links">{links.slice(4)}</div>
     <button className="more-sections" aria-haspopup="dialog" aria-expanded={more} data-active={secondary} onClick={()=>setMore(true)}>
       <Ellipsis size={18} />{ru?'Ещё':'More'}{injured && <b>!</b>}
     </button>
     {more && <Modal label={title} onClose={()=>setMore(false)}>
       <div className="ui-dialog">
         <div className="ui-heading"><h2>{title}</h2><button className="ui-btn icon-btn" aria-label={ru?'Закрыть':'Close'} onClick={()=>setMore(false)}><X size={18}/></button></div>
-        <div className="sheet-sections">{links.slice(4)}{profile}</div>
+        <div className="sheet-sections">{links.slice(4)}</div>
       </div>
     </Modal>}
   </nav>;

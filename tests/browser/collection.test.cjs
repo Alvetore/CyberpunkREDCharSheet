@@ -427,6 +427,9 @@ test('profile, linked mission and IP survive reload and transfer to notes',async
   await p.getByText('Портрет и цвет',{exact:true}).click();
   await p.locator('.dossier input[type=file]').setInputFiles('public/app-192.png');
   await p.locator('img.portrait').waitFor();
+  const [afterUpload] = await read(p);
+  assert.match(afterUpload.accent, /^#[0-9a-f]{6}$/);
+  assert.notEqual(afterUpload.accent, '#fb505d');
   await click(p,'Цвет #50c8ff');
   assert.equal(await p.locator('.dossier form').count(),0);
   await click(p,'Добавить контакт');
@@ -483,9 +486,10 @@ test('sheet overview, fixed navigation and scroll restoration work from phone to
   }
   await click(p,'Досье');
   await p.locator('.dossier').waitFor();
-  await p.locator('.player select').selectOption('Bravo');
+  await p.locator('.sheet-nav').waitFor();
+  await p.locator('.sheet-player select').selectOption('Bravo');
   assert.match(await p.locator('.dossier .identity').innerText(),/Bravo/);
-  await click(p,'Лист');
+  await click(p,'Навыки');
   await p.getByRole('searchbox').waitFor();
 });
 

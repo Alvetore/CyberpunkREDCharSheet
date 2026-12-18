@@ -1,15 +1,18 @@
 import { Modal } from './Modal';
 import { ConfirmModal } from './ConfirmModal';
-import { useState, useRef, useEffect, type ReactNode } from 'react';
-import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import { useState, useRef, useEffect, type CSSProperties, type ReactNode } from 'react';
+import { NotebookPen, Pencil, Pipette, Trash2 } from 'lucide-react';
 import type { Character, ContactKind, Dossier } from '../types/character';
 import { roleName } from '../locales/roles';
+import { averageColorFromDataUrl, averageColorFromSource } from '../utils/portraitColor';
+
+const PRESET_ACCENTS = ['#fb505d', '#ffb43e', '#46dfb3', '#50c8ff', '#b99bff', '#ff85c8'] as const;
 
 export function localPortrait(c: Character) {
   return c.avatarUrl?.match(/^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i)?.[0];
 }
 
-async function makePortrait(file: File) {
+async function makePortrait(file: File): Promise<{ avatarUrl: string; accent: string }> {
   if (file.size > 8 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw Error();
   const bitmap = await createImageBitmap(file, { resizeWidth: 420, resizeQuality: 'high' });
   try {
@@ -18,9 +21,12 @@ async function makePortrait(file: File) {
     const side = Math.min(bitmap.width, bitmap.height);
     const ctx = canvas.getContext('2d');
     if (!ctx || side === 0) throw Error();
+    const sx = (bitmap.width - side) / 2;
+    const sy = (bitmap.height - side) / 2;
+    const accent = averageColorFromSource(bitmap, sx, sy, side, side);
     ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, 320, 320);
-    ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 320, 320);
-    return canvas.toDataURL('image/jpeg', 0.82);
+    ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, 320, 320);
+    return { avatarUrl: canvas.toDataURL('image/jpeg', 0.82), accent };
   } finally { bitmap.close(); }
 }
 
@@ -65,10 +71,12 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
   const ip = (c.ip ?? 0) + Number(amount);
   const nameOf = (id?: string) => d.contacts.find(row => row.id === id)?.name;
   const full = (count: number) => count >= 300 ? <small>{ru ? 'Достигнут предел в 300 записей' : 'Limit of 300 entries reached'}</small> : null;
+  const portrait = localPortrait(c);
+  const activeAccent = (c.accent && /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : '#fb505d').toLowerCase();
   const note = (parts: (string | undefined)[]) => <button onClick={() => toNotes('- ' + parts.filter(Boolean).join(' · '))}><NotebookPen size={14} />{more}</button>;
-  return <div className="dossier">
+  return <div className="dossier" style={c.accent ? { '--player-accent': c.accent } as CSSProperties : undefined}>
     <section className="identity">
-      {localPortrait(c) ? <img className="portrait" src={localPortrait(c)} alt={c.name} /> :
+      {portrait ? <img className="portrait" src={portrait} alt={c.name} /> :
         <div className="portrait grid place-items-center bg-black/50 text-3xl font-bold">{(c.handle || c.name).slice(0, 2).toUpperCase()}</div>}
       <div className="min-w-0">
         <div className="serial">NIGHT CITY　//　RED</div>
@@ -80,24 +88,44 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
     {undo}
     <details className="panel">
       <summary>{ru ? 'Портрет и цвет' : 'Portrait and color'}</summary>
-      <label>{ru ? 'До 8 МБ, квадратная обрезка' : 'Up to 8 MB, square crop'} · JPEG / PNG / WebP
+      <label>{ru ? 'До 8 МБ, квадратная обрезка · цвет подбирается автоматически по фото' : 'Up to 8 MB, square crop · color auto-matched from image'} · JPEG / PNG / WebP
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
           const file = e.target.files?.[0]; if (!file) return;
           e.target.value = '';
           const id = ++upload.current;
           setPortraitError(false);
           try {
-            const avatarUrl = await makePortrait(file);
-            if (id === upload.current) update({ ...c, avatarUrl });
+            const { avatarUrl, accent } = await makePortrait(file);
+            if (id === upload.current) update({ ...c, avatarUrl, accent });
           } catch { if (id === upload.current) setPortraitError(true); }
         }} />
       </label>
       {portraitError && <p role="alert">{ru ? 'Не удалось прочитать изображение. Проверьте формат и размер.' : 'Check file format and size.'}</p>}
       <div className="tools my-2">
-        {['#fb505d', '#ffb43e', '#46dfb3', '#50c8ff', '#b99bff', '#ff85c8'].map(color =>
-          <button key={color} aria-label={(ru ? 'Цвет ' : 'Color ') + color} aria-pressed={(c.accent ?? '#fb505d') === color}
+        {PRESET_ACCENTS.map(color =>
+          <button key={color} type="button" className="dossier-swatch" aria-label={(ru ? 'Цвет ' : 'Color ') + color} aria-pressed={activeAccent === color}
             onClick={() => update({ ...c, accent: color })}><span style={{ backgroundColor: color }} className="size-6 rounded-full" /></button>)}
-        {c.avatarUrl && <button onClick={() => { upload.current++; update({ ...c, avatarUrl: '' }); }}>{ru ? 'Убрать фото' : 'Remove photo'}</button>}
+        <label className="dossier-color-picker" title={ru ? 'Выбрать любой цвет вручную' : 'Pick a custom color'}>
+          <input
+            type="color"
+            aria-label={ru ? 'Свой цвет' : 'Custom color'}
+            value={activeAccent}
+            onChange={e => {
+              const next = e.target.value.toLowerCase();
+              if (/^#[0-9a-f]{6}$/.test(next)) update({ ...c, accent: next });
+            }}
+          />
+          <span>{ru ? 'Свой цвет' : 'Custom'}</span>
+          <code>{activeAccent.toUpperCase()}</code>
+        </label>
+        {portrait && <button type="button" onClick={async () => {
+          const id = ++upload.current;
+          try {
+            const accent = await averageColorFromDataUrl(portrait);
+            if (id === upload.current) update({ ...c, accent });
+          } catch { /* keep current accent */ }
+        }}><Pipette size={14} />{ru ? 'По фото' : 'From photo'}</button>}
+        {c.avatarUrl && <button type="button" onClick={() => { upload.current++; update({ ...c, avatarUrl: '' }); }}>{ru ? 'Убрать фото' : 'Remove photo'}</button>}
       </div>
     </details>
     <section className="panel">

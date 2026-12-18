@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight, BookOpen, ChevronRight, Crosshair, Dices, Flame, Shield } from 'lucide-react';
 import type { Language } from '../locales/i18n';
 import type { Character, RollResult, Skill, Weapon } from '../types/character';
@@ -121,7 +122,11 @@ export function OverviewDetails({
           </div>
         </section>
       )}
-      <button className="ui-panel dossier-link" onClick={onProfile}>
+      <button
+        className="ui-panel dossier-link"
+        style={c.accent ? { '--player-accent': c.accent } as CSSProperties : undefined}
+        onClick={onProfile}
+      >
         <span className="info-title">
           {portrait ? <img className="mini-portrait" src={portrait} alt=""/> :
             <b className="mini-portrait" aria-hidden="true">{Array.from(c.name || c.handle).slice(0,2).join('').toUpperCase()}</b>}

@@ -49,6 +49,7 @@ import { DiceRollerModal } from './components/DiceRollerModal';
 import { DamageCalculatorModal } from './components/DamageCalculatorModal';
 import { CharacterWizardModal } from './components/CharacterWizardModal';
 import { NotesPanel } from './components/NotesPanel';
+import { Profile } from './components/Profile';
 import { DataPoolShopModal } from './components/DataPoolShopModal';
 import { VehiclesSection } from './components/VehiclesSection';
 import { SectionNav, NavigationTab } from './components/SectionNav';
@@ -181,7 +182,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   const activeChar = characters.find((c) => c.id === activeCharId) || characters[0];
   const rollHistory = (activeChar?.journal??[]).flatMap(e=>e.roll?[e.roll]:[]).slice(0,50);
   const ru=lang==='ru';
-  const openProfile = () => { setGamePage('profile'); navigate(true); };
+  const openProfile = () => navigate(false, 'profile');
 
   // Update active character ID in storage
   useEffect(() => {
@@ -614,7 +615,6 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
           <SectionNav
             activeTab={activeTab}
             onChangeTab={tab => navigate(false, tab)}
-            onProfile={openProfile}
             character={activeChar}
             lang={lang}
           />
@@ -739,6 +739,19 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
                   onUpdateNotes={handleUpdateNotes}
                   saved={status === 'saved'}
                   lang={lang}
+                />
+              )}
+
+              {activeTab === 'profile' && (
+                <Profile
+                  c={activeChar}
+                  lang={lang}
+                  update={handleUpdateActiveCharacter}
+                  undo={null}
+                  toNotes={text => {
+                    handleUpdateNotes(activeChar.id, [activeChar.notes, text].filter(Boolean).join('\n\n'));
+                    navigate(false, 'notes');
+                  }}
                 />
               )}
             </div>

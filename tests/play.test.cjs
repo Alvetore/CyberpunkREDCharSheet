@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const { load, mount, nodes, label } = require('./helpers.cjs');
 const { createEmptyCharacter } = load('src/data/initialData');
 const { GameView } = load('src/components/GameView.tsx');
+const { SectionNav } = load('src/components/SectionNav.tsx');
+const { Profile } = load('src/components/Profile.tsx');
+const { averageColorFromPixels } = load('src/utils/portraitColor.ts');
 const { DATAPOOL_GEAR, DATAPOOL_CYBERWARE } = load('src/data/datapoolCatalog');
 const { record, recordChange, summarize } = load('src/utils/journal');
 const { parseImportedJson } = load('src/utils/storage');
@@ -159,4 +162,66 @@ test('play mode Skills tab groups skills by sheet categories and excludes initia
   assert.equal(favNames.length, 4);
   assert.ok(favNames.some(text => text.includes('Инициатива')));
   assert.ok(favNames.some(text => text.includes('Быстрый бросок')));
+});
+
+test('portrait average color computes exact legible average, ignores transparency, and keeps dark/light hues readable', () => {
+  // Exact mid-lightness solid color stays unchanged
+  assert.equal(averageColorFromPixels(new Uint8ClampedArray([80, 200, 255, 255, 80, 200, 255, 255])), '#50c8ff');
+
+  // Transparent pixels are ignored rather than darkening the color
+  assert.equal(averageColorFromPixels(new Uint8ClampedArray([0, 0, 0, 0, 80, 200, 255, 255])), '#50c8ff');
+
+  // Fully transparent image falls back to default red
+  assert.equal(averageColorFromPixels(new Uint8ClampedArray([0, 0, 0, 0, 12, 34, 56, 0])), '#fb505d');
+
+  // Dark cyberpunk image (75% near-black + 25% bright red) preserves red dominance and lifts lightness
+  const darkRed = averageColorFromPixels(new Uint8ClampedArray([
+    17, 18, 21, 255,
+    17, 18, 21, 255,
+    17, 18, 21, 255,
+    248, 59, 73, 255,
+  ]));
+  assert.match(darkRed, /^#[0-9a-f]{6}$/);
+  const r = parseInt(darkRed.slice(1, 3), 16);
+  const g = parseInt(darkRed.slice(3, 5), 16);
+  const b = parseInt(darkRed.slice(5, 7), 16);
+  assert.ok(r > g && r > b && r >= 120, `expected readable red-dominant accent, got ${darkRed}`);
+
+  // Near-white image is clamped below invisible white
+  const lightTone = averageColorFromPixels(new Uint8ClampedArray([252, 250, 245, 255]));
+  assert.match(lightTone, /^#[0-9a-f]{6}$/);
+  assert.ok(parseInt(lightTone.slice(1, 3), 16) < 220, `expected clamped light color, got ${lightTone}`);
+});
+
+test('Sheet SectionNav exposes Dossier as an in-sheet tab and Profile allows manual preset and custom accent colors', () => {
+  const c = fresh();
+  let selectedTab = 'overview';
+  const nav = mount(SectionNav, {
+    activeTab: 'profile',
+    onChangeTab(tab) { selectedTab = tab; },
+    character: c,
+    lang: 'ru',
+  });
+  const navTree = nav.render();
+  const dossierBtn = nodes(navTree, n => n.type === 'button' && label(n).includes('Досье'))[0];
+  assert.ok(dossierBtn);
+  assert.equal(dossierBtn.props['aria-current'], 'page');
+  dossierBtn.props.onClick();
+  assert.equal(selectedTab, 'profile');
+
+  // Profile manual color override works via both presets and native color input
+  let updated = c;
+  const profile = mount(Profile, {
+    c,
+    lang: 'ru',
+    update(next) { updated = next; },
+    undo: null,
+    toNotes() {},
+  });
+  const tree = profile.render();
+  const colorInput = nodes(tree, n => n.type === 'input' && n.props.type === 'color')[0];
+  assert.ok(colorInput);
+  colorInput.props.onChange({ target: { value: '#2E8B57' } });
+  assert.equal(updated.accent, '#2e8b57');
+  assert.ok(imported(updated));
 });

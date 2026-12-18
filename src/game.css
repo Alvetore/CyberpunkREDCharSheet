@@ -17,24 +17,6 @@
 .light .game {
   --accent: color-mix(in srgb,var(--player-accent,#fb505d) 50%,black);
 }
-.game .identity {
-  position:relative; isolation:isolate; overflow:hidden; background:#111524;
-  color:#fff; border-left:4px solid var(--player-accent,#fb505d); padding:16px; border-radius:var(--ui-radius);
-  display:flex; align-items:center; gap:15px;
-}
-.game .identity::before {
-  content:""; position:absolute; inset:0 0 0 auto; z-index:-1; width:min(445px,80%);
-  background:var(--ui-city) center 44% / cover no-repeat;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 65%);
-}
-.identity .min-w-0 { text-shadow:0 1px 5px #090c19; }
-.identity .portrait { width:clamp(72px,20vw,120px); aspect-ratio:1; object-fit:cover; border-radius:6px; flex:none; }
-.identity .serial { color:color-mix(in srgb,var(--player-accent,#fb505d) 75%,white); font:700 11px/1.5 monospace; letter-spacing:2px; }
-.game .dossier { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
-.game .dossier form { display:grid; gap:7px; grid-template-columns:minmax(0,1fr); }
-.game .dossier article { padding-top:10px; border-top:1px solid var(--line); }
-.game .dossier article button { font-size:12px; min-height:36px; margin:4px 4px 0 0; }
-.game .dossier .tools button { padding:6px; }
 .game-top, .game .bar, .act-row, .steps, .quick-tools, .presets,
 .game .run, .game .run strong, .roll-out summary, .game .tools, .status-info summary,
 .console-pane h2, .actions-heading, .view-options, .balances dt {
@@ -310,7 +292,6 @@ html:not(.light) .game input[type=checkbox] { color-scheme:dark; }
     background:var(--panel); padding:5px 2px calc(5px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
   .game>nav button { flex:1; flex-direction:column; gap:4px; font-size:12px; padding:6px 0; }
   .game>nav button[aria-current] { border-color:transparent; box-shadow:inset 0 2px var(--accent); }
-  .game .identity::before { opacity:.36; }
   .game-body :focus-visible { scroll-margin-bottom:80px; }
 }
 @media(max-width:959px) {
