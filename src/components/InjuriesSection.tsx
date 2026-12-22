@@ -244,7 +244,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
                     )}
                     {PRESET_ARMOR_OPTIONS.filter((p) => !p.name.includes('щит') && !p.name.includes('Shield')).map((p) => (
                       <option key={p.name} value={p.name}>
-                        {p.name} (SP {p.sp}{p.penalty < 0 ? (lang === 'ru' ? `, штраф ${p.penalty}` : `, penalty ${p.penalty}`) : ''})
+                        {p.name} ({lang === 'ru' ? 'ОС' : 'SP'} {p.sp}{p.penalty < 0 ? (lang === 'ru' ? `, штраф ${p.penalty}` : `, penalty ${p.penalty}`) : ''})
                       </option>
                     ))}
                   </select>
@@ -261,7 +261,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
                     onClick={() => handleAblateArmor(loc, 1)}
                     disabled={armor.spCurrent <= 0}
                     className="ui-btn danger flex-1 min-h-[38px] text-xs"
-                    title={lang === 'ru' ? 'Снизить SP на 1 при пробитии уроном' : 'Ablate SP by 1'}
+                    title={lang === 'ru' ? 'Снизить ОС на 1 при пробитии уроном' : 'Ablate SP by 1'}
                   >
                     −1 SP
                   </button>
@@ -270,7 +270,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
                     onClick={() => handleRepairArmor(loc, 1)}
                     disabled={armor.spCurrent >= armor.spMax}
                     className="ui-btn success flex-1 min-h-[38px] text-xs"
-                    title={lang === 'ru' ? 'Починить 1 пункт SP' : 'Repair 1 SP point'}
+                    title={lang === 'ru' ? 'Починить 1 пункт ОС' : 'Repair 1 SP point'}
                   >
                     +1 SP
                   </button>
@@ -295,7 +295,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <span className="font-semibold text-sm text-[var(--ui-money)] block">
-                    {lang === 'ru' ? 'Щит (HP)' : 'Shield (HP)'}
+                    {lang === 'ru' ? 'Щит (ПЗ)' : 'Shield (HP)'}
                   </span>
                   <span className="text-xs text-[var(--ui-muted)] truncate block">{character.armor.shield.name}</span>
                 </div>
@@ -369,7 +369,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
               className="ui-btn danger"
             >
               <Dices size={15} />
-              <span>{lang === 'ru' ? 'В голову (2d6)' : 'Head (2d6)'}</span>
+              <span>{lang === 'ru' ? 'В голову (2к6)' : 'Head (2d6)'}</span>
             </button>
             <button
               type="button"
@@ -377,7 +377,7 @@ export const InjuriesSection: React.FC<InjuriesSectionProps> = ({
               className="ui-btn danger"
             >
               <Dices size={15} />
-              <span>{lang === 'ru' ? 'В тело (2d6)' : 'Body (2d6)'}</span>
+              <span>{lang === 'ru' ? 'В тело (2к6)' : 'Body (2d6)'}</span>
             </button>
           </div>
         </div>

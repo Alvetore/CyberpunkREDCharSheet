@@ -92,9 +92,9 @@ export function getRoleSkillBonus(character: Character, skillId: string): RoleSk
 
     if (techSkills.includes(skillId)) {
       totalBonus += fieldExpertise;
-      badgesRu.push(`Полевой опыт +${fieldExpertise}`);
+      badgesRu.push(`Полевая работа +${fieldExpertise}`);
       badgesEn.push(`Field Tech +${fieldExpertise}`);
-      descriptionsRu.push(`Создатель: Полевой опыт (+${fieldExpertise})`);
+      descriptionsRu.push(`Создатель: Полевая работа (+${fieldExpertise})`);
       descriptionsEn.push(`Maker: Field Expertise (+${fieldExpertise})`);
     }
   }

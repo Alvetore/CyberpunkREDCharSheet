@@ -128,7 +128,7 @@ export const RoleSection: React.FC<RoleSectionProps> = ({
         </h2>
         {role === 'Solo' && (
           <button type="button" onClick={() => onUpdateCharacter({ ...character, soloSpotWeaknessUsed: false, soloDamageDeflectionUsed: false })} className="ui-btn money text-xs min-h-[36px]">
-            {lang === 'ru' ? 'Новый ход: сбросить Spot / Deflection' : 'New turn: reset Spot / Deflection'}
+            {lang === 'ru' ? 'Новый ход: сбросить Выявление / Отражение' : 'New turn: reset Spot / Deflection'}
           </button>
         )}
       </div>
@@ -136,7 +136,7 @@ export const RoleSection: React.FC<RoleSectionProps> = ({
       {role === 'Solo' && (
         <label className="ui-inset flex items-start gap-2.5 text-sm text-[var(--ui-muted)] cursor-pointer">
           <input type="checkbox" className="mt-1 shrink-0" checked={(character.roleAbilities.solo.fumbleRecovery ?? 0) >= 4} disabled={!character.roleAbilities.solo.fumbleRecovery && rank-soloPointsAllocated<4} onChange={event=>onUpdateCharacter({...character,roleAbilities:{...character.roleAbilities,solo:{...character.roleAbilities.solo,fumbleRecovery:event.target.checked?4:0}}})} />
-          <span>{lang === 'ru' ? 'Восстановление после осечки (4 очка): натуральная 1 в атаке считается 1 без дополнительного штрафного d10.' : 'Fumble Recovery (4 points): natural 1 on attacks counts as 1 without a penalty d10.'}</span>
+          <span>{lang === 'ru' ? 'Восстановление после осечки (4 очка): натуральная 1 в атаке считается 1 без дополнительного штрафного к10.' : 'Fumble Recovery (4 points): natural 1 on attacks counts as 1 without a penalty d10.'}</span>
         </label>
       )}
       {/* SOLO: Combat Awareness */}
@@ -226,7 +226,7 @@ export const RoleSection: React.FC<RoleSectionProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {([
               { key: 'surgery', label: `${t.surgery} (${lang === 'ru' ? 'очков; ранг навыка ×2' : 'points; skill rank ×2'})` },
-              { key: 'medicalTech', label: lang === 'ru' ? 'Криотехника (очки)' : 'Cryotech Operation (points)' },
+              { key: 'medicalTech', label: lang === 'ru' ? 'Эксплуатация криосистем (очки)' : 'Cryotech Operation (points)' },
               { key: 'pharmaceuticals', label: t.pharmaceuticals },
             ] as const).map((item) => (
               <div key={item.key} className="ui-inset flex items-center justify-between gap-2">
@@ -263,7 +263,7 @@ export const RoleSection: React.FC<RoleSectionProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <Car size={16} className="text-[var(--ui-money)]" />
                 <span className="font-semibold text-sm text-[var(--ui-text)]">
-                  {lang === 'ru' ? 'Способность роли: Мото (Moto)' : 'Role Ability: Moto'}
+                  {lang === 'ru' ? 'Способность роли: Мото' : 'Role Ability: Moto'}
                 </span>
                 <span className="ui-badge money font-mono">
                   +{rank} {lang === 'ru' ? 'к навыкам' : 'to skills'}
@@ -313,12 +313,12 @@ export const RoleSection: React.FC<RoleSectionProps> = ({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
               {[
-                { id: 'drive_land', nameRu: 'Управление наз. транспортом', nameEn: 'Drive Land', stat: 'REF', icon: Car },
-                { id: 'pilot_air', nameRu: 'Пилотирование возд. транспорта', nameEn: 'Pilot Air', stat: 'REF', icon: Plane },
-                { id: 'pilot_sea', nameRu: 'Управление водным транспортом', nameEn: 'Pilot Sea', stat: 'REF', icon: Ship },
-                { id: 'land_vehicle_tech', nameRu: 'Техобслуживание наз. трансп.', nameEn: 'Land Vehicle Tech', stat: 'TECH', icon: Wrench },
-                { id: 'air_vehicle_tech', nameRu: 'Техобслуживание возд. трансп.', nameEn: 'Air Vehicle Tech', stat: 'TECH', icon: Wrench },
-                { id: 'sea_vehicle_tech', nameRu: 'Техобслуживание водн. трансп.', nameEn: 'Sea Vehicle Tech', stat: 'TECH', icon: Wrench },
+                { id: 'drive_land', nameRu: 'Вождение', nameEn: 'Drive Land', stat: 'REF', icon: Car },
+                { id: 'pilot_air', nameRu: 'Пилотирование', nameEn: 'Pilot Air', stat: 'REF', icon: Plane },
+                { id: 'pilot_sea', nameRu: 'Судовождение', nameEn: 'Pilot Sea', stat: 'REF', icon: Ship },
+                { id: 'land_vehicle_tech', nameRu: 'Автомеханика', nameEn: 'Land Vehicle Tech', stat: 'TECH', icon: Wrench },
+                { id: 'air_vehicle_tech', nameRu: 'Авиатехника', nameEn: 'Air Vehicle Tech', stat: 'TECH', icon: Wrench },
+                { id: 'sea_vehicle_tech', nameRu: 'Судоремонт', nameEn: 'Sea Vehicle Tech', stat: 'TECH', icon: Wrench },
               ].map((item) => {
                 const sk = character.skills.find((s) => s.id === item.id);
                 const lvl = sk ? sk.level : 0;

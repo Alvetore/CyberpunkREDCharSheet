@@ -2,39 +2,39 @@ import { MartialArtsStyle } from '../types/character';
 
 export interface MeleeWeaponTier {
   category: string;
-  nameRu: string;
+ nameRu: string;
   nameEn: string;
   damage: string;
   rof: number;
   hands: 1 | 2;
   concealable: boolean;
-  examplesRu: string;
+ examplesRu: string;
   examplesEn: string;
 }
 
 export interface BrawlingManeuver {
   id: 'strike' | 'grab' | 'choke' | 'throw' | 'human_shield';
-  nameRu: string;
+ nameRu: string;
   nameEn: string;
-  requirementRu: string;
+ requirementRu: string;
   requirementEn: string;
-  checkRu: string;
+ checkRu: string;
   checkEn: string;
-  effectRu: string;
+ effectRu: string;
   effectEn: string;
   damageType?: 'unarmed' | 'body_direct' | 'none';
 }
 
 export interface MartialArtsMove {
   id: string;
-  nameRu: string;
+ nameRu: string;
   nameEn: string;
   style: MartialArtsStyle | 'Universal';
-  requirementRu: string;
+ requirementRu: string;
   requirementEn: string;
-  checkRu: string;
+ checkRu: string;
   checkEn: string;
-  effectRu: string;
+ effectRu: string;
   effectEn: string;
   targetDv?: number;
   damageBonus?: string;
@@ -43,11 +43,11 @@ export interface MartialArtsMove {
 
 export interface MartialArtsStyleInfo {
   id: MartialArtsStyle;
-  nameRu: string;
+ nameRu: string;
   nameEn: string;
   source: string;
   category: 'Corebook' | 'Fury';
-  descriptionRu: string;
+ descriptionRu: string;
   descriptionEn: string;
   moves: MartialArtsMove[];
 }
@@ -67,55 +67,55 @@ export function getUnarmedDamage(body: number, hasCyberarm = false): string {
 }
 
 export const CPR_BODY_DAMAGE_SCALE = [
-  { range: 'BODY ≤ 4', damage: '1d6', descRu: 'С киберрукой: минимум 2d6', descEn: 'With a cyberarm: minimum 2d6' },
-  { range: 'BODY 5–6', damage: '2d6', descRu: 'Среднее телосложение', descEn: 'Average physique' },
-  { range: 'BODY 7–10', damage: '3d6', descRu: 'Крепкое телосложение', descEn: 'Strong physique' },
-  { range: 'BODY 11+', damage: '4d6', descRu: 'Кибернетический каркас', descEn: 'Linear frame' },
+ { range: 'ТЕЛО ≤ 4', damage: '1к6', descRu: 'С киберрукой: минимум 2к6', descEn: 'With a cyberarm: minimum 2к6' },
+ { range: 'ТЕЛО 5–6', damage: '2к6', descRu: 'Среднее телосложение', descEn: 'Average physique' },
+ { range: 'ТЕЛО 7–10', damage: '3к6', descRu: 'Крепкое телосложение', descEn: 'Strong physique' },
+ { range: 'ТЕЛО 11+', damage: '4к6', descRu: 'Кибернетический каркас', descEn: 'Linear frame' },
 ];
 
 export const CPR_MELEE_WEAPON_TIERS: MeleeWeaponTier[] = [
   {
     category: 'Light Melee',
-    nameRu: 'Легкое холодное оружие',
+ nameRu: 'Лёгкое холодное оружие',
     nameEn: 'Light Melee Weapon',
     damage: '1d6',
     rof: 2,
     hands: 1,
     concealable: true,
-    examplesRu: 'Боевой нож, кастет, заточка, стилет, складной нож',
+ examplesRu: 'Боевой нож, кастет, заточка, стилет, складной нож',
     examplesEn: 'Combat knife, brass knuckles, shiv, switchblade'
   },
   {
     category: 'Medium Melee',
-    nameRu: 'Среднее холодное оружие',
+ nameRu: 'Среднее холодное оружие',
     nameEn: 'Medium Melee Weapon',
     damage: '2d6',
     rof: 2,
     hands: 1,
     concealable: false,
-    examplesRu: 'Мачете, бейсбольная бита, томагавк, полицейская дубинка',
+ examplesRu: 'Мачете, бейсбольная бита, томагавк, полицейская дубинка',
     examplesEn: 'Machete, baseball bat, tomahawk, stun baton, crowbar'
   },
   {
     category: 'Heavy Melee',
-    nameRu: 'Тяжелое холодное оружие',
+ nameRu: 'Тяжёлое холодное оружие',
     nameEn: 'Heavy Melee Weapon',
     damage: '3d6',
     rof: 2,
     hands: 2,
     concealable: false,
-    examplesRu: 'Катана, свинцовая труба, пожарный топор, кувалда',
+ examplesRu: 'Катана, свинцовая труба, пожарный топор, кувалда',
     examplesEn: 'Katana, lead pipe, fire axe, sledgehammer'
   },
   {
     category: 'Very Heavy Melee',
-    nameRu: 'Очень тяжелое холодное оружие',
+ nameRu: 'Очень тяжёлое холодное оружие',
     nameEn: 'Very Heavy Melee Weapon',
     damage: '4d6',
     rof: 1,
     hands: 2,
     concealable: false,
-    examplesRu: 'Двуручный палаш, бензопила, молот разрушения, монокатана',
+ examplesRu: 'Двуручный палаш, бензопила, молот разрушения, монокатана',
     examplesEn: 'Two-handed greatsword, chainsaw, heavy sledge, monokatana'
   }
 ];
@@ -123,61 +123,61 @@ export const CPR_MELEE_WEAPON_TIERS: MeleeWeaponTier[] = [
 export const CPR_BRAWLING_MANEUVERS: BrawlingManeuver[] = [
   {
     id: 'strike',
-    nameRu: 'Удар в рукопашной (Драка)',
+ nameRu: 'Удар (Драка)',
     nameEn: 'Brawling Strike',
-    requirementRu: '1 свободная рука или нога',
+ requirementRu: '1 свободная рука или нога',
     requirementEn: '1 free hand or foot',
-    checkRu: 'ЛВК + Драка + 1d10 против ЛВК + Уклонение цели',
+ checkRu: 'ЛВК + Драка + 1к10 против ЛВК + Уклонение цели',
     checkEn: 'DEX + Brawling + 1d10 vs Defender DEX + Evasion + 1d10',
-    effectRu: 'Наносит урон на основе вашего ТЕЛО (броня учитывается полностью). Темп боя: СКОР 2 (2 удара за действие).',
+ effectRu: 'Наносит урон на основе вашего ТЕЛО (броня учитывается полностью). Темп боя: СКОР 2 (2 удара за действие).',
     effectEn: 'Deals damage based on your BODY stat (armor applies in full). ROF 2 (2 attacks per action).',
     damageType: 'unarmed'
   },
   {
     id: 'grab',
-    nameRu: 'Захват противника (Grab)',
+ nameRu: 'Захват',
     nameEn: 'Grapple / Grab',
-    requirementRu: '1 свободная рука, цель в пределах досягаемости',
+ requirementRu: '1 свободная рука, цель в пределах досягаемости',
     requirementEn: '1 free hand, target within melee reach',
-    checkRu: 'ЛВК + Драка + 1d10 против ЛВК + Драка цели',
+ checkRu: 'ЛВК + Драка + 1к10 против ЛВК + Драка цели',
     checkEn: 'DEX + Brawling + 1d10 vs Target DEX + Brawling + 1d10',
-    effectRu: 'При успехе цель захвачена (Grappled): не может перемещаться самостоятельно, получает штраф -2 ко всем действиям (кроме попыток вырваться). Оба участника получают −2 ко всем действиям. Вы можете волочить цель со своей СКО или использовать как живой щит (Human Shield). Для освобождения цель тратит Действие на встречный бросок Драки.',
+ effectRu: 'При успехе цель захвачена : не может перемещаться самостоятельно, получает штраф -2 ко всем действиям (кроме попыток вырваться). Оба участника получают −2 ко всем действиям. Вы можете волочить цель со своей СКО или использовать как живой щит . Для освобождения цель тратит Действие на встречный бросок Драки.',
     effectEn: 'Target is Grappled: cannot move on their own, suffers -2 to all actions (except escape). Both participants take -2 to all Actions. You can drag the target at your MOVE or use as Human Shield. Target spends Action on their turn to roll DEX + Brawling to break free.',
     damageType: 'none'
   },
   {
     id: 'choke',
-    nameRu: 'Удушение (Choke)',
+ nameRu: 'Удушение',
     nameEn: 'Choke',
-    requirementRu: 'Цель уже находится в вашем захвате (Grappled)',
+ requirementRu: 'Цель уже находится в вашем захвате ',
     requirementEn: 'Target is already Grappled by you',
-    checkRu: 'Требует Действие (автоматическое попадание по захваченной цели)',
+ checkRu: 'Требует Действие (автоматическое попадание по захваченной цели)',
     checkEn: 'Requires Action (automatic hit on grappled target)',
-    effectRu: 'Наносит урон, равный показателю вашего ТЕЛО, НАПРЯМУЮ в Пункты здоровья (ПЗ) цели (ПОЛНОСТЬЮ ИГНОРИРУЕТ ВСЮ БРОНЮ ОС!). Если удерживать удушение 3 хода подряд — цель теряет сознание (без сознания на 1 минуту или до реанимации).',
+ effectRu: 'Наносит урон, равный показателю вашего ТЕЛО, НАПРЯМУЮ в Пункты здоровья (ПЗ) цели (ПОЛНОСТЬЮ ИГНОРИРУЕТ ВСЮ БРОНЮ ОС!). Если удерживать удушение 3 хода подряд — цель теряет сознание (без сознания на 1 минуту или до реанимации).',
     effectEn: 'Deals damage equal to your BODY stat directly to target HP (COMPLETELY IGNORES ALL ARMOR SP!). If choked for 3 consecutive turns, target is knocked unconscious for 1 minute.',
     damageType: 'body_direct'
   },
   {
     id: 'throw',
-    nameRu: 'Бросок (Throw)',
+ nameRu: 'Бросок',
     nameEn: 'Throw',
-    requirementRu: 'Цель уже находится в вашем захвате (Grappled)',
+ requirementRu: 'Цель уже находится в вашем захвате ',
     requirementEn: 'Target is already Grappled by you',
-    checkRu: 'Требует Действие. Завершает захват.',
+ checkRu: 'Требует Действие. Завершает захват.',
     checkEn: 'Requires Action. Ends the grapple.',
-    effectRu: 'Вы бросаете цель на землю: цель сбита с ног (Prone) и получает урон, равный вашему ТЕЛО, напрямую по ПЗ, без абляции брони.',
+ effectRu: 'Вы бросаете цель на землю: цель сбита с ног и получает урон, равный вашему ТЕЛО, напрямую по ПЗ, без абляции брони.',
     effectEn: 'You throw target to ground: target falls Prone and takes damage equal to your BODY directly to HP, without armor ablation.',
     damageType: 'unarmed'
   },
   {
     id: 'human_shield',
-    nameRu: 'Живой щит (Human Shield)',
+ nameRu: 'Живой щит',
     nameEn: 'Human Shield',
-    requirementRu: 'Цель находится в вашем захвате (Grappled)',
+ requirementRu: 'Цель находится в вашем захвате ',
     requirementEn: 'Target is Grappled by you',
-    checkRu: 'Пассивное состояние при захвате',
+ checkRu: 'Пассивное состояние при захвате',
     checkEn: 'Passive state while grappling',
-    effectRu: 'Вы держите врага перед собой. Все входящие в вас атаки попадают в живой щит! Урон наносится по ОС и ПЗ удерживаемого врага. Когда ПЗ врага падает до 0, он умирает и перестает служить щитом.',
+ effectRu: 'Вы держите врага перед собой. Все входящие в вас атаки попадают в живой щит! Урон наносится по ОС и ПЗ удерживаемого врага. Когда ПЗ врага падает до 0, он умирает и перестает служить щитом.',
     effectEn: 'You position the grappled target in front of you. Incoming attacks hit the human shield instead, damaging their SP and HP until they reach 0 HP.',
     damageType: 'none'
   }
@@ -186,14 +186,14 @@ export const CPR_BRAWLING_MANEUVERS: BrawlingManeuver[] = [
 export const CPR_UNIVERSAL_MARTIAL_ARTS_MOVES: MartialArtsMove[] = [
   {
     id: 'kip_up',
-    nameRu: 'Возврат / Быстрый подъём (Kip Up)',
+ nameRu: 'Восстановление',
     nameEn: 'Kip Up (Stand Up without Action)',
     style: 'Universal',
-    requirementRu: 'Без условий, доступен для любого стиля Боевых Искусств (требуется хотя бы 1 ранг в любом стиле).',
+ requirementRu: 'Без условий, доступен для любого стиля Боевых Искусств (требуется хотя бы 1 ранг в любом стиле).',
     requirementEn: 'No requirements, available for all Martial Arts styles (requires at least 1 rank).',
-    checkRu: 'DEX + Боевые искусства + 1d10 против СЛ13',
+ checkRu: 'ЛВК + Боевые искусства + 1к10 против СЛ13',
     checkEn: 'DEX + Martial Arts + 1d10 vs DV 13',
-    effectRu: 'Всякий раз, когда вы применяете действие "Встать" (из положения Prone / сбитый с ног), вы можете попытаться превзойти СЛ13. Если вам удалось, то действие "Встать" не тратит ваше Действие!',
+ effectRu: 'Всякий раз, когда вы применяете действие "Встать" (сбитый с ног), вы можете попытаться превзойти СЛ13. Если вам удалось, то действие "Встать" не тратит ваше Действие!',
     effectEn: 'Whenever you take the "Get Up" action from Prone, you may attempt to beat DV 13. If successful, getting up costs NO Action!',
     targetDv: 13,
     source: 'DataPool / Universal'
@@ -203,7 +203,7 @@ export const CPR_UNIVERSAL_MARTIAL_ARTS_MOVES: MartialArtsMove[] = [
 export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleInfo> = {
   "Aikido": {
     "id": "Aikido",
-    "nameRu": "Айкидо (Aikido)",
+    "nameRu": "Айкидо",
     "nameEn": "Aikido",
     "source": "Corebook",
     "category": "Corebook",
@@ -212,7 +212,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "aikido_disarm",
-        "nameRu": "Приём обезоруживания (Disarming Strike)",
+        "nameRu": "Обезоруживающая комбинация",
         "nameEn": "Disarming Strike",
         "style": "Aikido",
         "requirementRu": "В этот ход вы попали по одной цели Холодным оружием и Боевыми искусствами.",
@@ -226,7 +226,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "aikido_iron_grip",
-        "nameRu": "Железная хватка (Iron Grip)",
+        "nameRu": "Железная хватка",
         "nameEn": "Iron Grip",
         "style": "Aikido",
         "requirementRu": "Цель успешно схвачена в захват, но ещё не поражена «Железной хваткой».",
@@ -242,7 +242,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Karate": {
     "id": "Karate",
-    "nameRu": "Каратэ (Karate)",
+    "nameRu": "Каратэ",
     "nameEn": "Karate",
     "source": "Corebook",
     "category": "Corebook",
@@ -251,7 +251,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "karate_armor_break",
-        "nameRu": "Сломать броню (Armor Breaking Strike)",
+        "nameRu": "Комбинация пролома брони",
         "nameEn": "Armor Breaking Strike",
         "style": "Karate",
         "requirementRu": "В этот ход вы попали по одной цели Холодным оружием и Боевыми искусствами.",
@@ -266,7 +266,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "karate_bone_break",
-        "nameRu": "Костедробительный удар (Bone Breaking Strike)",
+        "nameRu": "Удар, ломающий кости",
         "nameEn": "Bone Breaking Strike",
         "style": "Karate",
         "requirementRu": "ВОЛЯ 8 или выше. Вместо двух атак Боевыми Искусствами вы тратите Действие на сокрушительный удар.",
@@ -282,7 +282,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Judo": {
     "id": "Judo",
-    "nameRu": "Дзюдо (Judo)",
+    "nameRu": "Дзюдо",
     "nameEn": "Judo",
     "source": "Corebook",
     "category": "Corebook",
@@ -291,7 +291,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "judo_counter_throw",
-        "nameRu": "Контрбросок (Counter Throw)",
+        "nameRu": "Контрбросок",
         "nameEn": "Counter Throw",
         "style": "Judo",
         "requirementRu": "Вы смогли уклониться от всех ближних атак со своего прошлого хода.",
@@ -305,7 +305,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "judo_break_free",
-        "nameRu": "Выйти из захвата с переломом (Break Free & Fracture)",
+        "nameRu": "Вырваться из захвата",
         "nameEn": "Break Free & Fracture",
         "style": "Judo",
         "requirementRu": "В этот ход вы провели 2 атаки ближнего боя по удерживающему вас противнику.",
@@ -322,7 +322,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Taekwondo": {
     "id": "Taekwondo",
-    "nameRu": "Тхэквондо (Taekwondo)",
+    "nameRu": "Тхэквондо",
     "nameEn": "Taekwondo",
     "source": "Corebook",
     "category": "Corebook",
@@ -331,7 +331,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "taekwondo_pressure_point",
-        "nameRu": "Удар по болевым точкам (Pressure Point Strike)",
+        "nameRu": "Удар по болевым точкам",
         "nameEn": "Pressure Point Strike",
         "style": "Taekwondo",
         "requirementRu": "ВОЛЯ 8 или выше. Вместо двух атак Боевыми Искусствами потратить Действие на одиночный удар.",
@@ -345,7 +345,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "taekwondo_flying_kick",
-        "nameRu": "Летящий удар (Flying Kick)",
+        "nameRu": "Летящий удар ногой",
         "nameEn": "Flying Kick",
         "style": "Taekwondo",
         "requirementRu": "СКО 8 или выше. Переместиться как минимум на 4 метра по прямой линии к цели в этот ход.",
@@ -360,7 +360,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "ArasakaTe": {
     "id": "ArasakaTe",
-    "nameRu": "Арасака-Тэ (Arasaka-te)",
+    "nameRu": "Арасака-тэ",
     "nameEn": "Arasaka-te",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -369,7 +369,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "arasaka_retaliatory",
-        "nameRu": "Ответный удар (Retaliatory Strike)",
+        "nameRu": "Ответный удар",
         "nameEn": "Retaliatory Strike",
         "style": "ArasakaTe",
         "requirementRu": "С момента вашего прошлого хода вы получили урон от атаки рукопашного боя, боевых искусств или оружия ближнего боя.",
@@ -383,7 +383,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "arasaka_escape",
-        "nameRu": "Выход из захвата (Grapple Reversal)",
+        "nameRu": "Выход из захвата",
         "nameEn": "Grapple Reversal",
         "style": "ArasakaTe",
         "requirementRu": "Вы являетесь защищающимся в захвате.",
@@ -399,7 +399,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Escrima": {
     "id": "Escrima",
-    "nameRu": "Эскрима / Кали (Escrima / Kali)",
+    "nameRu": "Эскрима",
     "nameEn": "Escrima / Kali",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -408,7 +408,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "escrima_combo",
-        "nameRu": "Скоординированная комбинация (Coordinated Combo)",
+        "nameRu": "Скоординированная комбинация",
         "nameEn": "Coordinated Combo",
         "style": "Escrima",
         "requirementRu": "Дважды попали по одной и той же цели в этот ход атаками БИ (Эскрима) или лёгким/средним оружием ближнего боя (включая киберимпланты и боевые перчатки).",
@@ -422,7 +422,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "escrima_disarm",
-        "nameRu": "Техника обезоруживания (Disarm Technique)",
+        "nameRu": "Техника обезоруживания",
         "nameEn": "Disarm Technique",
         "style": "Escrima",
         "requirementRu": "С прошлого хода уклонились от всех атак оружием ближнего боя. В ваших руках — холодное оружие.",
@@ -438,7 +438,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Boxing": {
     "id": "Boxing",
-    "nameRu": "Бокс (Boxing)",
+    "nameRu": "Бокс",
     "nameEn": "Boxing",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -447,7 +447,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "boxing_knockout",
-        "nameRu": "Нокаутирующий удар (Knockout Punch / Haymaker)",
+        "nameRu": "Нокаутирующий удар",
         "nameEn": "Knockout Punch / Haymaker",
         "style": "Boxing",
         "requirementRu": "ТЕЛ 8 или выше. Вместо двух обычных атак боевых искусств потратить Действие.",
@@ -461,7 +461,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "boxing_flurry",
-        "nameRu": "Серия ударов (Flurry of Blows)",
+        "nameRu": "Серия ударов",
         "nameEn": "Flurry of Blows",
         "style": "Boxing",
         "requirementRu": "Дважды попали по одной и той же цели атаками Драки в этот ход.",
@@ -477,7 +477,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Capoeira": {
     "id": "Capoeira",
-    "nameRu": "Капоэйра (Capoeira)",
+    "nameRu": "Капоэра",
     "nameEn": "Capoeira",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -486,7 +486,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "capoeira_recovery",
-        "nameRu": "Ритмичное восстановление (Rhythmic Recovery)",
+        "nameRu": "Ритмичное восстановление",
         "nameEn": "Rhythmic Recovery",
         "style": "Capoeira",
         "requirementRu": "Вы промахнулись по цели атакой боевых искусств (Капоэйра) в этот ход.",
@@ -500,7 +500,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "capoeira_dance",
-        "nameRu": "Танец-рассечение (Slashing Dance)",
+        "nameRu": "Танец-рассечение",
         "nameEn": "Slashing Dance",
         "style": "Capoeira",
         "requirementRu": "Нанесли критическую травму лёгким/средним холодным оружием в этот ход ИЛИ потратили более 3 очков Удачи на атаку.",
@@ -516,7 +516,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "ChoyLiFut": {
     "id": "ChoyLiFut",
-    "nameRu": "Цайлифо (Choy Li Fut)",
+    "nameRu": "Цайлифо",
     "nameEn": "Choy Li Fut",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -525,7 +525,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "choy_footwork",
-        "nameRu": "Шаолиньский шаг (Shaolin Footwork)",
+        "nameRu": "Шаолиньский шаг",
         "nameEn": "Shaolin Footwork",
         "style": "ChoyLiFut",
         "requirementRu": "СКО 6 или выше. Уклонились от всех атак с прошлого хода. Ещё не совершали Бег в этот ход.",
@@ -539,7 +539,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "choy_sweeping",
-        "nameRu": "Размашистый удар (Sweeping Strike)",
+        "nameRu": "Размашистый удар",
         "nameEn": "Sweeping Strike",
         "style": "ChoyLiFut",
         "requirementRu": "СКО 6 или выше. Дважды попали по одной цели атаками БИ (Цайлифо) в этот ход.",
@@ -555,7 +555,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "DrunkenBoxing": {
     "id": "DrunkenBoxing",
-    "nameRu": "Пьяный кулак (Drunken Boxing / Zui Quan)",
+    "nameRu": "Пьяный кулак",
     "nameEn": "Drunken Boxing",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -564,7 +564,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "drunken_improv",
-        "nameRu": "Импровизация подручными средствами (Improvised Brawling)",
+        "nameRu": "Импровизация подручными средствами",
         "nameEn": "Improvised Brawling",
         "style": "DrunkenBoxing",
         "requirementRu": "УДЧ 4 или выше (характеристика).",
@@ -578,7 +578,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "drunken_lucky",
-        "nameRu": "Счастливый случай (Lucky Break)",
+        "nameRu": "Счастливый случай",
         "nameEn": "Lucky Break",
         "style": "DrunkenBoxing",
         "requirementRu": "УДЧ 4 или выше (характеристика). На вас совершается неожиданная атака (даже если вы без сознания).",
@@ -594,7 +594,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "GunFu": {
     "id": "GunFu",
-    "nameRu": "Ган-Фу (Gun-Fu)",
+    "nameRu": "Ган-фу",
     "nameEn": "Gun-Fu",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -603,7 +603,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "gunfu_reload",
-        "nameRu": "Боевая перезарядка (Combat Reload)",
+        "nameRu": "Боевая перезарядка",
         "nameEn": "Combat Reload",
         "style": "GunFu",
         "requirementRu": "Попали по цели атакой БИ (Ган-Фу). Ещё не перезаряжались в этот ход.",
@@ -617,7 +617,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "gunfu_woo",
-        "nameRu": "Приём Ву (Woo Technique / Gun Kata)",
+        "nameRu": "Приём Ву",
         "nameEn": "Woo Technique / Gun Kata",
         "style": "GunFu",
         "requirementRu": "Навык Пистолеты 4+ или Боевое чутьё (Соло) 1+. В руках одноручный пистолет со СКА2.",
@@ -633,7 +633,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "JiuJitsu": {
     "id": "JiuJitsu",
-    "nameRu": "Джиу-Джитсу (Jiu-Jitsu)",
+    "nameRu": "Джиу-джитсу",
     "nameEn": "Jiu-Jitsu",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -642,7 +642,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "jiujitsu_aiki",
-        "nameRu": "Айки (Aiki)",
+        "nameRu": "Айки",
         "nameEn": "Aiki",
         "style": "JiuJitsu",
         "requirementRu": "Попали по цели атакой БИ и собираетесь нанести урон.",
@@ -656,7 +656,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "jiujitsu_throw",
-        "nameRu": "Приём броска (Throw Technique)",
+        "nameRu": "Приём броска",
         "nameEn": "Throw Technique",
         "style": "JiuJitsu",
         "requirementRu": "ВОЛЯ 6 или выше. Дважды попали по цели атаками БИ (Джиу-Джитсу) в этот ход.",
@@ -672,7 +672,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Kendo": {
     "id": "Kendo",
-    "nameRu": "Кендо / Кэндзюцу (Kendo / Kenjutsu)",
+    "nameRu": "Кендо",
     "nameEn": "Kendo / Kenjutsu",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -681,7 +681,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "kendo_bullet_cut",
-        "nameRu": "Разрез пули (Bullet Cut)",
+        "nameRu": "Разрез пули",
         "nameEn": "Bullet Cut",
         "style": "Kendo",
         "requirementRu": "ВОЛЯ 8+, Навык Холодное оружие 6+. Держите в руках холодное оружие. В вас стреляют одиночным выстрелом или взрывом.",
@@ -694,7 +694,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "kendo_focus",
-        "nameRu": "Ки Кен Тай Но Ити (Ki Ken Tai No Ichi)",
+        "nameRu": "Ки Кен Тай но Ити",
         "nameEn": "Ki Ken Tai No Ichi",
         "style": "Kendo",
         "requirementRu": "Вы находитесь в бою. Потратить Действие на медитативную концентрацию меча.",
@@ -710,7 +710,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "KravMaga": {
     "id": "KravMaga",
-    "nameRu": "Крав-Мага (Krav Maga)",
+    "nameRu": "Крав-Мага",
     "nameEn": "Krav Maga",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -719,7 +719,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "krav_contact",
-        "nameRu": "Контактный бой (Close Contact)",
+        "nameRu": "Контактный бой",
         "nameEn": "Close Contact",
         "style": "KravMaga",
         "requirementRu": "В этот ход нанесли критическое ранение приёмом БИ стилей Айкидо, Бокс, Дзюдо, Каратэ, Крав-Мага или Реслинг.",
@@ -733,7 +733,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "krav_punishing",
-        "nameRu": "Карательный удар (Punishing Counter)",
+        "nameRu": "Карательный удар",
         "nameEn": "Punishing Counter",
         "style": "KravMaga",
         "requirementRu": "С прошлого хода уклонились от всех атак ближнего боя.",
@@ -749,7 +749,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "KungFu": {
     "id": "KungFu",
-    "nameRu": "Кунг-Фу (Kung Fu)",
+    "nameRu": "Кунг-фу",
     "nameEn": "Kung Fu",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -758,7 +758,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "kungfu_forms",
-        "nameRu": "Пять форм (Five Animal Forms)",
+        "nameRu": "Пять форм",
         "nameEn": "Five Animal Forms",
         "style": "KungFu",
         "requirementRu": "Навык БИ (Кунг-Фу) 4+. Вместо 2 атак потратить Действие. Выбрать 2 формы (Журавль, Дракон, Леопард, Змея, Тигр).",
@@ -771,7 +771,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "kungfu_stance",
-        "nameRu": "Превосходная стойка (Superior Stance)",
+        "nameRu": "Превосходная стойка",
         "nameEn": "Superior Stance",
         "style": "KungFu",
         "requirementRu": "Попали по цели атакой боевых искусств в этот ход.",
@@ -787,7 +787,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Kyudo": {
     "id": "Kyudo",
-    "nameRu": "Кюдо (Kyudo)",
+    "nameRu": "Кюдо",
     "nameEn": "Kyudo",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -796,7 +796,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "kyudo_hassetsu",
-        "nameRu": "Хассэцу (Hassetsu Stance)",
+        "nameRu": "Хассэцу",
         "nameEn": "Hassetsu Stance",
         "style": "Kyudo",
         "requirementRu": "Не в нокдауне и не в захвате. В руках оружие с навыком Лук. Потратить Действие.",
@@ -811,7 +811,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "kyudo_zaiteki",
-        "nameRu": "Дзайтеки (Zaiteki Aim)",
+        "nameRu": "Дзайтеки",
         "nameEn": "Zaiteki Aim",
         "style": "Kyudo",
         "requirementRu": "Попали по цели прицельным выстрелом из оружия с Навыком Лук в этот ход.",
@@ -827,7 +827,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "MilitechKnife": {
     "id": "MilitechKnife",
-    "nameRu": "Боевая подготовка Militech (Militech Knife Combat)",
+    "nameRu": "Боевая подготовка Militech",
     "nameEn": "Militech Knife Combat",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -836,7 +836,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "militech_knife_training",
-        "nameRu": "Обучение боевому ножу (Combat Knife Training)",
+        "nameRu": "Обучение боевому ножу",
         "nameEn": "Combat Knife Training",
         "style": "MilitechKnife",
         "requirementRu": "Первая атака в ход лёгким или средним оружием ближнего боя.",
@@ -851,7 +851,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "militech_disarm",
-        "nameRu": "Разоружение со встречным ударом (Disarm & Strike)",
+        "nameRu": "Разоружение",
         "nameEn": "Disarm & Strike",
         "style": "MilitechKnife",
         "requirementRu": "Свободны две руки. Потратить Действие против цели с оружием в руках.",
@@ -866,7 +866,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "MuayThai": {
     "id": "MuayThai",
-    "nameRu": "Тайский бокс / Муай-Тай (Muay Thai)",
+    "nameRu": "Тайский бокс",
     "nameEn": "Muay Thai",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -875,7 +875,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "muay_fury",
-        "nameRu": "Закалённая ярость (Hardened Fury)",
+        "nameRu": "Закалённая ярость",
         "nameEn": "Hardened Fury",
         "style": "MuayThai",
         "requirementRu": "С начала прошлого хода нанесли урон хотя бы одной цели атакой боевых искусств.",
@@ -890,7 +890,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "muay_might",
-        "nameRu": "Закалённая мощь (Hardened Might)",
+        "nameRu": "Закалённая мощь",
         "nameEn": "Hardened Might",
         "style": "MuayThai",
         "requirementRu": "С начала прошлого хода нанесли урон хотя бы одной цели атакой Драки.",
@@ -907,7 +907,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "YukonMultiArmed": {
     "id": "YukonMultiArmed",
-    "nameRu": "Многорукий ближний бой (Yukon Multi-Armed Combat)",
+    "nameRu": "Многорукий ближний бой",
     "nameEn": "Yukon Multi-Armed Combat",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -916,7 +916,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "yukon_armed",
-        "nameRu": "Вооружён и опасен (Armed & Dangerous)",
+        "nameRu": "Вооружён и опасен",
         "nameEn": "Armed & Dangerous",
         "style": "YukonMultiArmed",
         "requirementRu": "У вас больше рук, чем у цели, которую вы атакуете рукопашной атакой.",
@@ -930,7 +930,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "yukon_crack_skulls",
-        "nameRu": "Стукни друг о друга (Crack Skulls Together)",
+        "nameRu": "Стукни друг о друга",
         "nameEn": "Crack Skulls Together",
         "style": "YukonMultiArmed",
         "requirementRu": "ТЕЛ 6 или выше. Вы являетесь нападающим в двух или более захватах одновременно. Потратить Действие.",
@@ -947,7 +947,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "FpaBorg": {
     "id": "FpaBorg",
-    "nameRu": "Панцерфауст / Стиль ПКТ (FPA Borg Style)",
+    "nameRu": "Панцерфауст",
     "nameEn": "Panzerfaust / FPA Borg Style",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -956,7 +956,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "borg_fist",
-        "nameRu": "Кулак борга (Borg Fist)",
+        "nameRu": "Кулак борга",
         "nameEn": "Borg Fist",
         "style": "FpaBorg",
         "requirementRu": "ТЕЛ 10 или выше. Потратить Действие против цели с ТЕЛ ниже вашего.",
@@ -970,7 +970,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "borg_internal_chrome",
-        "nameRu": "Внутренний хром (Internal Chrome Resilience)",
+        "nameRu": "Внутренний хром",
         "nameEn": "Internal Chrome Resilience",
         "style": "FpaBorg",
         "requirementRu": "Вы в ПКТ или Человечность < 0. Имплант отключён, повреждён или получил критическую травму.",
@@ -986,7 +986,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "PencakSilat": {
     "id": "PencakSilat",
-    "nameRu": "Силат (Pencak Silat)",
+    "nameRu": "Силат",
     "nameEn": "Pencak Silat",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -995,7 +995,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "silat_internal_strength",
-        "nameRu": "Внутренняя сила (Internal Strength)",
+        "nameRu": "Внутренняя сила",
         "nameEn": "Internal Strength",
         "style": "PencakSilat",
         "requirementRu": "ВОЛЯ 6 или выше. Дважды поразили одну цель в этот ход (БИ Силат или лёгким/средним оружием ближнего боя).",
@@ -1009,7 +1009,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "silat_brutal_leverage",
-        "nameRu": "Жестокий рычаг (Brutal Leverage)",
+        "nameRu": "Жестокий рычаг",
         "nameEn": "Brutal Leverage",
         "style": "PencakSilat",
         "requirementRu": "В этот ход начали захват цели, которую не захватывали ранее в этом бою.",
@@ -1025,7 +1025,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "SovietSystema": {
     "id": "SovietSystema",
-    "nameRu": "Советская Система (Soviet Systema)",
+    "nameRu": "Советская система",
     "nameEn": "Soviet Systema",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1034,7 +1034,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "soviet_dirty_blow",
-        "nameRu": "Грязный удар (Dirty Blow)",
+        "nameRu": "Грязный удар",
         "nameEn": "Dirty Blow",
         "style": "SovietSystema",
         "requirementRu": "ТЕЛ 4 или выше. Вместо двух атак БИ потратить Действие.",
@@ -1048,7 +1048,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "soviet_retaliation",
-        "nameRu": "Удар возмездия (Retaliatory Strike)",
+        "nameRu": "Удар возмездия",
         "nameEn": "Retaliatory Strike",
         "style": "SovietSystema",
         "requirementRu": "ТЕЛ 4 или выше. С прошлого хода вы получили Критическую Травму от атаки ближнего боя или приёма БИ.",
@@ -1063,7 +1063,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Sumo": {
     "id": "Sumo",
-    "nameRu": "Сумо (Sumo)",
+    "nameRu": "Сумо",
     "nameEn": "Sumo",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1072,7 +1072,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "sumo_zashi",
-        "nameRu": "Дзаси (Zashi Counter-Slam)",
+        "nameRu": "Дэаси",
         "nameEn": "Zashi Counter-Slam",
         "style": "Sumo",
         "requirementRu": "ТЕЛ 7 или выше. Вас вот-вот захватят или бросят.",
@@ -1086,7 +1086,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "sumo_niramiai",
-        "nameRu": "Нирамияй (Niramiai Stare-Down)",
+        "nameRu": "Нирамияй",
         "nameEn": "Niramiai Stare-Down",
         "style": "Sumo",
         "requirementRu": "КРУТ 4 или выше. Вы пытаетесь осадить противника (Facedown).",
@@ -1102,7 +1102,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "TaiChi": {
     "id": "TaiChi",
-    "nameRu": "Тай-Чи / Тайцзицюань (Tai Chi)",
+    "nameRu": "Тай-чи",
     "nameEn": "Tai Chi",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1111,7 +1111,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "taichi_joint",
-        "nameRu": "Манипуляция суставами (Joint Redirection)",
+        "nameRu": "Манипуляция суставами",
         "nameEn": "Joint Redirection",
         "style": "TaiChi",
         "requirementRu": "Кто-то в пределах досягаемости промахнулся по вам атакой ближнего боя.",
@@ -1125,7 +1125,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "taichi_lu",
-        "nameRu": "Лу (Lu Deflection)",
+        "nameRu": "Лу",
         "nameEn": "Lu Deflection",
         "style": "TaiChi",
         "requirementRu": "ВОЛЯ 8 или выше. Кто-то в пределах досягаемости успешно применил спецприём боевых искусств.",
@@ -1140,7 +1140,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "PoliceDefensiveTactics": {
     "id": "PoliceDefensiveTactics",
-    "nameRu": "Защитная тактика полиции / ИСС (Police Defensive Tactics)",
+    "nameRu": "ИСС",
     "nameEn": "Police Defensive Tactics",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1149,7 +1149,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "police_dominant",
-        "nameRu": "Выгодная позиция (Dominant Position)",
+        "nameRu": "Выгодная позиция",
         "nameEn": "Dominant Position",
         "style": "PoliceDefensiveTactics",
         "requirementRu": "Вы являетесь нападающим в захвате.",
@@ -1163,7 +1163,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "police_weapon_retention",
-        "nameRu": "Удержание оружия (Weapon Retention)",
+        "nameRu": "Удержание оружия",
         "nameEn": "Weapon Retention",
         "style": "PoliceDefensiveTactics",
         "requirementRu": "У вас пытаются отнять или выбить оружие любым способом (разоружение).",
@@ -1179,7 +1179,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "StrikeBoxing": {
     "id": "StrikeBoxing",
-    "nameRu": "Ударное самбо / Ударный бокс (Strike Boxing)",
+    "nameRu": "Ударное самбо",
     "nameEn": "Strike Boxing / Combat Sambo",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1188,7 +1188,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "strike_negation",
-        "nameRu": "Хватка (Damage Negation)",
+        "nameRu": "Хватка",
         "nameEn": "Damage Negation",
         "style": "StrikeBoxing",
         "requirementRu": "Вы вот-вот получите Критическую Травму.",
@@ -1202,7 +1202,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "strike_iron_hide",
-        "nameRu": "Толстая кожа (Iron Hide)",
+        "nameRu": "Толстая кожа",
         "nameEn": "Iron Hide",
         "style": "StrikeBoxing",
         "requirementRu": "Вы получаете урон от атаки ближнего боя.",
@@ -1218,7 +1218,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
   },
   "Wrestling": {
     "id": "Wrestling",
-    "nameRu": "Реслинг / Борьба (Wrestling)",
+    "nameRu": "Реслинг",
     "nameEn": "Wrestling",
     "source": "Киберкулаки Ярости",
     "category": "Fury",
@@ -1227,7 +1227,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
     "moves": [
       {
         "id": "wrestling_choke",
-        "nameRu": "Удушающий захват (Instant Choke)",
+        "nameRu": "Удушающий захват",
         "nameEn": "Instant Choke",
         "style": "Wrestling",
         "requirementRu": "Вы являетесь нападающим в захвате и ещё не использовали действие Удушения в этот ход.",
@@ -1242,7 +1242,7 @@ export const CPR_MARTIAL_ARTS_STYLES: Record<MartialArtsStyle, MartialArtsStyleI
       },
       {
         "id": "wrestling_reversal",
-        "nameRu": "Перехват захвата (Grapple Reversal)",
+        "nameRu": "Перехват",
         "nameEn": "Grapple Reversal",
         "style": "Wrestling",
         "requirementRu": "Вы являетесь защищающимся в захвате.",

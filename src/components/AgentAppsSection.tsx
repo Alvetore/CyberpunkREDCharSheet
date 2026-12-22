@@ -532,7 +532,7 @@ export const AgentAppsSection: React.FC<AgentAppsSectionProps> = ({
                         className="ui-btn money min-h-[32px] py-1 px-2.5 text-xs"
                       >
                         <Dices size={13} />
-                        <span>{ru ? 'ЗАПЛАТИ МНЕ (1d10)' : 'PAY ME (1d10)'}</span>
+                        <span>{ru ? 'ЗАПЛАТИ МНЕ (1к10)' : 'PAY ME (1d10)'}</span>
                       </button>
                     )}
                     {isEncourager && active && (
@@ -542,7 +542,7 @@ export const AgentAppsSection: React.FC<AgentAppsSectionProps> = ({
                         className="ui-btn info min-h-[32px] py-1 px-2.5 text-xs"
                       >
                         <Dices size={13} />
-                        <span>{ru ? 'Эффект терапии (1d10)' : 'Therapy roll (1d10)'}</span>
+                        <span>{ru ? 'Эффект терапии (1к10)' : 'Therapy roll (1d10)'}</span>
                       </button>
                     )}
                     <button

@@ -28,7 +28,7 @@ export interface CatalogGearItem extends GearItem {
 export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   {
     "id": "cat-armor-kev-head",
-    "name": "Кевларовый шлем (Kevlar)",
+    "name": "Кевлар (голова)",
     "location": "head",
     "spMax": 7,
     "spCurrent": 7,
@@ -38,7 +38,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-laj-head",
-    "name": "Шлем из Легкого бронекостюма (Light Armorjack)",
+    "name": "Лёгкий арморджек (голова)",
     "location": "head",
     "spMax": 11,
     "spCurrent": 11,
@@ -48,7 +48,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-haj-head",
-    "name": "Тяжелый шлем (Heavy Armorjack)",
+    "name": "Тяжёлый арморджек (голова)",
     "location": "head",
     "spMax": 13,
     "spCurrent": 13,
@@ -78,7 +78,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-3",
-    "name": "Легкий Бронекостюм",
+    "name": "Лёгкий арморджек",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -88,7 +88,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-4",
-    "name": "Комбенизон “Бодивейт”",
+    "name": "Костюм Bodyweight",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -98,27 +98,27 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-5",
-    "name": "Средний Бронекостюм",
+    "name": "Средний арморджек",
     "location": "body",
     "spMax": 12,
     "spCurrent": 12,
     "penalty": -2,
     "costEb": 100,
-    "notes": "Более прочный Бронекостюм с цельным полимерным покрытием, укрепленным более прочной Кевларовой® сеткой. Это типичная одежда для улиц, сочетающая в себ"
+    "notes": "Более прочный Арморджек с цельным полимерным покрытием, укрепленным более прочной Кевларовой® сеткой. Это типичная одежда для улиц, сочетающая в себ"
   },
   {
     "id": "cat-armor-6",
-    "name": "Тяжелый Бронекостюм",
+    "name": "Тяжёлый арморджек",
     "location": "body",
     "spMax": 13,
     "spCurrent": 13,
     "penalty": -2,
     "costEb": 500,
-    "notes": "Самый прочный Бронекостюм, сочетающий в себе плотный Кевлар® и многослойную смесь из полимеров и нейлоновых сетей, сплётенных между собой. Он защитит"
+    "notes": "Самый прочный Арморджек, сочетающий в себе плотный Кевлар® и многослойную смесь из полимеров и нейлоновых сетей, сплётенных между собой. Он защитит"
   },
   {
     "id": "cat-armor-7",
-    "name": "Взрывозащищенная Броня",
+    "name": "Осколочный бронежилет",
     "location": "body",
     "spMax": 15,
     "spCurrent": 15,
@@ -128,7 +128,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-8",
-    "name": "Лёгкий Металгир",
+    "name": "Лёгкий Metalgear",
     "location": "body",
     "spMax": 16,
     "spCurrent": 16,
@@ -138,13 +138,13 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-9",
-    "name": "Металгир",
+    "name": "Metalgear",
     "location": "body",
     "spMax": 18,
     "spCurrent": 18,
     "penalty": -4,
     "costEb": 5000,
-    "notes": "Помните, как Имперские Злые Штурмовики просто стоят и впитывают урон в себя? Металгир® это эквивалент такой брони в версии Темного будущего: сплошные"
+    "notes": "Помните, как Имперские Злые Штурмовики просто стоят и впитывают урон в себя? Metalgear это эквивалент такой брони в версии Темного будущего: сплошные"
   },
   {
     "id": "cat-armor-10",
@@ -158,7 +158,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-11",
-    "name": "Высокплотный Пуленепробиваемый щит",
+    "name": "Высокоплотный пуленепробиваемый щит",
     "location": "body",
     "spMax": 15,
     "spCurrent": 15,
@@ -168,17 +168,17 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-12",
-    "name": "Корпоративный Остров",
+    "name": "Корпоративный остров",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
     "penalty": 0,
     "costEb": 500,
-    "notes": "Легкий Бронекостюм Для Тела в стиле Businesswear."
+    "notes": "Лёгкий арморджек Для Тела в стиле Businesswear."
   },
   {
     "id": "cat-armor-13",
-    "name": "Боевая Куртка Кортик",
+    "name": "Боевая куртка The Dirk",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -188,17 +188,17 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-14",
-    "name": "Броня Корпората",
+    "name": "Броня Менеджера",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
     "penalty": 0,
     "costEb": 1000,
-    "notes": "Легкий Бронекостюм Для Тела в стиле Businesswear.Каждый день, когда броня от Торрелл и Чанг не теряет ОС, наномашины, присутствующие в броне, восстана"
+    "notes": "Лёгкий арморджек Для Тела в стиле Businesswear.Каждый день, когда броня от Торрелл и Чанг не теряет ОС, наномашины, присутствующие в броне, восстана"
   },
   {
     "id": "cat-armor-15",
-    "name": "Бункерное Снаряжение",
+    "name": "Бункерное снаряжение Fire Brand",
     "location": "body",
     "spMax": 15,
     "spCurrent": 15,
@@ -208,7 +208,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-16",
-    "name": "Уличная Куртка Лазерный Свет",
+    "name": "Уличная куртка Laser Light",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -218,7 +218,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-17",
-    "name": "Сетевой Костюм Лотос",
+    "name": "Сетевой костюм Lotos",
     "location": "body",
     "spMax": 13,
     "spCurrent": 13,
@@ -228,7 +228,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-18",
-    "name": "Воздушный Наездник",
+    "name": "Masetto AirRider",
     "location": "body",
     "spMax": 7,
     "spCurrent": 7,
@@ -238,7 +238,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-19",
-    "name": "Голо-Одежда",
+    "name": "Голо-одежда Masetto",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -248,7 +248,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-20",
-    "name": "МехаМэн мотоциклетный шлем",
+    "name": "Мотоциклетный шлем MechaMan",
     "location": "body",
     "spMax": 15,
     "spCurrent": 15,
@@ -258,7 +258,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-21",
-    "name": "МехаМэн Умная Перчатка",
+    "name": "Умная перчатка MechaMan",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -268,27 +268,27 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-22",
-    "name": "Комплект Мимиковской Одежды",
+    "name": "Комплект мимической одежды",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
     "penalty": 0,
     "costEb": 100,
-    "notes": "Комплект Мимической Одежды можно соединить с любой модной курткой или топом, чтобы превратить ее в Легкий Бронекостюм Для Тела соответствующего Стиля."
+    "notes": "Комплект Мимической Одежды можно соединить с любой модной курткой или топом, чтобы превратить ее в Лёгкий арморджек Для Тела соответствующего Стиля."
   },
   {
     "id": "cat-armor-23",
-    "name": "Линия Изменяющейся Одежды Монтаж",
+    "name": "Линейка изменяющейся одежды Montage",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
     "penalty": 0,
     "costEb": 500,
-    "notes": "Линия Изменяющейся Одежды Монтаж представляет собой Лёгкий Бронекостюм в стиле Generic Chic или Gang Colors, в зависимости от того, какой цвет/рисунок"
+    "notes": "Линия Изменяющейся Одежды Монтаж представляет собой Лёгкий арморджек в стиле Generic Chic или Gang Colors, в зависимости от того, какой цвет/рисунок"
   },
   {
     "id": "cat-armor-24",
-    "name": "Шоковая Броня",
+    "name": "Шоковая броня",
     "location": "body",
     "spMax": 7,
     "spCurrent": 7,
@@ -298,7 +298,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-25",
-    "name": "СкидРоу Тренч",
+    "name": "Тренч Skidrow",
     "location": "body",
     "spMax": 13,
     "spCurrent": 13,
@@ -308,7 +308,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-26",
-    "name": "Ездовой костюм “Уличная Гадюка”",
+    "name": "Ездовой костюм Street Viper",
     "location": "body",
     "spMax": 7,
     "spCurrent": 7,
@@ -318,17 +318,17 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-27",
-    "name": "Тактическая Умная Броня",
+    "name": "Тактическая умная броня",
     "location": "body",
     "spMax": 12,
     "spCurrent": 12,
     "penalty": -2,
     "costEb": 1000,
-    "notes": "Тактическая Умная Броня от Гибсон Баттлгир предс��авляет собой Средний Бронекостюм со встроенными Умными Очками. В отличие от другой брони, она не пок"
+    "notes": "Тактическая Умная Броня от Гибсон Баттлгир предс��авляет собой Средний арморджек со встроенными Умными Очками. В отличие от другой брони, она не пок"
   },
   {
     "id": "cat-armor-28",
-    "name": "Куртка Супервспышка",
+    "name": "Куртка Superflash",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -348,7 +348,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-30",
-    "name": "Кустарная броня, броня из хлама",
+    "name": "Броня Мародёра",
     "location": "body",
     "spMax": 11,
     "spCurrent": 11,
@@ -358,7 +358,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-31",
-    "name": "Тяжёлый Metalgear®",
+    "name": "Тяжёлый Metalgear",
     "location": "body",
     "spMax": 19,
     "spCurrent": 19,
@@ -368,7 +368,7 @@ export const DATAPOOL_ARMORS: CatalogArmorItem[] = [
   },
   {
     "id": "cat-armor-32",
-    "name": "Гибридный Metalgear®",
+    "name": "Гибридный Metalgear",
     "location": "body",
     "spMax": 17,
     "spCurrent": 17,
@@ -387,7 +387,7 @@ export const DATAPOOL_GEAR_SECTIONS = [...GEAR_SECTIONS, { id: 'ammunition', ru:
 export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   {
     "id": "cat-weap-1",
-    "name": "Средний Пистолет",
+    "name": "Средний пистолет",
     "category": "Medium Pistol",
     "damage": "2d6",
     "standardRof": 2,
@@ -403,7 +403,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-2",
-    "name": "Тяжелый Пистолет",
+    "name": "Тяжёлый пистолет",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -419,7 +419,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-3",
-    "name": "Оч. Тяжелый Пистолет",
+    "name": "Очень тяжёлый пистолет",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -435,7 +435,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-4",
-    "name": "Пистолет-Пулемет",
+    "name": "ПП",
     "category": "SMG",
     "damage": "2d6",
     "standardRof": 1,
@@ -452,7 +452,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-5",
-    "name": "Тяжелый Пистолет-Пулемет",
+    "name": "Тяжёлый ПП",
     "category": "Heavy SMG",
     "damage": "3d6",
     "standardRof": 1,
@@ -534,7 +534,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-9",
-    "name": "Гранатомет",
+    "name": "Гранатомёт",
     "category": "Grenade Launcher",
     "damage": "6d6",
     "standardRof": 1,
@@ -550,7 +550,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-10",
-    "name": "Ракетомет",
+    "name": "Ракетница",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -566,7 +566,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-11",
-    "name": "Лук/Арбалет",
+    "name": "Луки и арбалеты",
     "category": "Bow",
     "damage": "4d6",
     "standardRof": 1,
@@ -582,7 +582,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-12",
-    "name": "Легкое",
+    "name": "Лёгкое холодное оружие",
     "category": "Light Melee",
     "damage": "1d6",
     "standardRof": 2,
@@ -598,7 +598,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-13",
-    "name": "Среднее",
+    "name": "Среднее холодное оружие",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -614,7 +614,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-14",
-    "name": "Тяжелое",
+    "name": "Тяжёлое холодное оружие",
     "category": "Heavy Melee",
     "damage": "3d6",
     "standardRof": 2,
@@ -630,7 +630,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-15",
-    "name": "Оч.Тяжелое",
+    "name": "Очень тяжёлое холодное оружие",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -662,7 +662,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-17",
-    "name": "Faisal’s Escape Plan",
+    "name": "План побега Файсала (Faisal’s Escape Plan)",
     "category": "Medium Pistol",
     "damage": "2d6",
     "standardRof": 2,
@@ -726,7 +726,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-21",
-    "name": "Towa Type-12 Police Pistol",
+    "name": "Полицейский пистолет Towa Type-12",
     "category": "Medium Pistol",
     "damage": "2d6",
     "standardRof": 2,
@@ -899,7 +899,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-30",
-    "name": "Faisal’s Convenience",
+    "name": "Удобство Фейсала (Faisal’s Convenience)",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -995,7 +995,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-36",
-    "name": "Длинноствольный Пистолет Нэт",
+    "name": "Длинноствольный пистолет Нэт",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -1235,7 +1235,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-50",
-    "name": "Faisal’s OnlyChance",
+    "name": "Последний шанс Фейсала (Faisal’s OnlyChance)",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -1559,7 +1559,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-64",
-    "name": "Arasaka WSS Sniper System",
+    "name": "Снайперская система Arasaka WSS",
     "category": "Sniper Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -1623,7 +1623,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-68",
-    "name": "Nomad Long Rifle",
+    "name": "Длинноствольная винтовка Кочевников (Nomad Long Rifle)",
     "category": "Sniper Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -2039,7 +2039,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-94",
-    "name": "Малориан Армс 3516",
+    "name": "Malorian Arms 3516",
     "category": "Very Heavy Pistol",
     "damage": "5d6",
     "standardRof": 1,
@@ -2055,7 +2055,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-95",
-    "name": "Дартган",
+    "name": "Дротикомёт",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2088,7 +2088,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-97",
-    "name": "Игольник Малориан Армс",
+    "name": "Игольник Malorian Arms",
     "category": "Heavy SMG",
     "damage": "3d6",
     "standardRof": 1,
@@ -2105,7 +2105,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-98",
-    "name": "Милитех Крашер",
+    "name": "Militech Crusher",
     "category": "Very Heavy Pistol",
     "damage": "3d6",
     "standardRof": 1,
@@ -2121,7 +2121,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-99",
-    "name": "Магнум Опус Адоносец",
+    "name": "Magnum Opus Hellbringer",
     "category": "Very Heavy Pistol",
     "damage": "5d6",
     "standardRof": 1,
@@ -2137,7 +2137,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-100",
-    "name": "Нова мод.757 Городской Охотник",
+    "name": "Nova Model 757 Cityhunter",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2153,7 +2153,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-101",
-    "name": "Пистолет-Пулемет Мустарнг Армс ARS-5",
+    "name": "Пистолет-пулемёт Mustang Arms ARS-5",
     "category": "Heavy SMG",
     "damage": "3d6",
     "standardRof": 1,
@@ -2170,7 +2170,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-102",
-    "name": "Подростковый Пекаль",
+    "name": "Подростковая мечта (Teen Dreem)",
     "category": "SMG",
     "damage": "2d6",
     "standardRof": 1,
@@ -2187,7 +2187,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-103",
-    "name": "Constitutional Arms Мультизарядный",
+    "name": "Мультизарядный пистолет Constitutional Arms",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2203,7 +2203,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-104",
-    "name": "E-TACK Паблик Дефендер",
+    "name": "E-TACK Public Defender",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2219,7 +2219,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-105",
-    "name": "GunMart Спешл",
+    "name": "GunMart Special",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2235,7 +2235,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-106",
-    "name": "GunMart Умный Спешл",
+    "name": "GunMart Smart Special",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2251,7 +2251,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-107",
-    "name": "Двухзарядный Пистолет Лиса",
+    "name": "Militech Fox Dual Ammo",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2267,7 +2267,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-108",
-    "name": "Милитех Персей",
+    "name": "Militech Perseus",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2283,7 +2283,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-109",
-    "name": "Everest VentureWare Камнемёт Кочевников",
+    "name": "Nomad Rocker",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2299,7 +2299,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-110",
-    "name": "Ручная Пушка Оверлорд",
+    "name": "Ручная Пушка Overlord",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 1,
@@ -2315,7 +2315,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-111",
-    "name": "Хеллоу Кьюти Ульра-К8 Штурмовой Пистолет",
+    "name": "Штурмовой Пистолет Sanroo Hello Cutie Ultra-K8",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2350,7 +2350,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-112",
-    "name": "Суперхром Запасное Оружие",
+    "name": "Superchrome© Sidearm",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2366,7 +2366,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-113",
-    "name": "Centurion Essentials Томминокер",
+    "name": "Стукач Томми",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2411,7 +2411,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-114",
-    "name": "Nova Arms Вествуд",
+    "name": "Westwood",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2427,7 +2427,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-115",
-    "name": "Микромилашка от Hello Cutie",
+    "name": "Sanroo Hello Cutie MicroCutie",
     "category": "Medium Pistol",
     "damage": "2d6",
     "standardRof": 2,
@@ -2459,7 +2459,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-116",
-    "name": "Обрез ПМВ Винтовки в Пистолет",
+    "name": "Обрез винтовки ПМВ в пистолет",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -2475,7 +2475,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-117",
-    "name": "Militech ПП Мастиф",
+    "name": "Пистолет-Пулемёт Militech Mastiff",
     "category": "SMG",
     "damage": "2d6",
     "standardRof": 1,
@@ -2524,7 +2524,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-118",
-    "name": "Centurion Essentials МодФайр 10Х",
+    "name": "ModFire 10X",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -2607,7 +2607,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-121",
-    "name": "Конститьюшенал Армс Ураган",
+    "name": "Штурмовое оружие Constitution Arms Hurricane",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2639,7 +2639,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-122",
-    "name": "Пневматический Гвоздомет Кочевников",
+    "name": "Пневмогвоздомёт Кочевников",
     "category": "Sniper Rifle",
     "damage": "4d6",
     "standardRof": 1,
@@ -2655,7 +2655,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-123",
-    "name": "Штурмовая Винтовка Арасака WAA Буллпап",
+    "name": "Штурмовая винтовка буллпап Arasaka WAA",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -2672,7 +2672,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-124",
-    "name": "Штурмовая Винтовка Столбовой СТ-5",
+    "name": "Штурмовая винтовка Stolbovoy ST-5",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -2689,7 +2689,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-125",
-    "name": "Arasaka Prototype Variable Assault Rifle",
+    "name": "AVAR Prototype",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -2706,7 +2706,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-126",
-    "name": "Живым или Мертвым",
+    "name": "Живым или Мёртвым Фейсала",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2738,7 +2738,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-127",
-    "name": "Georgia Arms Сваха",
+    "name": "Georgia Arms Matchmaker",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2770,7 +2770,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-128",
-    "name": "GunMart Трах Бабах",
+    "name": "GunMart Bubba Buster",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2802,7 +2802,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-129",
-    "name": "Многоцелевой штурмовой дробовик Аид",
+    "name": "Штурмовой Дробовик Hades Multipurpose",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2834,7 +2834,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-130",
-    "name": "K-Tech ТехноМолот",
+    "name": "KTech TechHammer",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2879,7 +2879,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-131",
-    "name": "Midnight Arms Дробовик Зверь",
+    "name": "Дробовик Midnight Arms Beast",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -2911,7 +2911,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-132",
-    "name": "ПП Мастиф",
+    "name": "Пистолет-Пулемёт Militech Mastiff",
     "category": "SMG",
     "damage": "2d6",
     "standardRof": 1,
@@ -2960,7 +2960,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-133",
-    "name": "МодФайр10Х",
+    "name": "ModFire 10X",
     "category": "Heavy Pistol",
     "damage": "3d6",
     "standardRof": 2,
@@ -3009,7 +3009,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-134",
-    "name": "Pursuit Security Inc. Разгонятель Толп",
+    "name": "Pursuit Security Inc. Crowd Buster",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3026,7 +3026,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-135",
-    "name": "Ростович Разрушитель Улиц",
+    "name": "Rostović Ulični Uništitelj",
     "category": "Shotgun",
     "damage": "3d6",
     "standardRof": 1,
@@ -3042,7 +3042,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-136",
-    "name": "Штернмейер М-04 Изменяемая Штурмовка",
+    "name": "Sternmeyer M-04 Variable Assault",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3079,7 +3079,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-137",
-    "name": "Суперхром Гламурная Винтовка",
+    "name": "Гламурная Винтовка Superchrome©",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3096,7 +3096,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-138",
-    "name": "Суперхром Джевелин",
+    "name": "Superchrome© Javelin",
     "category": "Sniper Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3144,7 +3144,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-142",
-    "name": "Милитех Ковбой U-56",
+    "name": "Гранатомёт Militech Cowboy U-56",
     "category": "Grenade Launcher",
     "damage": "6d6",
     "standardRof": 2,
@@ -3160,7 +3160,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-143",
-    "name": "Рейнметалл EMG-86",
+    "name": "Рельсовая пушка Rhinemetall EMG-86",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3176,7 +3176,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-144",
-    "name": "Огнемет",
+    "name": "Огнемёт",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -3192,7 +3192,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-145",
-    "name": "Огнемет Дракон от Кендачи",
+    "name": "Огнемёт Kendachi Dragon",
     "category": "Shotgun",
     "damage": "3d6",
     "standardRof": 1,
@@ -3208,7 +3208,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-146",
-    "name": "Разлагающаяся ПУ Биотехника",
+    "name": "Биоразлагаемая ПУ Biotechnica",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3224,7 +3224,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-147",
-    "name": "Тройное Удовольствие от БлюджетАрмс",
+    "name": "BudgetArms Triple Treat",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3260,7 +3260,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-148",
-    "name": "Сигнальная Ракетница",
+    "name": "Сигнальная ракетница",
     "category": "Grenade Launcher",
     "damage": "6d6",
     "standardRof": 1,
@@ -3276,7 +3276,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-149",
-    "name": "SDF-45 Минднайт Армс",
+    "name": "Midnight Arms SDF-45",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3292,7 +3292,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-150",
-    "name": "Милитех Эгида",
+    "name": "Militech Aegis",
     "category": "Shotgun",
     "damage": "4d6",
     "standardRof": 1,
@@ -3309,7 +3309,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-151",
-    "name": "Милитех Архимед",
+    "name": "Militech Archimedes",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3325,7 +3325,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-152",
-    "name": "Балистический Гарпун от СлэмДэнс",
+    "name": "Баллистический гарпун SlamDance",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3361,7 +3361,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-153",
-    "name": "Тяжелая Винтовка Sternmeyer M-02",
+    "name": "Тяжёлая винтовка Sternmeyer M-02",
     "category": "Assault Rifle",
     "damage": "5d6",
     "standardRof": 1,
@@ -3377,7 +3377,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-154",
-    "name": "Карманная Ракетница Това",
+    "name": "Карманная ракетница Towa",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3393,7 +3393,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-155",
-    "name": "Разрывной Гранатомет УрбанТек",
+    "name": "Разрывной гранатомёт UrbanTech",
     "category": "Shotgun",
     "damage": "3d6",
     "standardRof": 1,
@@ -3409,7 +3409,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-156",
-    "name": "GunMart Ракетная Установка Красотка",
+    "name": "Ракетница GunMart Engage",
     "category": "Rocket Launcher",
     "damage": "8d6",
     "standardRof": 1,
@@ -3425,7 +3425,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-157",
-    "name": "Ктех ТехноМолот",
+    "name": "KTech TechHammer",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -3487,7 +3487,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-160",
-    "name": "Иглтех Выживальщик",
+    "name": "Eagletech Survivalist",
     "category": "Crossbow",
     "damage": "4d6",
     "standardRof": 1,
@@ -3523,7 +3523,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-161",
-    "name": "Captain Cuddlefish Ultra Snag-Em",
+    "name": "Captain Cuddlefish Ultra Snag-em",
     "category": "Light Melee",
     "damage": "1d6",
     "standardRof": 2,
@@ -3539,7 +3539,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-162",
-    "name": "Шоковая Дубинка",
+    "name": "Дубинка-шокер",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3590,7 +3590,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-164",
-    "name": "Магна-Кастет Фейсала",
+    "name": "Faisal’s Magna Knuckles",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3606,7 +3606,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-165",
-    "name": "SlamDance Клыкастый Кулак",
+    "name": "SlamDance FangFist",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3639,7 +3639,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-166",
-    "name": "Вышибала",
+    "name": "Pursuit Security Bouncer",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3678,7 +3678,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-167",
-    "name": "Белый шершень Танто",
+    "name": "White Hornet Tanto",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3694,7 +3694,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-168",
-    "name": "Термальный Клинок Centurion essentials",
+    "name": "Термальный клинок Centurion Essentials",
     "category": "Medium Melee",
     "damage": "2d6",
     "standardRof": 2,
@@ -3727,7 +3727,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-170",
-    "name": "Кендаши Моно-Защита",
+    "name": "Kendachi Mono-Guard",
     "category": "Heavy Melee",
     "damage": "3d6",
     "standardRof": 2,
@@ -3743,7 +3743,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-171",
-    "name": "Кендаши Моно-Вакидзаси",
+    "name": "Kendachi Mono-Wakizashi",
     "category": "Heavy Melee",
     "damage": "3d6",
     "standardRof": 2,
@@ -3759,7 +3759,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-172",
-    "name": "Кендаши Моно-Три",
+    "name": "Kendachi Mono-Three",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3775,7 +3775,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-174",
-    "name": "Катана Плачущий Разбойник",
+    "name": "Arasaka Weeping Reaver Katana",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3791,7 +3791,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-175",
-    "name": "Кендаши Моно-Катана",
+    "name": "Kendachi Mono-Katana",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3807,7 +3807,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-176",
-    "name": "Ростович Тесак",
+    "name": "Rostović Kleaver",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3823,7 +3823,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-177",
-    "name": "СлэмДэнс Тасманский Коготь",
+    "name": "SlamDance Tasmanskiy Klô",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3839,7 +3839,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-178",
-    "name": "Волк Соло и Бот Моно-Катана",
+    "name": "Solo “Wolf and Bot” Mono-Katana",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3855,7 +3855,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-179",
-    "name": "Кулак Носорога",
+    "name": "Кулак Носорога Zhirafa",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -3871,7 +3871,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-180",
-    "name": "Hello Cutie Hypurr-Hammer",
+    "name": "Hello Cutie Hypurr-Молот",
     "category": "Very Heavy Melee",
     "damage": "4d6",
     "standardRof": 1,
@@ -4254,7 +4254,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-197",
-    "name": "Militech Crusher (периода 207X)",
+    "name": "Militech Crusher (примерно 207X)",
     "category": "Very Heavy Pistol",
     "damage": "3d6",
     "standardRof": 1,
@@ -4302,7 +4302,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-200",
-    "name": "Rostović DB-2 Satara Shotgun",
+    "name": "Дробовик Rostovic DB-2 Satara",
     "category": "Shotgun",
     "damage": "5d6",
     "standardRof": 1,
@@ -4334,7 +4334,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-201",
-    "name": "Техтроника РТ-46 Буря",
+    "name": "Techtronika RT-46 Буря",
     "category": "Very Heavy Pistol",
     "damage": "4d6",
     "standardRof": 1,
@@ -4350,7 +4350,7 @@ export const DATAPOOL_BASE_WEAPONS: CatalogWeaponItem[] = [
   },
   {
     "id": "cat-weap-202",
-    "name": "Техтроника СПТ32 Град",
+    "name": "Techtronika SPT32 Град",
     "category": "Sniper Rifle",
     "damage": "5d6",
     "standardRof": 1,

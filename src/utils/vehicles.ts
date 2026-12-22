@@ -24,7 +24,7 @@ type VehicleError = 'name' | 'stats' | 'price' | 'funds';
 export function vehicleErrorMessage(error: VehicleError, lang: Language): string {
   const messages = {
     name: ['Укажите название транспорта.', 'Enter a vehicle name.'],
-    stats: ['Проверьте параметры: ПЗТ и места должны быть положительными, броня — неотрицательной, ранг — от 0 до 10.', 'Check the stats: positive SDP and seats, nonnegative armor, rank from 0 to 10.'],
+    stats: ['Проверьте параметры: ПСП и места должны быть положительными, броня — неотрицательной, ранг — от 0 до 10.', 'Check the stats: positive SDP and seats, nonnegative armor, rank from 0 to 10.'],
     price: ['Укажите корректную неотрицательную цену.', 'Enter a valid nonnegative price.'],
     funds: ['Недостаточно евродолларов!', 'Not enough Eurodollars!'],
   };
@@ -58,7 +58,7 @@ export function vehicleBodyType(vehicle: Vehicle): VehicleBodyType {
   if (/вертол[её]т|helicopter/.test(text)) return 'helicopter';
   if (/аэрозеп|aerozep|adzep/.test(text)) return 'aerozep';
   if (/av-?4|аэродайн|aerodyne/.test(text)) return 'av4';
-  if (/мотоцикл|motorcycle|motorbike|superbike|киберцикл|cybercycle|трайк|trike/.test(text)) return 'motorcycle';
+  if (/мотоцикл|motorcycle|motorbike|superbike|киберцикл|cybercycle|трайк|трицикл|trike/.test(text)) return 'motorcycle';
   if (/яхт|yacht/.test(text)) return 'yacht';
   if (/круизн\p{L}*\s+катер|cruise\w*\s+boat/u.test(text)) return 'cruise';
   if (/катер|лодк|boat|ship|vessel|submarine|submersible/.test(text)) return 'watercraft';
@@ -81,7 +81,7 @@ export function vehicleHasUpgrade(vehicle: Vehicle, upgradeId: string): boolean 
   if (!upgrade) return false;
   // Keep recognizing the old catalog label for the heavy chassis prerequisite.
   const aliases = upgradeId === 'upg-reinforced-chassis'
-    ? ['Усиленное шасси', 'Reinforced Chassis']
+    ? ['Тяжёлое шасси', 'Reinforced Chassis']
     : [];
   return (vehicle.upgrades ?? []).some(name =>
     name === upgrade.nameRu || name === upgrade.nameEn ||

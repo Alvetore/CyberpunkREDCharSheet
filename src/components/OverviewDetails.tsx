@@ -48,8 +48,8 @@ export function OverviewDetails({
         <ChevronRight size={16}/>
       </span>
       <span className="defense-values">
-        <span>{ru ? 'SP головы' : 'Head SP'} <b>{effectiveSP(c, 'head')}</b></span>
-        <span>{ru ? 'SP тела' : 'Body SP'} <b>{effectiveSP(c, 'body')}</b></span>
+        <span>{ru ? 'ОС головы' : 'Head SP'} <b>{effectiveSP(c, 'head')}</b></span>
+        <span>{ru ? 'ОС тела' : 'Body SP'} <b>{effectiveSP(c, 'body')}</b></span>
         <span>{ru ? 'Спасбросок' : 'Death save'} <b>{effectiveStat(c, 'BODY')}
           {deathPenalty > 0 && <em className="low"> (+{deathPenalty})</em>}</b></span>
       </span>
@@ -64,7 +64,7 @@ export function OverviewDetails({
         {trained.map(({skill, base}) => {
           const name = ru ? skill.nameRu : skill.nameEn;
           const value = base < 0 ? String(base) : '+' + base;
-          const title = (ru ? 'Бросить ' : 'Roll ') + name + ' · 1d10 ' + value;
+          const title = (ru ? 'Бросить ' : 'Roll ') + name + (ru ? ' · 1к10 ' : ' · 1d10 ') + value;
           return <button key={skill.id} aria-label={title} title={title} onClick={() => onRollSkill(skill, base)}>
             <span>{name}</span><small>{skill.stat}</small><b><Dices size={15}/>{value}</b>
           </button>;
@@ -101,7 +101,7 @@ export function OverviewDetails({
                       type="button"
                       className="atk"
                       disabled={w.attackRequiresRoll === false || noAmmo || w.skillId === 'autofire'}
-                      title={ru ? `Атака: 1d10 + ${atkBase}` : `Attack: 1d10 + ${atkBase}`}
+                      title={ru ? `Атака: 1к10 + ${atkBase}` : `Attack: 1d10 + ${atkBase}`}
                       onClick={() => onRollWeaponAttack(raw)}
                     >
                       <Crosshair size={13} />{atkBase >= 0 ? '+' + atkBase : atkBase}

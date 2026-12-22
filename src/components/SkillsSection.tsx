@@ -190,7 +190,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
         const value = parts.reduce((sum, p) => sum + p.value, 0);
         const initial = character.stats[skill.stat];
         const stat = parts[0].value;
-        const title = (ru ? 'Бросить ' : 'Roll ') + name + ': 1d10 + ' + value;
+        const title = (ru ? 'Бросить ' : 'Roll ') + name + (ru ? ': 1к10 + ' : ': 1d10 + ') + value;
         const modified = initial === stat ? undefined :
           (ru ? 'Исходная: ' + initial + ', текущая: ' : 'Original: ' + initial + '; current: ') + stat;
         return <div className="skill-row" key={skill.id}>
@@ -207,7 +207,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
           {editing ? <div className="level-tools">
             {skill.isCustom && <button className="ui-btn" aria-label={(ru?'Удалить ':'Delete ') + name}
               onClick={() => handleDeleteCustomSkill(skill.id)}><Trash2 size={16}/></button>}
-            <small>{skill.level < 10 ? (skill.level + 1) * 20 * multiplier + ' IP' : (ru?'Макс.':'Max')}</small>
+            <small>{skill.level < 10 ? (skill.level + 1) * 20 * multiplier + (ru ? ' О.Р.' : ' IP') : (ru?'Макс.':'Max')}</small>
             <button className="ui-btn" disabled={skill.level <= 0} onClick={() => handleLevelChange(skill.id,-1)} aria-label={name+' −1'}>−</button>
             <b>{skill.level}</b>
             <button className="ui-btn" disabled={skill.level >= 10} onClick={() => handleLevelChange(skill.id,1)} aria-label={name+' +1'}>+</button>
@@ -335,7 +335,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               <label className="ui-field flex-1">
                 <span>IP</span>
                 <select
-                  aria-label={ru?'Множитель IP':'IP multiplier'} value={customMultiplier}
+                  aria-label={ru?'Множитель О.Р.':'IP multiplier'} value={customMultiplier}
                   onChange={(e) => setCustomMultiplier(parseInt(e.target.value, 10) as 1 | 2)}
                 >
                   <option value={1}>1× IP</option>

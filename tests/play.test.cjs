@@ -138,7 +138,7 @@ test('play mode Skills tab groups skills by sheet categories and excludes initia
   const filtered = skillsView.render();
   const filteredSections = nodes(filtered, n => n.type === 'section' && n.props.className === 'game-skill-group');
   assert.equal(filteredSections.length, 1);
-  assert.equal(filteredSections[0].props['aria-label'], 'Навыки рукопашного боя');
+  assert.equal(filteredSections[0].props['aria-label'], 'Рукопашный бой');
 
   // Favorites on Play tab still resolve initiative, role, skills and custom shortcuts
   const playView = mount(GameView, {

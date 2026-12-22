@@ -186,13 +186,13 @@ export function executeDeathSave(bodyStat: number, penalty: number, lang: 'ru' |
   }
 
   const summary = isRu
-    ? `1d10(${die}) + Штраф(${penalty}) = ${effectiveRoll} vs BODY(${bodyStat})`
+    ? `1к10(${die}) + Штраф(${penalty}) = ${effectiveRoll} против ТЕЛО(${bodyStat})`
     : `1d10(${die}) + Penalty(${penalty}) = ${effectiveRoll} vs BODY(${bodyStat})`;
 
   return {
     id: 'roll-ds-' + Date.now(),
     timestamp: Date.now(),
-    title: isRu ? 'Спасбросок от смерти (Death Save)' : 'Death Save',
+    title: isRu ? 'Спасбросок от смерти' : 'Death Save',
     type: 'death_save',
     d10Result: die,
     total: effectiveRoll,

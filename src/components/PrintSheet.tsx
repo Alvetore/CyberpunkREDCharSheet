@@ -21,15 +21,15 @@ export function PrintSheet({ c, lang }: { c: Character; lang: 'ru' | 'en' }) {
     <p>{Object.entries(ability).filter(([, v]) => v && typeof v !== 'object').map(([k, v]) => k.replace(/[A-Z]/g, s => ' ' + s.toLowerCase()) + ' ' + v).join(' · ')}</p>
     {c.role === 'Exec' && role.exec?.members.map(m => <p key={m.id}>{m.name} · {m.specialty} · {m.loyalty}</p>)}
     <p><b>{stats.map(k => k + ' ' + effectiveStat(c, k)).join('　')}</b></p>
-    <p>HP {c.hpCurrent}/{maxHP(c)} · LUCK {c.luckCurrent}/{c.stats.LUCK} · {ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · REP {c.reputation ?? 0} · IP {c.ip ?? 0}</p>
+    <p>{ru ? 'ПЗ' : 'HP'} {c.hpCurrent}/{maxHP(c)} · {ru ? 'УДЧ' : 'LUCK'} {c.luckCurrent}/{c.stats.LUCK} · {ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · {ru ? 'Репутация' : 'REP'} {c.reputation ?? 0} · {ru ? 'О.Р.' : 'IP'} {c.ip ?? 0}</p>
     {c.criticalInjuries.filter(i => i.isActive).map(i => <p key={i.id}>{ru ? i.nameRu + ' · ' + i.effectRu : i.nameEn + ' · ' + i.effectEn}</p>)}
     <h2>{ru ? 'Навыки · ранг / база' : 'Skills · level / base'}</h2>
     <div className="paper-cols">{c.skills.map(s => <p key={s.id}><b>{s.level}/{skillBase(c, s.id)}</b> {ru ? s.nameRu : s.nameEn} ({s.stat})</p>)}</div>
     <h2>{ru ? 'Экипировка' : 'Equipment'}</h2>
-    <p>{c.armor.head.name} SP {effectiveSP(c, 'head')} · {c.armor.body.name} SP {effectiveSP(c, 'body')} · {c.armor.shield?.name} {c.armor.shield?.spCurrent}</p>
+    <p>{c.armor.head.name} {ru ? 'ОС' : 'SP'} {effectiveSP(c, 'head')} · {c.armor.body.name} {ru ? 'ОС' : 'SP'} {effectiveSP(c, 'body')} · {c.armor.shield?.name} {c.armor.shield?.spCurrent}</p>
     <div className="paper-cols">
       {c.weapons.map(w => <p key={w.id}>{w.name} · {w.damage} · {w.currentAmmo}/{w.magCapacity}</p>)}
-      {c.spareArmor?.map(a => <p key={a.id}>{a.name} · SP {a.spCurrent}</p>)}
+      {c.spareArmor?.map(a => <p key={a.id}>{a.name} · {ru ? 'ОС' : 'SP'} {a.spCurrent}</p>)}
       {c.cyberware.map(i => <p key={i.id}>{i.name} · {i.isInstalled === false ? (ru ? 'Запас' : 'Spare') : i.installLocation}</p>)}
       {c.programs.map(i => <p key={i.id}>{i.name} · REZ {i.rezCurrent}/{i.rezMax}</p>)}
     </div>

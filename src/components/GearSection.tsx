@@ -388,7 +388,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
                         <option value="">{lang === 'ru' ? 'В рюкзаке' : 'Stored'}</option>
                         {gearCyberwareDevice(item)!.sites.map(site => <option key={site} value={site}>{lang === 'ru' ? ({eyes:'На глазах',ears:'На ушах','left-arm':'Левая рука','right-arm':'Правая рука'}[site]) : site}</option>)}
                       </select></div>
-                      <span className="block text-[var(--ui-muted)] mt-1 font-normal">{lang === 'ru' ? 'Слоты доступны в разделе имплантов. Опции внешнего устройства не снижают Humanity.' : 'Mount options in Cyberware. External device options cause no Humanity loss.'}</span>
+                      <span className="block text-[var(--ui-muted)] mt-1 font-normal">{lang === 'ru' ? 'Слоты доступны в разделе имплантов. Опции внешнего устройства не снижают человечность.' : 'Mount options in Cyberware. External device options cause no Humanity loss.'}</span>
                     </label>}
                   </td>
                   <td className="py-2.5 px-2.5 text-[var(--ui-muted)]">{item.category === 'Ammunition' && lang === 'ru' ? 'Боеприпасы' : item.category}</td>

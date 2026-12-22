@@ -387,7 +387,7 @@ export function rollHusToolGig(lang: Language): HusToolRollOutcome {
   const roll: RollResult = {
     id: 'hustool-' + crypto.randomUUID(),
     timestamp: Date.now(),
-    title: ru ? 'HusTool · Поручение (1d10)' : 'HusTool · Gig (1d10)',
+    title: ru ? 'HusTool · Поручение (1к10)' : 'HusTool · Gig (1d10)',
     type: 'custom',
     d10Result: die,
     diceTotal: die,
@@ -425,7 +425,7 @@ export function rollEncouragerTherapy(lang: Language): EncouragerRollOutcome {
   const roll: RollResult = {
     id: 'encourager-' + crypto.randomUUID(),
     timestamp: Date.now(),
-    title: ru ? 'Вдохновитель · Эффект терапии (1d10)' : 'Encourager · Therapy effect (1d10)',
+    title: ru ? 'Вдохновитель · Эффект терапии (1к10)' : 'Encourager · Therapy effect (1d10)',
     type: 'custom',
     d10Result: die,
     diceTotal: die,

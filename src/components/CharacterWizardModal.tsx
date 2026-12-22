@@ -69,21 +69,21 @@ const SHOP_WEAPONS: { name: string; category: Weapon['category']; damage: string
 ];
 
 const SHOP_ARMOR = [
-  { nameRu: 'Light Armorjack Helmet (Голова)', nameEn: 'Light Armorjack Helmet (Head)', loc: 'head' as const, sp: 11, penalty: 0, cost: 100 },
-  { nameRu: 'Light Armorjack Vest (Тело)', nameEn: 'Light Armorjack Vest (Body)', loc: 'body' as const, sp: 11, penalty: 0, cost: 100 },
-  { nameRu: 'Medium Armorjack Vest (Тело)', nameEn: 'Medium Armorjack Vest (Body)', loc: 'body' as const, sp: 12, penalty: -2, cost: 100 },
-  { nameRu: 'Heavy Armorjack Vest (Тело)', nameEn: 'Heavy Armorjack Vest (Body)', loc: 'body' as const, sp: 13, penalty: -2, cost: 500 },
-  { nameRu: 'Bulletproof Shield (Щит)', nameEn: 'Bulletproof Shield (Shield)', loc: 'shield' as const, sp: 10, penalty: 0, cost: 100 }
+  { nameRu: 'Лёгкий арморджек (голова)', nameEn: 'Light Armorjack Helmet (Head)', loc: 'head' as const, sp: 11, penalty: 0, cost: 100 },
+  { nameRu: 'Лёгкий арморджек (тело)', nameEn: 'Light Armorjack Vest (Body)', loc: 'body' as const, sp: 11, penalty: 0, cost: 100 },
+  { nameRu: 'Средний арморджек (тело)', nameEn: 'Medium Armorjack Vest (Body)', loc: 'body' as const, sp: 12, penalty: -2, cost: 100 },
+  { nameRu: 'Тяжёлый арморджек (тело)', nameEn: 'Heavy Armorjack Vest (Body)', loc: 'body' as const, sp: 13, penalty: -2, cost: 500 },
+  { nameRu: 'Пуленепробиваемый щит', nameEn: 'Bulletproof Shield (Shield)', loc: 'shield' as const, sp: 10, penalty: 0, cost: 100 }
 ];
 
 const SHOP_CYBERWARE: { nameRu: string; nameEn: string; cat: CyberwareItem['category']; loc: string; cost: number; hl: number; descRu: string; descEn: string }[] = [
-  { nameRu: 'Neural Link (Нейролинк)', nameEn: 'Neural Link', cat: 'Neuralware' as const, loc: 'Spine', cost: 500, hl: 7, descRu: 'Базовый нейроинтерфейс', descEn: 'Base neural interface' },
-  { nameRu: 'Interface Plugs (Разъемы)', nameEn: 'Interface Plugs', cat: 'Neuralware' as const, loc: 'Wrists', cost: 500, hl: 7, descRu: 'Подключение к смартганам и деке', descEn: 'Smartgun & cyberdeck connection' },
-  { nameRu: 'Sandevistan (Сандевистан)', nameEn: 'Sandevistan', cat: 'Neuralware' as const, loc: 'Spine', cost: 500, hl: 7, descRu: '+3 к инициативе на 1 минуту', descEn: '+3 Initiative for 1 minute' },
-  { nameRu: 'Cybereye (Киберглаз)', nameEn: 'Cybereye', cat: 'Cyberoptics' as const, loc: 'Eye', cost: 100, hl: 7, descRu: 'Искусственный глаз с 3 слотами', descEn: 'Artificial eye with 3 option slots' },
-  { nameRu: 'Targeting Scope (Прицел)', nameEn: 'Targeting Scope', cat: 'Cyberoptics' as const, loc: 'Eye', cost: 500, hl: 3, descRu: '+1 к прицельным выстрелам', descEn: '+1 to Aimed Shots' },
-  { nameRu: 'Subdermal Armor (Подкожная броня)', nameEn: 'Subdermal Armor', cat: 'Internal' as const, loc: 'Torso', cost: 1000, hl: 14, descRu: 'SP 11 на все тело без штрафа', descEn: 'SP 11 to body with no armor penalty' },
-  { nameRu: 'Cyberarm (Киберрука)', nameEn: 'Cyberarm', cat: 'Cyberlimb' as const, loc: 'Arm', cost: 500, hl: 7, descRu: 'Кибернетическая рука с 4 слотами', descEn: 'Cybernetic arm with 4 option slots' },
+  { nameRu: 'Нейролинк', nameEn: 'Neural Link', cat: 'Neuralware' as const, loc: 'Spine', cost: 500, hl: 7, descRu: 'Базовый нейроинтерфейс', descEn: 'Base neural interface' },
+  { nameRu: 'Интерфейсные разъёмы', nameEn: 'Interface Plugs', cat: 'Neuralware' as const, loc: 'Wrists', cost: 500, hl: 7, descRu: 'Подключение к смартганам и деке', descEn: 'Smartgun & cyberdeck connection' },
+  { nameRu: 'Сандевистан', nameEn: 'Sandevistan', cat: 'Neuralware' as const, loc: 'Spine', cost: 500, hl: 7, descRu: '+3 к инициативе на 1 минуту', descEn: '+3 Initiative for 1 minute' },
+  { nameRu: 'Киберглаз', nameEn: 'Cybereye', cat: 'Cyberoptics' as const, loc: 'Eye', cost: 100, hl: 7, descRu: 'Искусственный глаз с 3 слотами', descEn: 'Artificial eye with 3 option slots' },
+  { nameRu: 'Прицельный модуль', nameEn: 'Targeting Scope', cat: 'Cyberoptics' as const, loc: 'Eye', cost: 500, hl: 3, descRu: '+1 к прицельным выстрелам', descEn: '+1 to Aimed Shots' },
+  { nameRu: 'Подкожная броня', nameEn: 'Subdermal Armor', cat: 'Internal' as const, loc: 'Torso', cost: 1000, hl: 14, descRu: 'ОС 11 на всё тело без штрафа', descEn: 'SP 11 to body with no armor penalty' },
+  { nameRu: 'Киберрука', nameEn: 'Cyberarm', cat: 'Cyberlimb' as const, loc: 'Arm', cost: 500, hl: 7, descRu: 'Кибернетическая рука с 4 слотами', descEn: 'Cybernetic arm with 4 option slots' },
   ...DATAPOOL_CYBERWARE.filter(item => item.category === 'Fashionware').map(item => ({ nameRu: item.name, nameEn: item.name, cat: item.category, loc: item.installLocation, cost: item.costEb, hl: item.humanityCost, descRu: item.description, descEn: item.description }))
 ];
 
@@ -331,8 +331,8 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
     if(!Number.isInteger(clothingCost)||clothingCost<0||clothingCost>800||(clothingCost>0&&!clothingName.trim()))
       issues.push({step:4,text:ru?'Укажите название одежды и цену от 0 до 800 eb':'Clothing: name and cost 0–800 eb'});
     const has=(name:string)=>selectedCyberware.some(item=>item.nameEn===name);
-    if(!has('Neural Link')&&(has('Interface Plugs')||has('Sandevistan')))issues.push({step:4,text:ru?'Сначала добавьте Neural Link':'Add Neural Link first'});
-    if(!has('Cybereye')&&has('Targeting Scope'))issues.push({step:4,text:ru?'Сначала добавьте Cybereye':'Add Cybereye first'});
+    if(!has('Neural Link')&&(has('Interface Plugs')||has('Sandevistan')))issues.push({step:4,text:ru?'Сначала добавьте Нейролинк':'Add Neural Link first'});
+    if(!has('Cybereye')&&has('Targeting Scope'))issues.push({step:4,text:ru?'Сначала добавьте Киберглаз':'Add Cybereye first'});
   }
   const validationErrors=issues.map(issue=>issue.text);
   const handleCompleteCreation = () => {
@@ -409,7 +409,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
         description: c.desc
       }));
 
-      if (rolePackage.equipment.gear.some(item => item.category === 'Shield')) finalArmor.shield = { id: 'shield-pkg', name: 'Bulletproof Shield', location: 'shield', spMax: 10, spCurrent: 10, penalty: 0 };
+      if (rolePackage.equipment.gear.some(item => item.category === 'Shield')) finalArmor.shield = { id: 'shield-pkg', name: lang === 'ru' ? 'Пуленепробиваемый щит' : 'Bulletproof Shield', location: 'shield', spMax: 10, spCurrent: 10, penalty: 0 };
       startingCash = rolePackage.equipment.pocketCashEb;
     }
 
@@ -421,10 +421,10 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       roleRank: 4,
       notes: `${lang === 'ru' ? 'Создан методом:' : 'Created via:'} ${
         method === 'streetrat'
-          ? (lang === 'ru' ? 'Уличная шпана (Streetrats)' : 'Streetrats')
+          ? (lang === 'ru' ? 'Уличная крыса' : 'Streetrats')
           : method === 'edgerunner'
-          ? (lang === 'ru' ? 'Бегущий по краю (Edgerunners)' : 'Edgerunners')
-          : (lang === 'ru' ? 'Полный конструктор (Point-Buy)' : 'Point-Buy')
+          ? (lang === 'ru' ? 'Бегущий по грани' : 'Edgerunners')
+          : (lang === 'ru' ? 'Идеал' : 'Point-Buy')
       }.`,
       stats: { ...stats },
       statMods: { INT: 0, REF: 0, DEX: 0, TECH: 0, COOL: 0, WILL: 0, LUCK: 0, MOVE: 0, BODY: 0, EMP: 0 },
@@ -433,7 +433,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       luckCurrent: stats.LUCK,
       deathSavePenalties: 0,
       armor: finalArmor,
-      skills: [...skills, { id: 'language_cultural', nameRu: `Язык: ${culturalLanguage.trim()}`, nameEn: `Language (${culturalLanguage.trim()})`, stat: 'INT', category: 'Education', multiplier: 1, isCustom: true, level: 4 }],
+      skills: [...skills, { id: 'language_cultural', nameRu: `Язык (${culturalLanguage.trim()})`, nameEn: `Language (${culturalLanguage.trim()})`, stat: 'INT', category: 'Education', multiplier: 1, isCustom: true, level: 4 }],
       legacyMartialArtsStyle: 'Karate',
       automaticCyberwareEffects: true,
       weapons: finalWeapons,
@@ -454,7 +454,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       },
       programs: method !== 'pointbuy' && role === 'Netrunner' ? rolePackage.equipment.gear.filter(item => item.category === 'Program').flatMap((item, index) => Array.from({ length: item.quantity }, (_, copy) => {
         const preset = PRESET_PROGRAMS.find(program => program.name === item.name);
-        return preset ? { ...preset, id: `program-wiz-${index}-${copy}`, isInstalled: true, isActive: false } : { id: `program-wiz-${index}-${copy}`, name: item.name, category: 'Booster' as const, atkBonus: 0, defBonus: 0, rezMax: 7, rezCurrent: 7, isInstalled: true, isActive: false, effect: 'Worm: +2 Backdoor while rezzed.' };
+        return preset ? { ...preset, id: `program-wiz-${index}-${copy}`, isInstalled: true, isActive: false } : { id: `program-wiz-${index}-${copy}`, name: item.name, category: 'Booster' as const, atkBonus: 0, defBonus: 0, rezMax: 7, rezCurrent: 7, isInstalled: true, isActive: false, effect: lang === 'ru' ? 'Червь: +2 к проверкам «Бэкдор», пока активен.' : 'Worm: +2 Backdoor while rezzed.' };
       })) : [],
       gear: method === 'pointbuy' ? (clothingCost > 0 ? [{ id: 'clothing-wiz', name: clothingName.trim(), category: 'Clothing', quantity: 1, costEb: clothingCost, notes: 'Creation clothing allowance (800 eb). Unspent allowance forfeited.' }] : []) : rolePackage.equipment.gear.filter(item => !['Program','Shield'].includes(item.category)).map((item, index) => ({ ...item, quantity: item.category === 'Ammo' ? Math.max(0, item.quantity - finalWeapons.filter(weapon => weapon.ammoType + ' Ammo' === item.name || weapon.ammoType === item.name).reduce((sum, weapon) => sum + weapon.currentAmmo, 0)) : item.quantity, id: `gear-wiz-${index}`, costEb: 0 })),
       lifepath: {
@@ -470,10 +470,10 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       },
       cashEb: startingCash,
       bankEb: 0,
-      lifestyle: 'Good Prepak (600 eb/мес)',
+      lifestyle: 'На хороших полуфабрикатах (600 eb/мес)',
       housing: (() => {
         const startHousing = findHousingOption(role === 'Exec' ? 'corp_conapt' : 'cargo');
-        return startHousing ? housingLabel(startHousing, lang) : 'Контейнер (1 000 eb/мес)';
+        return startHousing ? housingLabel(startHousing, lang) : 'Грузовой контейнер (1 000 eb/мес)';
       })(),
       rentDueEb: role === 'Exec' ? 0 : 1000,
       createdAt: Date.now(),
@@ -519,7 +519,7 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
           </select>
         </div>
         <div className="wizard-budget">
-          <span>{ru?'Остаток':'Left'} · STAT {method==='pointbuy'?statsRemaining:'✓'}</span>
+          <span>{ru?'Остаток':'Left'} · {ru?'ХАР':'STAT'} {method==='pointbuy'?statsRemaining:'✓'}</span>
           <span>{ru?'Навыки':'Skills'} {skillsRemaining}</span>
           <span>{method==='pointbuy'?budgetRemaining:rolePackage.equipment.pocketCashEb} eb</span>
         </div>
@@ -548,9 +548,9 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
             budgetRemaining, selectedWeapons, selectedCyberware
           }}/>}
           {method === 'streetrat' && (currentStep === 1 || currentStep === 6) && <div className="wizard-random">
-            <button className="ui-btn" onClick={randomize}>{ru?'Случайный Streetrat':'Random Streetrat'}</button>
+            <button className="ui-btn" onClick={randomize}>{ru?'Случайная «Уличная крыса»':'Random Streetrat'}</button>
             <span>{ru?'Закрепить':'Lock'}</span>
-            {[['role',ru?'Роль':'Role'],['stats','STAT + '+(ru?'роль':'role')],['life',ru?'Жизненный путь':'Lifepath']].map(([key,title])=>
+            {[['role',ru?'Роль':'Role'],['stats',(ru?'ХАР + роль':'STAT + role')],['life',ru?'Жизненный путь':'Lifepath']].map(([key,title])=>
               <label key={key}><input type="checkbox" checked={locked.includes(key)} onChange={e=>setLocked(e.target.checked?[...locked,key]:locked.filter(k=>k!==key))}/> {title}</label>)}
           </div>}
           <div className="wizard-draft">
@@ -595,9 +595,9 @@ export function MethodStep({
 }) {
   const ru = lang==='ru';
   const methods = [
-    ['streetrat','Streetrat',ru?'Готовые навыки и экипировка роли':'Preset role skills and gear'],
-    ['edgerunner','Edgerunner',ru?'Броски характеристик и выбор навыков':'Roll stats and customize skills'],
-    ['pointbuy','Point-Buy',ru?'Распределение очков и покупки вручную':'Assign points and shop manually'],
+    ['streetrat',ru?'Уличная крыса':'Streetrat',ru?'Готовые навыки и экипировка роли':'Preset role skills and gear'],
+    ['edgerunner',ru?'Бегущий по грани':'Edgerunner',ru?'Броски характеристик и выбор навыков':'Roll stats and customize skills'],
+    ['pointbuy',ru?'Идеал':'Point-Buy',ru?'Распределение очков и покупки вручную':'Assign points and shop manually'],
   ] as const;
   return <div className="method-step">
     <h3>{ru?'Способ создания':'Creation method'}</h3>
@@ -644,7 +644,7 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
                 {lang === 'ru' ? `Таблица характеристик роли ${roleName(role,lang)} (CPR Core Book)` : `Official stat table for ${roleName(role,lang)} (CPR Core Book)`}
               </span>
               <span className="text-xs text-[var(--ui-muted)]">
-                {lang === 'ru' ? (method === 'edgerunner' ? 'Отдельный бросок 1d10 на каждую характеристику.' : 'Бросьте 1d10 или выберите строку вручную.') : (method === 'edgerunner' ? 'Roll 1d10 separately for every STAT.' : 'Roll 1d10 or click a row manually.')}
+                {lang === 'ru' ? (method === 'edgerunner' ? 'Отдельный бросок 1к10 на каждую характеристику.' : 'Бросьте 1к10 или выберите строку вручную.') : (method === 'edgerunner' ? 'Roll 1d10 separately for every STAT.' : 'Roll 1d10 or click a row manually.')}
               </span>
             </div>
 
@@ -654,7 +654,7 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
               className="ui-btn primary text-xs"
             >
               <Dices size={16} />
-              {lang === 'ru' ? 'Бросить 1d10' : 'ROLL 1D10'}
+              {lang === 'ru' ? 'Бросить 1к10' : 'ROLL 1D10'}
               {method === 'edgerunner' ? ' × 10' : rolledD10Value ? (lang === 'ru' ? ` (Выпало: ${rolledD10Value})` : ` (Rolled: ${rolledD10Value})`) : ''}
             </button>
           </div>
@@ -707,7 +707,7 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
         <div className="space-y-4">
           <div className="ui-inset flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-[var(--ui-text)]">
-              {lang === 'ru' ? 'Point-Buy: 62 очка характеристик (диапазон 2–8)' : 'Point-Buy: 62 Stat Points (range 2–8)'}
+              {lang === 'ru' ? 'Идеал: 62 очка характеристик (диапазон 2–8)' : 'Point-Buy: 62 Stat Points (range 2–8)'}
             </span>
             <div className="flex items-center gap-2">
               <span className="text-xs text-[var(--ui-muted)]">
@@ -755,7 +755,7 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
       <div className="grid grid-cols-3 gap-2 text-center text-xs ui-inset">
         <div>
           <span className="text-[var(--ui-muted)] text-[11px] block">
-            {lang === 'ru' ? 'Здоровье (HP)' : 'Hit Points (HP)'}
+            {lang === 'ru' ? 'Здоровье (ПЗ)' : 'Hit Points (HP)'}
           </span>
           <span className="font-orbitron font-bold text-base text-[var(--ui-danger)]">{hpMax} HP</span>
         </div>
@@ -767,7 +767,7 @@ export function StatStep({ lang, method, role, stats, setStats, statsRemaining, 
         </div>
         <div>
           <span className="text-[var(--ui-muted)] text-[11px] block">
-            {lang === 'ru' ? 'Спасбросок (BODY)' : 'Death Save (BODY)'}
+            {lang === 'ru' ? 'Спасбросок (ТЕЛО)' : 'Death Save (BODY)'}
           </span>
           <span className="font-orbitron font-bold text-base text-[var(--ui-money)]">{stats.BODY}</span>
         </div>
@@ -909,7 +909,7 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
               {rolePackage.equipment.weapons.map((w, i) => (
                 <div key={i} className="ui-panel p-2.5">
                   <div className="font-semibold text-[var(--ui-text)]">{w.name}</div>
-                  <div className="text-[11px] font-mono text-[var(--ui-muted)]">{w.damage} · ROF {w.rof} · {lang === 'ru' ? 'Маг:' : 'Mag:'} {w.mag}</div>
+                  <div className="text-[11px] font-mono text-[var(--ui-muted)]">{w.damage} · {lang === 'ru' ? 'СКОР' : 'ROF'} {w.rof} · {lang === 'ru' ? 'Маг:' : 'Mag:'} {w.mag}</div>
                 </div>
               ))}
             </div>
@@ -923,11 +923,11 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="ui-panel p-2.5">
                 <div className="font-semibold text-[var(--ui-text)]">{rolePackage.equipment.armor.head.name}</div>
-                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Голова' : 'Head'} · SP {rolePackage.equipment.armor.head.sp}</div>
+                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Голова' : 'Head'} · {lang === 'ru' ? 'ОС' : 'SP'} {rolePackage.equipment.armor.head.sp}</div>
               </div>
               <div className="ui-panel p-2.5">
                 <div className="font-semibold text-[var(--ui-text)]">{rolePackage.equipment.armor.body.name}</div>
-                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Тело' : 'Body'} · SP {rolePackage.equipment.armor.body.sp}</div>
+                <div className="text-[11px] font-mono text-[var(--ui-muted)]">{lang === 'ru' ? 'Тело' : 'Body'} · {lang === 'ru' ? 'ОС' : 'SP'} {rolePackage.equipment.armor.body.sp}</div>
               </div>
             </div>
           </div>
@@ -935,7 +935,7 @@ export function GearStep({ lang, method, role, totalHL, budgetRemaining, clothin
           {/* Cyberware Package */}
           <div className="ui-inset space-y-2">
             <span className="text-xs font-semibold text-[var(--ui-info)] block">
-              {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (-{totalHL} HL)
+              {lang === 'ru' ? 'Киберимпланты' : 'Cyberware'} (−{totalHL} {lang === 'ru' ? 'ПЧ' : 'HL'})
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {rolePackage.equipment.cyberware.map((c, i) => (
@@ -1099,7 +1099,7 @@ export function ReviewStep({ lang, method, role, stats, skills, name, handle, li
               {name} <span className="text-[var(--ui-accent)]">«{handle}»</span>
             </h3>
             <span className="text-xs text-[var(--ui-money)] font-medium">
-              {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) · {method === 'streetrat' ? (lang === 'ru' ? 'Streetrats' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Edgerunners' : 'Edgerunners') : 'Point-Buy'}
+              {roleName(role,lang)} ({lang === 'ru' ? 'Ранг 4' : 'Rank 4'}) · {method === 'streetrat' ? (lang === 'ru' ? 'Уличная крыса' : 'Streetrats') : method === 'edgerunner' ? (lang === 'ru' ? 'Бегущий по грани' : 'Edgerunners') : (lang === 'ru' ? 'Идеал' : 'Point-Buy')}
             </span>
           </div>
           <div className="text-right">
@@ -1114,7 +1114,7 @@ export function ReviewStep({ lang, method, role, stats, skills, name, handle, li
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div className="ui-panel p-2.5">
-            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Здоровье (HP)' : 'Hit Points (HP)'}</span>
+            <span className="text-[var(--ui-muted)] block">{lang === 'ru' ? 'Здоровье (ПЗ)' : 'Hit Points (HP)'}</span>
             <span className="font-orbitron font-bold text-[var(--ui-danger)]">{hpMax} HP</span>
           </div>
           <div className="ui-panel p-2.5">

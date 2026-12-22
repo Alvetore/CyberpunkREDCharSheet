@@ -1,9 +1,9 @@
 import type { Character, JournalEntry, Resource } from '../types/character';
 
 export const resourceNames: Record<Resource, [string, string]> = {
-  hpCurrent: ['HP', 'HP'], luckCurrent: ['Удача', 'Luck'], humanityCurrent: ['Человечность', 'Humanity'],
-  cashEb: ['Наличные', 'Cash'], bankEb: ['Банк', 'Bank'], ip: ['IP', 'IP'],
-  head: ['SP головы', 'Head SP'], body: ['SP тела', 'Body SP']
+  hpCurrent: ['ПЗ', 'HP'], luckCurrent: ['Удача', 'Luck'], humanityCurrent: ['Человечность', 'Humanity'],
+  cashEb: ['Наличные', 'Cash'], bankEb: ['Банк', 'Bank'], ip: ['О.Р.', 'IP'],
+  head: ['ОС головы', 'Head SP'], body: ['ОС тела', 'Body SP']
 };
 export function record(c: Character, event: Omit<JournalEntry, 'at' | 'session'>): Character {
   const at = Date.now();

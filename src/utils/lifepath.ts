@@ -24,16 +24,16 @@ export function updateEnemies(lp: Lifepath, entries: LifepathEnemy[], lang: Lang
 export function generateLifepath(lp: Lifepath, lang: Language): Lifepath {
   const pick = <T,>(values: T[]): T => values[Math.floor(Math.random() * values.length)];
   const origin = pick(CPR_LIFEPATH_TABLES.culturalOrigins);
-  const friends = lang === 'ru' ? 'Свой человек в уличной банде или независимый техник' : 'An ally in a street boostergang or independent techie';
-  const love = lang === 'ru' ? 'Любовь прервана смертью или предательством' : 'Love ended by death or betrayal';
-  const enemies = lang === 'ru' ? 'Корпорат или гангстер, жаждущий сведения счетов' : 'A corp or gang leader looking to settle a score';
+  const friends = lang === 'ru' ? 'Знакомый с улицы или коллега' : 'An ally in a street boostergang or independent techie';
+  const love = lang === 'ru' ? 'Помешали цели или месть' : 'Love ended by death or betrayal';
+  const enemies = lang === 'ru' ? 'Корпоративный менеджер или бустер' : 'A corp or gang leader looking to settle a score';
   return {
     ...lp, culturalOrigin: origin.origin, languages: origin.languages,
     personality: pick(CPR_LIFEPATH_TABLES.personalities), clothingStyle: pick(CPR_LIFEPATH_TABLES.clothingStyles),
     hairstyle: pick(CPR_LIFEPATH_TABLES.hairstyles), affectation: pick(CPR_LIFEPATH_TABLES.affectations),
     valueMost: pick(CPR_LIFEPATH_TABLES.valueMost), feelingsAboutPeople: pick(CPR_LIFEPATH_TABLES.feelingsAboutPeople),
-    valuedPerson: lang === 'ru' ? 'Близкий друг или напарник, выручивший в тяжелый момент' : 'A close friend or partner who helped out in a pinch',
-    valuedPossession: lang === 'ru' ? 'Личный предмет из прошлой жизни до прихода в Night City' : 'A keepsake from past life before coming to Night City',
+    valuedPerson: lang === 'ru' ? 'Друг' : 'A close friend or partner who helped out in a pinch',
+    valuedPossession: lang === 'ru' ? 'Оружие' : 'A keepsake from past life before coming to Night City',
     familyBackground: pick(CPR_LIFEPATH_TABLES.familyBackgrounds), childhoodEnv: pick(CPR_LIFEPATH_TABLES.childhoodEnvs),
     familyCrisis: pick(CPR_LIFEPATH_TABLES.familyCrises), lifeGoals: pick(CPR_LIFEPATH_TABLES.lifeGoals),
     friends, tragicLoveAffairs: love, enemies, friendEntries: [friends], loveAffairEntries: [love], enemyEntries: [{ ...emptyEnemy(), who: enemies }],

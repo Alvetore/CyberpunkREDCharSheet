@@ -218,11 +218,11 @@ export function decodeStoredCharacters(raw: string): Character[] {
     char.legacyMartialArtsStyle ||= char.martialArtsStyle || 'Karate';
     char.humanityCurrent = Math.min(char.humanityCurrent, maxAllowed);
     const { head, body } = char.armor;
-    if (head.name === 'Лёгкий арморджек (Шлем)' || head.name === 'Light Armorjack Helmet') {
-      head.name = 'Лёгкий арморджек (Light Armorjack)';
+    if (head.name === 'Лёгкий арморджек (Шлем)' || head.name === 'Light Armorjack Helmet' || head.name === 'Лёгкий арморджек (Light Armorjack)') {
+      head.name = 'Лёгкий арморджек';
     }
-    if (body.name === 'Лёгкий арморджек (Жилет)' || body.name === 'Light Armorjack Vest') {
-      body.name = 'Лёгкий арморджек (Light Armorjack)';
+    if (body.name === 'Лёгкий арморджек (Жилет)' || body.name === 'Light Armorjack Vest' || body.name === 'Лёгкий арморджек (Light Armorjack)') {
+      body.name = 'Лёгкий арморджек';
     }
     char.weapons = consolidateGrenadeWeapons(char.weapons);
     return syncCyberwareWeapons(char);

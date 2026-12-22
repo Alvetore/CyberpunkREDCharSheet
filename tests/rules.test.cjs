@@ -182,7 +182,7 @@ test('Tech starts with two specialty ranks per Maker rank',()=>{
 });
 test('only rezzed installed boosters apply and NET checks include wounds', () => {
   const c=createEmptyCharacter('NET','Netrunner');c.hpCurrent=0;
-  const seeya=c.programs.find(p=>p.name==='SeeYa');seeya.isInstalled=true;seeya.isActive=true;
+  const seeya=c.programs.find(p=>p.id==='prog-seeya');seeya.isInstalled=true;seeya.isActive=true;
   assert.equal(rules.netActionBase(c,'Pathfinder'),2);seeya.isActive=false;
   assert.equal(rules.netActionBase(c,'Pathfinder'),0);
 });
@@ -200,7 +200,7 @@ test('catalog formulas and every explicit damage profile can be parsed',()=>{
 });
 test('2026 errata reaches structured WAA and both Mastiff entries',()=>{
   assert.equal(DATAPOOL_WEAPONS.find(w=>w.name.includes('WAA')).magCapacity,35);
-  for(const w of DATAPOOL_WEAPONS.filter(w=>/Мастиф/.test(w.name))) assert.equal(w.costEb,500);
+  for(const w of DATAPOOL_WEAPONS.filter(w=>/Mastiff|Мастиф/i.test(w.name))) assert.equal(w.costEb,500);
 });
 test('import [] preserves the active collection in the actual App handler',()=>{
   const c=fresh();storage.saveCharactersToStorage([c]);const view=mount(App,{});
@@ -322,13 +322,13 @@ test('Edgerunner displays the ten rolls used for the ten stats, without an extra
   });
 });
 test('NET cannot install Black ICE beyond the common deck capacity',()=>{
-  const c=fresh();c.cyberdeck.slotsMax=1;c.programs=[{...PRESET_PROGRAMS.find(p=>p.name==='Hellhound'),isInstalled:false}];let updates=0;
+  const c=fresh();c.cyberdeck.slotsMax=1;c.programs=[{...PRESET_PROGRAMS.find(p=>p.id==='prog-hellhound'),isInstalled:false}];let updates=0;
   const view=mount(NetrunnerSection,{character:c,lang:'en',onUpdateCharacter(){updates++},onRollInterfaceAction(){},onRollProgramAttack(){}});
   button(view.render(),'Install to Deck').props.onClick();assert.equal(updates,0);assert.ok(nodes(view.render(),n=>n.props.role==='alert').length);
   assert.equal(button(view.render(),'Rez').props.disabled,true);
 });
 test('Hellhound defaults include all five Black ICE stats',()=>{
-  const ice=PRESET_PROGRAMS.find(p=>p.name==='Hellhound');assert.deepEqual([ice.perception,ice.speed,ice.atkBonus,ice.defBonus,ice.rezMax],[6,6,6,2,20]);
+  const ice=PRESET_PROGRAMS.find(p=>p.id==='prog-hellhound');assert.deepEqual([ice.perception,ice.speed,ice.atkBonus,ice.defBonus,ice.rezMax],[6,6,6,2,20]);
 });
 
 test('point-buy wizard preserves a paid shield, clothing and empty armor slots',()=>{
@@ -359,11 +359,11 @@ test('buying a catalog weapon preserves profiles, quality and explicit exception
   const bought=updated.weapons.at(-1);assert.deepEqual(bought.damageProfiles,weapon.damageProfiles);assert.equal(bought.quality,weapon.quality);assert.equal(bought.armorPenetration,weapon.armorPenetration);
 });
 test('Attacker activation and attack use a single NET action',()=>{
-  const c=createEmptyCharacter('NET','Netrunner');c.programs=[{...PRESET_PROGRAMS.find(p=>p.name==='Sword'),isInstalled:true,isActive:false}];storage.saveCharactersToStorage([c]);
+  const c=createEmptyCharacter('NET','Netrunner');c.programs=[{...PRESET_PROGRAMS.find(p=>p.id==='prog-sword'),isInstalled:true,isActive:false}];storage.saveCharactersToStorage([c]);
   const view=mount(App,{});
   nodes(view.render(),n=>n.type===SectionNav)[0].props.onChangeTab('netrunner');
   nodes(view.render(),n=>n.type===NetrunnerSection)[0].props.onRollProgramAttack(c.programs[0]);
   const history=nodes(view.render(),n=>n.type===DiceRollerModal)[0].props.rollHistory;
-  assert.equal(history.length,1);assert.ok(history[0].title.includes('Sword'));assert.equal(history[0].baseVal,5);
+  assert.equal(history.length,1);assert.ok(history[0].title.includes('Меч'));assert.equal(history[0].baseVal,5);
   assert.equal(nodes(view.render(),n=>n.type===Header)[0].props.activeChar.programs[0].isActive,false);
 });

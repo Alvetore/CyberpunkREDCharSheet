@@ -26,7 +26,7 @@ export interface AgentAppCatalogEntry {
 export const AGENT_APP_GROUPS: { id: AgentAppGroup; ru: string; en: string }[] = [
   { id: 'dlc_agents', ru: 'DLC «Все об агентах»', en: 'DLC: All About Agents' },
   { id: 'dlc_interface', ru: 'Другие DLC (Interface Kr45n1y)', en: 'Other Interface DLCs' },
-  { id: 'black_chrome', ru: 'Чёрный Хром и Ночной рынок', en: 'Black Chrome & Night Market' },
+  { id: 'black_chrome', ru: 'Чёрный хром и Ночной рынок', en: 'Black Chrome & Night Market' },
 ];
 
 /**
@@ -307,7 +307,7 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
   },
   {
     id: 'gear-catalog-80b34605c8a0e0ef',
-    nameRu: 'Сияющий Палец',
+    nameRu: 'Сияющий палец',
     nameEn: 'Shining Finger',
     sourceRu: 'Мешая напитки – верши судьбы (стр. 270)',
     sourceEn: 'Mixing Drinks – Changing Lives',
@@ -328,11 +328,11 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
   // === Чёрный Хром и Ночной рынок (указаны в Каталоге Ночного Рынка, стр. 353) ===
   {
     id: 'gear-catalog-c394c225030fb29f',
-    nameRu: 'Городская База Данных Ziggurat',
+    nameRu: 'Городская база данных Ziggurat',
     nameEn: 'Ziggurat City Database',
     developerRu: 'Ziggurat',
     developerEn: 'Ziggurat',
-    sourceRu: 'Чёрный Хром (ЧХ:14)',
+    sourceRu: 'Чёрный хром (ЧХ:14)',
     sourceEn: 'Black Chrome (p. 14)',
     group: 'black_chrome',
     costEb: 100,
@@ -352,7 +352,7 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
     nameEn: '4Tify',
     developerRu: 'SecSystems',
     developerEn: 'SecSystems',
-    sourceRu: 'Чёрный Хром (ЧХ:13)',
+    sourceRu: 'Чёрный хром (ЧХ:13)',
     sourceEn: 'Black Chrome (p. 13)',
     group: 'black_chrome',
     costEb: 100,
@@ -368,11 +368,11 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
   },
   {
     id: 'gear-catalog-6ed3ba040318bd14',
-    nameRu: 'База Данных Преступлений NCPD',
+    nameRu: 'База данных преступлений NCPD',
     nameEn: 'NCPD Crime Database',
     developerRu: 'NCPD',
     developerEn: 'NCPD',
-    sourceRu: 'Чёрный Хром (ЧХ:13)',
+    sourceRu: 'Чёрный хром (ЧХ:13)',
     sourceEn: 'Black Chrome (p. 13)',
     group: 'black_chrome',
     costEb: 500,
@@ -392,7 +392,7 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
     nameEn: 'Trauma Team MedScan',
     developerRu: 'Trauma Team',
     developerEn: 'Trauma Team',
-    sourceRu: 'Чёрный Хром (ЧХ:14)',
+    sourceRu: 'Чёрный хром (ЧХ:14)',
     sourceEn: 'Black Chrome (p. 14)',
     group: 'black_chrome',
     costEb: 20,
@@ -408,11 +408,11 @@ export const AGENT_APPS_CATALOG: AgentAppCatalogEntry[] = [
   },
   {
     id: 'gear-catalog-37e9accfba9b865c',
-    nameRu: 'Цифровой Гладиатор',
+    nameRu: 'Цифровой гладиатор',
     nameEn: 'Digital Gladiator',
     developerRu: 'Segaotari',
     developerEn: 'Segaotari',
-    sourceRu: 'Чёрный Хром (ЧХ:12)',
+    sourceRu: 'Чёрный хром (ЧХ:12)',
     sourceEn: 'Black Chrome (p. 12)',
     group: 'black_chrome',
     costEb: 20,

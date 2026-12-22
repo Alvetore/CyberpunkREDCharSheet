@@ -88,16 +88,16 @@ test('program modal cumulatively adds different programs and refuses a third at 
   let updated, updates = 0;
   const view = mount(NetrunnerSection, { character: c, lang: 'en', onUpdateCharacter: next => { updated = next; updates++; }, onRollInterfaceAction: noop, onRollProgramAttack: noop });
   button(view.render(), 'Add Program').props.onClick();
-  selectOffering(view.render(), 'Sword'); exactButton(view.render(), 'Add').props.onClick(); view.props.character = updated;
-  assert.equal(updated.programs[0].name, 'Sword'); receipt(view.render(), 1);
-  selectOffering(view.render(), 'SeeYa'); exactButton(view.render(), 'Add').props.onClick(); view.props.character = updated;
-  assert.deepEqual(updated.programs.map(item => item.name), ['Sword', 'SeeYa']);
+  selectOffering(view.render(), 'Меч'); exactButton(view.render(), 'Add').props.onClick(); view.props.character = updated;
+  assert.equal(updated.programs[0].name, 'Меч'); receipt(view.render(), 1);
+  selectOffering(view.render(), 'Увидимся'); exactButton(view.render(), 'Add').props.onClick(); view.props.character = updated;
+  assert.deepEqual(updated.programs.map(item => item.name), ['Меч', 'Увидимся']);
   assert.equal(new Set(updated.programs.map(item => item.id)).size, 2); assert.ok(updated.programs.every(item => item.isInstalled));
-  receipt(view.render(), 2); assert.ok(nodes(view.render(), node => node.type === 'input' && node.props.value === 'SeeYa').length);
+  receipt(view.render(), 2); assert.ok(nodes(view.render(), node => node.type === 'input' && node.props.value === 'Увидимся').length);
   const snapshot = structuredClone(updated);
-  selectOffering(view.render(), 'Armor'); exactButton(view.render(), 'Add').props.onClick();
+  selectOffering(view.render(), 'Доспехи'); exactButton(view.render(), 'Add').props.onClick();
   assert.equal(updates, 2); assert.deepEqual(updated, snapshot); assert.match(label(view.render()), /Not enough cyberdeck slots/);
-  receipt(view.render(), 2); assert.ok(nodes(view.render(), node => node.type === 'input' && node.props.value === 'Armor').length);
+  receipt(view.render(), 2); assert.ok(nodes(view.render(), node => node.type === 'input' && node.props.value === 'Доспехи').length);
   assert.ok(exactButton(view.render(), 'Close'));
 });
 

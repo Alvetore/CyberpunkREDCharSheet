@@ -142,7 +142,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <div
             className="ui-inset py-1.5 px-2.5 text-xs flex items-center gap-1.5"
-            title={lang === 'ru' ? `Установка: -${stats.totalInstallationHL} HL. Постоянный штраф: -${stats.cyberwarePermanentLoss} HL` : `Total Install: -${stats.totalInstallationHL} HL. Permanent Cap Loss: -${stats.cyberwarePermanentLoss} HL`}
+            title={lang === 'ru' ? `Установка: −${stats.totalInstallationHL} ПЧ. Постоянный штраф: −${stats.cyberwarePermanentLoss} ПЧ` : `Total Install: -${stats.totalInstallationHL} HL. Permanent Cap Loss: -${stats.cyberwarePermanentLoss} HL`}
           >
             <span className="text-[var(--ui-muted)]">
               {lang === 'ru' ? 'Штраф порога:' : 'Cap Loss:'}
@@ -312,7 +312,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className={`ui-badge font-mono ${isExternalCyberware(character, item) ? '' : 'danger'}`}>
-                    {isExternalCyberware(character, item) ? (lang === 'ru' ? 'Вне тела · HL 0' : 'External · HL 0') : item.humanityCostKnown === false ? 'HL —' : `-${item.humanityCost} HL`}
+                    {isExternalCyberware(character, item) ? (lang === 'ru' ? 'Вне тела · ПЧ 0' : 'External · HL 0') : item.humanityCostKnown === false ? (lang === 'ru' ? 'ПЧ —' : 'HL —') : `−${item.humanityCost} ${lang === 'ru' ? 'ПЧ' : 'HL'}`}
                   </span>
                   <button
                     type="button"
@@ -441,7 +441,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
                   </div>
 
                   <div className="ui-field">
-                    <label>{t.humanityCost || (lang === 'ru' ? 'Потеря человечности (HL)' : 'Humanity Loss (HL)')}</label>
+                    <label>{t.humanityCost || (lang === 'ru' ? 'Потеря человечности (ПЧ)' : 'Humanity Loss (HL)')}</label>
                     <input
                       type="number"
                       value={newItem.humanityCost}
@@ -613,7 +613,7 @@ export const CyberwareSection: React.FC<CyberwareSectionProps> = ({
                     </div>
                     <p className="text-xs text-[var(--ui-muted)] mt-1 leading-relaxed">
                       {lang === 'ru'
-                        ? 'Удаление не возвращает текущую Humanity. Восстановление — через терапию.'
+                        ? 'Удаление не возвращает текущую человечность. Восстановление — через терапию.'
                         : 'Removal does not refund current Humanity. Recover through Therapy.'}
                     </p>
                   </div>

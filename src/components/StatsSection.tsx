@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Character, StatKey, RoleType, RollResult } from '../types/character';
 import { roleName } from '../locales/roles';
 import { translations } from '../locales/i18n';
+import { STAT_DISPLAY_RU } from '../utils/skillCategories';
 import { sfx } from '../utils/audio';
 import { calculateHumanityStats, setRoleRank } from '../utils/roleUtils';
 import { TherapyModal } from './TherapyModal';
@@ -187,8 +188,8 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
             <span className={low ? 'low' : ''}>HP {hp}</span>
             <span>{luckLabel} {luck}</span>
             <span className="wide-status">{humanityLabel} <strong>{effectiveHumanity}</strong> / {maxRecoverableHumanity}</span>
-            <span className="wide-status">{ru ? 'SP головы' : 'Head SP'} <strong>{effectiveSP(character, 'head')}</strong></span>
-            <span className="wide-status">{ru ? 'SP тела' : 'Body SP'} <strong>{effectiveSP(character, 'body')}</strong></span>
+            <span className="wide-status">{ru ? 'ОС головы' : 'Head SP'} <strong>{effectiveSP(character, 'head')}</strong></span>
+            <span className="wide-status">{ru ? 'ОС тела' : 'Body SP'} <strong>{effectiveSP(character, 'body')}</strong></span>
             <span>{cash}</span>
           </> : <strong>{ru ? 'Состояние' : 'Status'}</strong>}
           <span className="edit-toggle"><Pencil size={15}/>
@@ -377,8 +378,8 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
 
                 {cyberwarePermanentLoss > 0 || totalInstallationHL > 0 ? (
                   <div className="flex items-center justify-between text-xs mb-2 font-mono">
-                    <span className="text-[var(--ui-danger)]" title={lang === 'ru' ? `Установка: -${totalInstallationHL} HL. Необратимое снижение порога: -${cyberwarePermanentLoss} HL` : `Install: -${totalInstallationHL} HL. Permanent Cap Loss: -${cyberwarePermanentLoss} HL`}>
-                      {lang === 'ru' ? 'Порог:' : 'Cap:'} −{cyberwarePermanentLoss} HL
+                    <span className="text-[var(--ui-danger)]" title={lang === 'ru' ? `Установка: −${totalInstallationHL} ПЧ. Необратимое снижение порога: −${cyberwarePermanentLoss} ПЧ` : `Install: -${totalInstallationHL} HL. Permanent Cap Loss: -${cyberwarePermanentLoss} HL`}>
+                      {lang === 'ru' ? 'Порог:' : 'Cap:'} −{cyberwarePermanentLoss} {lang === 'ru' ? 'ПЧ' : 'HL'}
                     </span>
                     <span className="text-[var(--ui-success)]">
                       {lang === 'ru' ? 'Макс.:' : 'Max:'} {maxRecoverableHumanity}
@@ -386,7 +387,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
                   </div>
                 ) : (
                   <div className="text-xs text-[var(--ui-muted)] mb-2 font-mono">
-                    {lang === 'ru' ? 'Имплантов нет (0 HL)' : 'No chrome loss (0 HL)'}
+                    {lang === 'ru' ? 'Имплантов нет (0 ПЧ)' : 'No chrome loss (0 HL)'}
                   </div>
                 )}
 
@@ -401,7 +402,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
                     <div
                       className="h-full transition-all shrink-0"
                       style={{ width: `${cyberwarePermLossPercent}%`, background: 'var(--ui-danger)' }}
-                      title={`${lang === 'ru' ? 'Необратимое снижение от имплантов' : 'Permanent Cyberware Loss'}: -${cyberwarePermanentLoss} HL`}
+                      title={`${lang === 'ru' ? 'Необратимое снижение от имплантов' : 'Permanent Cyberware Loss'}: −${cyberwarePermanentLoss} ${lang === 'ru' ? 'ПЧ' : 'HL'}`}
                     />
                   )}
                 </div>
@@ -584,7 +585,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
             <div className="ui-heading">
               <b><HeartPulse size={18}/>{healthLabel}</b>
               <div className="overview-hp-right">
-                <span className="overview-hp-threshold" title={ru ? `Порог тяжёлого ранения: ${seriouslyWoundedThreshold} HP` : `Seriously wounded threshold: ${seriouslyWoundedThreshold} HP`}>
+                <span className="overview-hp-threshold" title={ru ? `Порог тяжёлого ранения: ${seriouslyWoundedThreshold} ПЗ` : `Seriously wounded threshold: ${seriouslyWoundedThreshold} HP`}>
                   {ru ? 'Порог' : 'Threshold'} {seriouslyWoundedThreshold}
                 </span>
                 <span>{hp}</span>
@@ -634,7 +635,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
         <div className="stat-block">
           <div className="ui-heading">
             <h2><Activity size={18}/>{ru ? 'Характеристики' : 'Stats'}</h2>
-            <span><Dices size={15}/> {ru ? 'Бросок' : 'Roll'} 1d10</span>
+            <span><Dices size={15}/> {ru ? 'Бросок 1к10' : 'Roll 1d10'}</span>
           </div>
           {penalty < 0 && <p className="low">{t.armorPenaltyNotice} {penalty}</p>}
           <div className="stat-grid">
@@ -642,7 +643,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({
               const Icon = STAT_ICONS[key];
               const value = effectiveStat(character, key);
               const original = character.stats[key];
-              const title = (ru ? 'Бросок' : 'Roll') + ' ' + key + ' · ' + t[key] + ' (1d10 + ' + value + ')';
+              const title = (ru ? 'Бросок' : 'Roll') + ' ' + (ru ? STAT_DISPLAY_RU[key] : key) + ' · ' + t[key] + (ru ? ' (1к10 + ' : ' (1d10 + ') + value + ')';
               return <div key={key} className="stat-card">
                 <button title={title} aria-label={title} onClick={() => onRollStat(key,value)}>
                   <span><Icon size={16}/>{key}</span>

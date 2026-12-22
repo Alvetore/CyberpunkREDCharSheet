@@ -134,7 +134,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
       ...c.skills.filter(s => pinned.includes('skill:' + s.id)).map(skillToAction),
       {
         id: 'initiative', name: ru ? 'Инициатива' : 'Initiative', base: initiativeBase(c), type: 'initiative',
-        detail: 'REF ' + effectiveStat(c, 'REF') + ' · ' + (ru ? 'Бонусы ' : 'Bonuses ') + signed(initiativeBase(c) - effectiveStat(c, 'REF'))
+        detail: (ru ? 'РЕФ ' : 'REF ') + effectiveStat(c, 'REF') + ' · ' + (ru ? 'Бонусы ' : 'Bonuses ') + signed(initiativeBase(c) - effectiveStat(c, 'REF'))
       },
       { id: 'role', name: roleName(c.role, lang), detail: ru ? 'Способности роли' : 'Role abilities', run: () => go('role') },
       ...roleActions,
@@ -267,12 +267,12 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
             <dl className="balances">
               <div><dt><Clover size={16} />{ru ? 'Удача' : 'Luck'}</dt><dd>{c.luckCurrent}<span> / {c.stats.LUCK}</span></dd></div>
               <div><dt><Coins size={16} />{ru ? 'Наличные' : 'Cash'}</dt><dd>{c.cashEb.toLocaleString(lang)}<span> eb</span></dd></div>
-              <div><dt><Shield size={16} />{ru ? 'SP головы' : 'Head SP'}</dt><dd>{effectiveSP(c, 'head')}</dd></div>
-              <div><dt><Shield size={16} />{ru ? 'SP тела' : 'Body SP'}</dt><dd>{effectiveSP(c, 'body')}</dd></div>
+              <div><dt><Shield size={16} />{ru ? 'ОС головы' : 'Head SP'}</dt><dd>{effectiveSP(c, 'head')}</dd></div>
+              <div><dt><Shield size={16} />{ru ? 'ОС тела' : 'Body SP'}</dt><dd>{effectiveSP(c, 'body')}</dd></div>
             </dl>
-            <details className="status-info"><summary>{ru ? 'Состояние и расчёты' : 'Status and calculations'}<b>EMP {hum.currentEmp}</b><ChevronDown size={16} /></summary>
-              <p>HP {hp} = {c.hpMaxManual !== undefined ? (ru ? 'вручную' : 'manual') : `10 + 5 × ⌈(BODY ${effectiveStat(c, 'BODY')} + WILL ${effectiveStat(c, 'WILL')}) / 2⌉`}</p>
-              <p>{ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · EMP {hum.currentEmp} · {ru ? 'Штраф травм' : 'Injuries'} {injury}</p>
+            <details className="status-info"><summary>{ru ? 'Состояние и расчёты' : 'Status and calculations'}<b>{ru ? 'ЭМП' : 'EMP'} {hum.currentEmp}</b><ChevronDown size={16} /></summary>
+              <p>{ru ? 'ПЗ' : 'HP'} {hp} = {c.hpMaxManual !== undefined ? (ru ? 'вручную' : 'manual') : `10 + 5 × ⌈(${ru ? 'ТЕЛО' : 'BODY'} ${effectiveStat(c, 'BODY')} + ${ru ? 'ВОЛЯ' : 'WILL'} ${effectiveStat(c, 'WILL')}) / 2⌉`}</p>
+              <p>{ru ? 'Человечность' : 'Humanity'} {hum.currentHumanity}/{hum.maxRecoverableHumanity} · {ru ? 'ЭМП' : 'EMP'} {hum.currentEmp} · {ru ? 'Штраф травм' : 'Injuries'} {injury}</p>
               <p>{ru ? 'Броня · голова и тело' : 'Armor · head and body'} {c.armor.head.spCurrent}/{c.armor.body.spCurrent} · {ru ? 'с имплантами' : 'with implants'} {effectiveSP(c, 'head')}/{effectiveSP(c, 'body')}</p>
               <div className="tools my-2">
                 <button disabled={c.luckCurrent >= c.stats.LUCK} onClick={() => update({ ...c, luckCurrent: c.stats.LUCK })}>

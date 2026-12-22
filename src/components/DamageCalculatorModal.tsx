@@ -149,7 +149,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   className={`ui-btn min-h-[38px] text-xs px-2 whitespace-nowrap ${hitLocation === 'body' ? 'primary' : 'subtle'}`}
                 >
                   <ShieldCheck size={14} />
-                  <span>{lang === 'ru' ? 'Тело' : 'Body'} · SP {effectiveSP(character, 'body')}</span>
+                  <span>{lang === 'ru' ? 'Тело' : 'Body'} · {lang === 'ru' ? 'ОС' : 'SP'} {effectiveSP(character, 'body')}</span>
                 </button>
 
                 <button
@@ -162,7 +162,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   className={`ui-btn min-h-[38px] text-xs px-2 whitespace-nowrap ${hitLocation === 'head' ? 'primary' : 'subtle'}`}
                 >
                   <Crosshair size={14} />
-                  <span>{lang === 'ru' ? 'Голова ×2' : 'Head ×2'} · SP {effectiveSP(character, 'head')}</span>
+                  <span>{lang === 'ru' ? 'Голова ×2' : 'Head ×2'} · {lang === 'ru' ? 'ОС' : 'SP'} {effectiveSP(character, 'head')}</span>
                 </button>
               </div>
             </div>
@@ -178,15 +178,15 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 }}
               >
                 <option value="ranged">
-                  {lang === 'ru' ? 'Стандартная / Огнестрел (абляция -1 SP)' : 'Standard / Ranged (ablation -1 SP)'}
+                  {lang === 'ru' ? 'Стандартная / Огнестрел (износ −1 ОС)' : 'Standard / Ranged (ablation -1 SP)'}
                 </option>
                 <option value="melee">
-                  {lang === 'ru' ? 'Холодное / БИ (игнор 50% SP)' : 'Melee / Martial Arts (halves SP)'}
+                  {lang === 'ru' ? 'Холодное / БИ (игнор 50% ОС)' : 'Melee / Martial Arts (halves SP)'}
                 </option>
                 <option value="brawling">{lang === 'ru' ? 'Драка (полная броня)' : 'Brawling (full SP)'}</option>
                 <option value="direct">{lang === 'ru' ? 'Прямой урон (без брони и абляции)' : 'Direct HP (no armor or ablation)'}</option>
                 <option value="ap">
-                  {lang === 'ru' ? 'Бронебойные AP (абляция -2 SP)' : 'Armor-Piercing AP (ablation -2 SP)'}
+                  {lang === 'ru' ? 'Бронебойные (износ −2 ОС)' : 'Armor-Piercing AP (ablation -2 SP)'}
                 </option>
               </select>
             </div>
@@ -211,7 +211,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
 
             {hasShield && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--ui-muted)] text-xs">{lang === 'ru' ? 'HP щита:' : 'Shield HP:'}</span>
+                <span className="text-[var(--ui-muted)] text-xs">{lang === 'ru' ? 'ПЗ щита:' : 'Shield HP:'}</span>
                 <input
                   type="number"
                   min="0"
@@ -348,14 +348,14 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
 
                 {hasShield && (
                   <div className="flex justify-between gap-2 text-[var(--ui-money)]">
-                    <span>{lang === 'ru' ? 'Потеря HP щита:' : 'Shield HP lost:'}</span>
-                    <span>-{calcResult.shieldDamageTaken} HP ({calcResult.shieldDestroyed ? (lang === 'ru' ? 'Щит разрушен' : 'Shield destroyed') : (lang === 'ru' ? `осталось ${calcResult.remainingShieldHp} HP` : `${calcResult.remainingShieldHp} HP left`)})</span>
+                    <span>{lang === 'ru' ? 'Потеря ПЗ щита:' : 'Shield HP lost:'}</span>
+                    <span>−{calcResult.shieldDamageTaken} {lang === 'ru' ? 'ПЗ' : 'HP'} ({calcResult.shieldDestroyed ? (lang === 'ru' ? 'Щит разрушен' : 'Shield destroyed') : (lang === 'ru' ? `осталось ${calcResult.remainingShieldHp} HP` : `${calcResult.remainingShieldHp} HP left`)})</span>
                   </div>
                 )}
 
                 <div className="flex justify-between gap-2">
                   <span className="text-[var(--ui-muted)]">
-                    {lang === 'ru' ? 'SP брони' : 'Armor SP'} ({currentArmor.name}):
+                    {lang === 'ru' ? 'ОС брони' : 'Armor SP'} ({currentArmor.name}):
                   </span>
                   <span className="font-bold">
                     {currentSp} {attackType === 'melee' ? (lang === 'ru' ? `→ ${calcResult.effectiveSp} (игнор 50%)` : `→ ${calcResult.effectiveSp} (50% ignored)`) : ''}
@@ -379,7 +379,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                     {calcResult.isCritInjury && (
                       <div className="flex justify-between gap-2 text-[var(--ui-money)] font-bold">
                         <span>{lang === 'ru' ? 'Критическая травма (две 6):' : 'Critical injury (two 6s):'}</span>
-                        <span>{lang === 'ru' ? '+5 урона напрямую в HP' : '+5 direct HP damage'}</span>
+                        <span>{lang === 'ru' ? '+5 урона напрямую в ПЗ' : '+5 direct HP damage'}</span>
                       </div>
                     )}
 
@@ -392,7 +392,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   <div className="text-[var(--ui-ok)] text-xs pt-1 font-sans">
                     {calcResult.shieldDamageTaken > 0
                       ? (lang === 'ru' ? 'Щит поглотил всё попадание. Персонаж и броня не повреждены.' : 'Shield absorbed the entire hit. Character and armor are unharmed.')
-                      : (lang === 'ru' ? 'Броня полностью поглотила урон. Броня не повреждена (абляция 0 SP).' : 'Armor absorbed all damage. Armor takes no damage (0 SP ablation).')}
+                      : (lang === 'ru' ? 'Броня полностью поглотила урон. Броня не повреждена (износ 0 ОС).' : 'Armor absorbed all damage. Armor takes no damage (0 SP ablation).')}
                   </div>
                 )}
               </div>
@@ -414,7 +414,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               <div className="pt-2.5 border-t border-[var(--ui-line)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-xs text-[var(--ui-muted)] block">
-                    {lang === 'ru' ? 'Итоговый урон по HP' : 'Final HP damage'}
+                    {lang === 'ru' ? 'Итоговый урон по ПЗ' : 'Final HP damage'}
                   </span>
                   <div className="flex items-baseline gap-2">
                     <span className="font-orbitron font-bold text-2xl text-[var(--ui-danger)]">

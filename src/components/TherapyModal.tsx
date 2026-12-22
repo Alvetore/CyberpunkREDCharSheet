@@ -157,7 +157,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
       onAddRollResult({
         id: 'therapy-' + Date.now(),
         title: lang === 'ru' 
-          ? `Терапия: ${therapyNameRu} (+${actualRecovered} HL)` 
+          ? `Терапия: ${therapyNameRu} (+${actualRecovered} ЧЕЛ)` 
           : `Therapy: ${therapyNameEn} (+${actualRecovered} HL)`,
         type: 'custom',
         total: sum,
@@ -252,7 +252,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
           {hasEncourager && (
             <div className="ui-alert money text-xs leading-relaxed">
               {lang === 'ru'
-                ? 'На Агенте установлено приложение «Вдохновитель» (DLC «Все об агентах»): при использовании ≥1 часа за неделю до терапии бросьте 1d10 — чёт завершает терапию на 1 день раньше, нечёт добавляет +1 день.'
+                ? 'На Агенте установлено приложение «Вдохновитель» (DLC «Все об агентах»): при использовании ≥1 часа за неделю до терапии бросьте 1к10 — чёт завершает терапию на 1 день раньше, нечёт добавляет +1 день.'
                 : 'Agent app "Encourager" active (All About Agents DLC): if used ≥1 hour in the week before therapy, roll 1d10 — even finishes 1 day early, odd adds +1 day.'}
             </div>
           )}
@@ -304,7 +304,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
             </div>
             <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
               {lang === 'ru'
-                ? 'Каждый курс длится неделю; в конце недели Медтех проходит проверку Медицинских технологий: 1d10 + ТЕХ + навык. Стандартная терапия — СЛ15, экстремальная — СЛ17. При провале неделя и материалы потеряны, человечность не восстанавливается. Медтех не может лечить самого себя.'
+                ? 'Каждый курс длится неделю; в конце недели Медтех проходит проверку Медицинских технологий: 1к10 + ТЕХ + навык. Стандартная терапия — СЛ15, экстремальная — СЛ17. При провале неделя и материалы потеряны, человечность не восстанавливается. Медтех не может лечить самого себя.'
                 : 'Each course lasts one week; at the end, a Medtech makes a Medical Tech check: 1d10 + TECH + skill. Standard therapy is DV15, extreme is DV17. On a failure the week and materials are lost and Humanity is not restored. A Medtech cannot treat themselves.'}
             </p>
             {character.role === 'Medtech' && (
@@ -332,7 +332,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
                 disabled={!Number.isFinite(Number.parseInt(medtechBase, 10))}
                 className="ui-btn info min-h-[38px] text-xs"
               >
-                {lang === 'ru' ? 'Бросить 1d10' : 'Roll 1d10'}
+                {lang === 'ru' ? 'Бросить 1к10' : 'Roll 1d10'}
               </button>
               <label className="ui-field">
                 <span>{lang === 'ru' ? 'Итог проверки' : 'Check total'}</span>
@@ -400,7 +400,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
                 </div>
                 <p className="text-xs text-[var(--ui-muted)] mb-2 leading-relaxed">
                   {lang === 'ru'
-                    ? '1 неделя сеансов психотерапии и лёгкого нейроперепрограммирования. Восстанавливает 2d6 человечности.'
+                    ? '1 неделя сеансов психотерапии и лёгкого нейроперепрограммирования. Восстанавливает 2к6 человечности.'
                     : '1 week of intensive therapy and mild brain reprogramming. Restores 2d6 Humanity.'}
                 </p>
                 <div className="text-[11px] text-[var(--ui-muted)] font-mono">
@@ -409,12 +409,12 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => executeTherapy(2, 500, 'Стандартная (2d6)', 'Standard (2d6)', 15)}
+                onClick={() => executeTherapy(2, 500, 'Стандартная (2к6)', 'Standard (2d6)', 15)}
                 disabled={!stats.canRestore || !standardReady}
                 className="ui-btn info w-full min-h-[38px] text-xs"
               >
                 <Dices size={14} />
-                <span>{lang === 'ru' ? 'Пройти курс (2d6)' : 'Undergo (2d6)'}</span>
+                <span>{lang === 'ru' ? 'Пройти курс (2к6)' : 'Undergo (2d6)'}</span>
               </button>
             </div>
 
@@ -429,7 +429,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
                 </div>
                 <p className="text-xs text-[var(--ui-muted)] mb-2 leading-relaxed">
                   {lang === 'ru'
-                    ? '1 неделя глубокого нейроперепрограммирования и терапевтического брейнданса. Восстанавливает 4d6 человечности.'
+                    ? '1 неделя глубокого нейроперепрограммирования и терапевтического брейнданса. Восстанавливает 4к6 человечности.'
                     : '1 week of deep neural reprogramming and therapeutic braindance. Restores 4d6 Humanity.'}
                 </p>
                 <div className="text-[11px] text-[var(--ui-muted)] font-mono">
@@ -438,12 +438,12 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => executeTherapy(4, 1000, 'Экстремальная (4d6)', 'Extreme (4d6)', 17)}
+                onClick={() => executeTherapy(4, 1000, 'Экстремальная (4к6)', 'Extreme (4d6)', 17)}
                 disabled={!stats.canRestore || !extremeReady}
                 className="ui-btn success w-full min-h-[38px] text-xs"
               >
                 <Dices size={14} />
-                <span>{lang === 'ru' ? 'Пройти курс (4d6)' : 'Undergo (4d6)'}</span>
+                <span>{lang === 'ru' ? 'Пройти курс (4к6)' : 'Undergo (4d6)'}</span>
               </button>
             </div>
           </div>

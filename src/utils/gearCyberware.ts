@@ -2,15 +2,15 @@ import type { Character, CyberwareSlotType, GearItem } from '../types/character'
 
 // Core pp.342/360 and the matching Data Pool equipment descriptions.
 const DEVICES = [
-  { id:'cat-gear-95', name:'Умные очки', sites:['eyes'], pools:[{type:'eye',capacity:2}], paired:true },
-  { id:'cat-gear-96', name:'Умные уши', sites:['ears'], pools:[{type:'audio',capacity:2}] },
-  { id:'cat-gear-9', name:'Боевая перчатка', sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:3}] },
-  { id:'cat-gear-83', name:'Смарт-Перчатка Xtra-DEX от Dynalar', sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:2},{type:'finger',capacity:5}], needsPlugs:true },
-  { id:'cat-gear-84', name:'Смарт-Перчатка CyberDude', sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:2}], fingerless:true },
+  { id:'cat-gear-95', name:'Смарт-очки', legacy:['Умные очки'], sites:['eyes'], pools:[{type:'eye',capacity:2}], paired:true },
+  { id:'cat-gear-96', name:'Умные уши', legacy:[], sites:['ears'], pools:[{type:'audio',capacity:2}] },
+  { id:'cat-gear-9', name:'Боевая перчатка', legacy:[], sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:3}] },
+  { id:'cat-gear-83', name:'Умная перчатка Dynalar Xtra-Dex', legacy:['Смарт-Перчатка Xtra-DEX от Dynalar'], sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:2},{type:'finger',capacity:5}], needsPlugs:true },
+  { id:'cat-gear-84', name:'Умная перчатка CyberDude', legacy:['Смарт-Перчатка CyberDude'], sites:['left-arm','right-arm'], pools:[{type:'arm',capacity:2}], fingerless:true },
 ] as const;
 
 export function gearCyberwareDevice(item: GearItem) {
-  return DEVICES.find(device => device.id === item.catalogId || (!item.catalogId && device.name === item.name));
+  return DEVICES.find(device => device.id === item.catalogId || (!item.catalogId && (device.name === item.name || (device.legacy as readonly string[]).includes(item.name))));
 }
 
 export function gearCyberwareHosts(character: Character) {

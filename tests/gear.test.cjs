@@ -36,10 +36,10 @@ test('gear navigation and search keep all offers reachable and pass the original
   const view=mount(CatalogBrowser,props);
   assert.equal(cards(view.render()).length,DATAPOOL_GEAR.length+DATAPOOL_WEAPONS.length+DATAPOOL_ARMORS.length+DATAPOOL_CYBERWARE.length);
   button(view.render(),'Medical equipment').props.onClick();assert.equal(cards(view.render()).length,5);
-  nodes(view.render(),n=>n.type==='input')[0].props.onChange({target:{value:'  Фонарик  '}});assert.equal(cards(view.render()).length,0);
+  nodes(view.render(),n=>n.type==='input')[0].props.onChange({target:{value:'  Фонарь  '}});assert.equal(cards(view.render()).length,0);
   button(view.render(),'All sections').props.onClick();
-  const flashlight=cards(view.render()).find(card=>card.props['aria-label']==='Select: Фонарик');assert.ok(flashlight);
-  flashlight.props.onClick();assert.equal(selected,find('Фонарик'));assert.equal(equipment,undefined);
+  const flashlight=cards(view.render()).find(card=>card.props['aria-label']==='Select: Фонарь');assert.ok(flashlight);
+  flashlight.props.onClick();assert.equal(selected,find('Фонарь'));assert.equal(equipment,undefined);
   nodes(view.render(),n=>n.type==='input')[0].props.onChange({target:{value:''}});
   for(const [section,kind,items] of [
     ['Weapons','weapon',DATAPOOL_WEAPONS.filter(item=>item.category!=='Thrown Grenade')],
@@ -56,7 +56,7 @@ test('gear navigation and search keep all offers reachable and pass the original
 });
 
 test('purchasing a quantity charges once, stacks identical offers and preserves edited and legacy rows',()=>{
-  let c=fresh();const item=find('Фонарик');
+  let c=fresh();const item=find('Фонарь');
   const legacy={id:'old',name:item.name,category:'Gear',quantity:2,costEb:9,notes:'custom note',unknown:{zero:0,enabled:false}};
   c.gear=[legacy];const before=JSON.stringify(c);
   let next=addGearToInventory(c,item,3,true).character;assert.equal(next.cashEb,940);assert.equal(next.gear[1].quantity,3);assert.equal(next.gear[1].sourceUrl,item.sourceUrl);assert.equal(JSON.stringify(c),before);assert.deepEqual(next.gear[0],legacy);
@@ -65,7 +65,7 @@ test('purchasing a quantity charges once, stacks identical offers and preserves 
 });
 
 test('invalid quantities, invalid prices and insufficient cash leave the inventory unchanged',()=>{
-  const c=fresh(),snapshot=JSON.stringify(c),item=find('Фонарик');
+  const c=fresh(),snapshot=JSON.stringify(c),item=find('Фонарь');
   for(const quantity of [0,-1,1.5,1000,NaN]) assert.equal(addGearToInventory(c,item,quantity,true).error,'quantity');
   for(const costEb of [-1,Infinity,NaN]) assert.equal(addGearToInventory(c,{...item,costEb},1,true).error,'price');
   assert.equal(addGearToInventory({...c,cashEb:10},item,1,true).error,'funds');assert.equal(JSON.stringify(c),snapshot);
@@ -82,22 +82,22 @@ test('free apps and subscriptions keep zero price and monthly billing through sa
 test('actual gear modal adds different selections cumulatively without reopening and retains receipts on failure',()=>{
   let updated,updates=0;const view=mount(GearSection,{character:fresh(),lang:'en',onUpdateCharacter:c=>{updated=c;updates++;}});
   button(view.render(),'Add Gear Item').props.onClick();
-  const browser=nodes(view.render(),n=>n.type===GearCatalogBrowser)[0];browser.props.onSelect(find('Фонарик'));
+  const browser=nodes(view.render(),n=>n.type===GearCatalogBrowser)[0];browser.props.onSelect(find('Фонарь'));
   nodes(view.render(),n=>n.props['aria-label']==='Item quantity')[0].props.onChange({target:{value:'3'}});
   button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,940);assert.equal(updated.gear[0].quantity,3);
   view.props.character=updated;
   assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
-  assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,find('Фонарик').id);
-  assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Фонарик\s+×3.*Total this session\s*:\s*3\b/);
+  assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,find('Фонарь').id);
+  assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Фонарь\s+×3.*Total this session\s*:\s*3\b/);
 
-  const second=find('Сумка Медтеха');nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.onSelect(second);
+  const second=find('Сумка медтеха');nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.onSelect(second);
   nodes(view.render(),n=>n.props['aria-label']==='Item quantity')[0].props.onChange({target:{value:'1'}});
   button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,840);assert.equal(updated.gear.length,2);
   assert.equal(updated.gear[0].quantity,3);assert.equal(updated.gear[1].catalogId,second.id);assert.equal(updated.gear[1].quantity,1);
   view.props.character=updated;
   assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
   assert.equal(nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.selectedId,second.id);
-  assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Сумка Медтеха.*Total this session\s*:\s*4\b/);
+  assert.match(label(nodes(view.render(),n=>n.props.role==='status')[0]),/Сумка медтеха.*Total this session\s*:\s*4\b/);
 
   button(view.render(),'Add owned gear').props.onClick();assert.equal(updated.cashEb,840);assert.equal(updated.gear[1].quantity,2);
   view.props.character=updated;const snapshot=JSON.stringify(updated);
@@ -111,7 +111,7 @@ test('actual gear modal adds different selections cumulatively without reopening
 
 test('gear modal refuses overspending and keeps entered choice open for correction',()=>{
   let updated;const view=mount(GearSection,{character:{...fresh(),cashEb:0},lang:'en',onUpdateCharacter:c=>updated=c});
-  button(view.render(),'Add Gear Item').props.onClick();nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.onSelect(find('Фонарик'));
+  button(view.render(),'Add Gear Item').props.onClick();nodes(view.render(),n=>n.type===GearCatalogBrowser)[0].props.onSelect(find('Фонарь'));
   button(view.render(),'Buy').props.onClick();assert.equal(updated,undefined);assert.ok(label(view.render()).includes('Not enough Eurodollars!'));assert.equal(nodes(view.render(),n=>n.type===Modal).length,1);
 });
 
@@ -132,8 +132,8 @@ test('housing catalog includes Beaverville, DLC rent reduction, owned, vehicle a
   const ownedMansion=findHousingOption('beaverville_mcmansion_owned');
   assert.equal(house.buyEb,200000);assert.equal(house.rentEb,0);assert.match(house.nameRu,/Корпоративный дом в Бивервилле/);
   assert.equal(mansion.buyEb,500000);assert.equal(mansion.rentEb,0);assert.match(mansion.nameRu,/Корпоративный особняк в Бивервилле/);
-  assert.equal(cubeReduced.rentEb,100);assert.match(cubeReduced.nameRu,/Кубический отель — снижение аренды/);
-  assert.equal(vehicleLiving.rentEb,0);assert.match(vehicleLiving.nameRu,/Место для жилья/);
+  assert.equal(cubeReduced.rentEb,100);assert.match(cubeReduced.nameRu,/Куб-отель — снижение аренды/);
+  assert.equal(vehicleLiving.rentEb,0);assert.match(vehicleLiving.nameRu,/жилым отсеком/);
   assert.equal(ownedMansion.rentEb,0);assert.equal(ownedMansion.buyEb,500000);
   assert.equal(findHousingOption('Куб-отель (500 eb/мес)').id,'cube');
   assert.equal(findHousingOption('Двуспальная квартира (2 500 eb/мес)').id,'two_bed');

@@ -206,7 +206,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-334881085002b1cd",
-    "name": "Граната Арахнид",
+    "name": "Граната арахнид",
     "category": "Thrown Grenade",
     "damage": "",
     "standardRof": 1,
@@ -226,7 +226,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-55697e5ce5b68ab7",
-    "name": "КТех Охранная граната",
+    "name": "Охранная граната KTech",
     "category": "Thrown Grenade",
     "damage": "5d6",
     "standardRof": 1,
@@ -246,7 +246,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-df293ff056b0523a",
-    "name": "Граната с CO2",
+    "name": "Граната с CO₂",
     "category": "Thrown Grenade",
     "damage": "",
     "standardRof": 1,
@@ -266,7 +266,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-07e6f75c55ae6703",
-    "name": "Молотов",
+    "name": "Коктейль Молотова",
     "category": "Thrown Grenade",
     "damage": "5d6",
     "standardRof": 1,
@@ -286,7 +286,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-4e1589f003db6b70",
-    "name": "Граната Торнадо Сюрикенов",
+    "name": "Граната с сюрикенами",
     "category": "Thrown Grenade",
     "damage": "6d6",
     "standardRof": 1,
@@ -326,7 +326,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-3c76fefeec16c296",
-    "name": "Хроматическая Рейв-Граната Hello Cutie",
+    "name": "Хроматическая рейв-граната Hello Cutie",
     "category": "Thrown Grenade",
     "damage": "",
     "standardRof": 1,
@@ -346,7 +346,7 @@ export const GRENADE_CATALOG: CatalogWeaponItem[] = [
   },
   {
     "id": "grenade-ad9310c566ea9e7b",
-    "name": "Улучшенная умная граната (2070-е)",
+    "name": "Улучшенная умная граната",
     "category": "Thrown Grenade",
     "damage": "",
     "standardRof": 1,

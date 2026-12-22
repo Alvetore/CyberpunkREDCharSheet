@@ -134,8 +134,14 @@ export function deckCapacity(character: Character): number {
   return character.cyberdeck.slotsMax ?? character.cyberdeck.programSlotsMax + character.cyberdeck.hardwareSlotsMax;
 }
 export function netActionBase(character: Character, action: string, bonus = 0): number {
-  const program = /pathfinder|следопыт/i.test(action) ? 'SeeYa' : /cloak|плащ/i.test(action) ? 'Eraser' : /backdoor|взлом/i.test(action) ? 'Worm' : '';
-  const booster = character.programs.some(item => item.name === program && item.isInstalled && item.isActive && item.rezCurrent > 0) ? 2 : 0;
+  const programMatch = /pathfinder|следопыт/i.test(action)
+    ? /^(SeeYa|Увидимся)$/i
+    : /cloak|плащ/i.test(action)
+      ? /^(Eraser|Ластик)$/i
+      : /backdoor|бэкдор|взлом/i.test(action)
+        ? /^(Worm|Червь)$/i
+        : null;
+  const booster = programMatch && character.programs.some(item => programMatch.test(item.name) && item.isInstalled && item.isActive && item.rezCurrent > 0) ? 2 : 0;
   return interfaceRank(character) + bonus + booster + woundPenalty(character) + injuryActionPenalty(character);
 }
 

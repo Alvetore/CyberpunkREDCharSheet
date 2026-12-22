@@ -52,7 +52,7 @@ test('agent apps catalog aligns 1-to-1 with GEAR_CATALOG software section and us
   assert.ok(AGENT_APPS_CATALOG.some((a) => a.nameRu === 'Охранный Бокс' && a.externalOnly === true));
   assert.ok(AGENT_APPS_CATALOG.some((a) => a.nameRu === 'Сканер отпечатков ладони'));
   assert.ok(AGENT_APPS_CATALOG.some((a) => a.nameRu === 'Ретинальный сканер'));
-  assert.ok(AGENT_APPS_CATALOG.some((a) => a.nameRu === 'Сияющий Палец' && a.billingPeriod === 'monthly'));
+  assert.ok(AGENT_APPS_CATALOG.some((a) => a.nameRu === 'Сияющий палец' && a.billingPeriod === 'monthly'));
   assert.deepEqual(AGENT_HACKING_DVS, {
     Poor: { remote: 17, physical: 15 },
     Standard: { remote: 21, physical: 17 },
@@ -116,7 +116,7 @@ test('active apps compute MoarSAAI bonus, GuardBox internal warning, and monthly
   const moar = AGENT_APPS_CATALOG.find((a) => a.nameRu === 'Больше САИИ');
   const guard = AGENT_APPS_CATALOG.find((a) => a.nameRu === 'Охранный Бокс');
   const enc = AGENT_APPS_CATALOG.find((a) => a.nameRu === 'Вдохновитель');
-  const sf = AGENT_APPS_CATALOG.find((a) => a.nameRu === 'Сияющий Палец');
+  const sf = AGENT_APPS_CATALOG.find((a) => a.nameRu === 'Сияющий палец');
 
   c = addAgentApp(c, { catalogId: moar.id, name: moar.nameRu, costEb: moar.costEb, notes: moar.descriptionRu }, true).character;
   c = addAgentApp(c, { catalogId: guard.id, name: guard.nameRu, costEb: guard.costEb, notes: guard.descriptionRu }, true).character;
@@ -203,8 +203,8 @@ test('HusTool and Encourager DLC rolls follow Interface Kr45n1y v2.0 rules', () 
 test('GearSection separates Agent apps from physical inventory and supports buying, rolling, and printing', () => {
   let c = fresh();
   c = addGearToInventory(c, findGear('Агент (обычного качества)'), 1, false).character;
-  // Buying via regular DataPool gearCatalog (e.g. old name "Сканер отпечатков рук") maps to book title "Сканер отпечатков ладони"
-  c = addGearToInventory(c, findGear('Сканер отпечатков рук'), 1, false).character;
+  // Buying via regular DataPool gearCatalog maps to canonical book title "Сканер отпечатков ладони"
+  c = addGearToInventory(c, findGear('Сканер отпечатков ладони'), 1, false).character;
   assert.equal(displayAgentAppName(c.gear.find(isAgentApp), 'ru'), 'Сканер отпечатков ладони');
 
   const rolls = [];
@@ -253,7 +253,7 @@ test('GearSection separates Agent apps from physical inventory and supports buyi
   button(view.render(), 'Закрыть').props.onClick();
 
   randomSequence([0.55], () => {
-    button(view.render(), 'ЗАПЛАТИ МНЕ (1d10)').props.onClick();
+    button(view.render(), 'ЗАПЛАТИ МНЕ (1к10)').props.onClick();
   });
   assert.equal(rolls.length, 1);
   button(view.render(), '+10 eb в наличные').props.onClick();

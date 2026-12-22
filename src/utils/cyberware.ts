@@ -28,18 +28,18 @@ export function cyberwareSlotLabel(type: CyberwareSlotType, lang: 'ru' | 'en'): 
 
 const legacyAliases: [RegExp, string][] = [
   [/neural link|нейролинк/i, 'Нейролинк'],
-  [/interface plugs|разъемы интерфейса|разъёмы интерфейса/i, 'Личный порт'],
+  [/interface plugs|разъемы интерфейса|разъёмы интерфейса|личный порт|интерфейсные разъёмы/i, 'Интерфейсные разъёмы'],
   [/^cybereye|киберглаз/i, 'Киберглаз'],
-  [/cyberaudio suite|кибераудио/i, 'Комплекс Кибераудио'],
+  [/cyberaudio suite|комплекс кибераудио|набор кибераудио|кибераудио/i, 'Набор кибераудио'],
   [/^cyberarm|^киберрука/i, 'Киберрука'],
   [/^cyberleg|^кибернога/i, 'Кибернога'],
-  [/targeting scope|прицельная сетка/i, 'Тактический прицел'],
+  [/targeting scope|прицельная сетка|тактический прицел|прицельный модуль/i, 'Прицельный модуль'],
   [/sandevistan|сандевистан/i, 'Сандевистан'],
   [/kerenzikov|керензиков/i, 'Керензиков'],
   [/subdermal armor|подкожная броня/i, 'Подкожная броня'],
-  [/skinweave|тканекожа/i, 'Тканекожа'],
+  [/skinweave|тканекожа|плет[её]ная кожа/i, 'Плетёная кожа'],
   [/grafted muscle|bone lace|мышечно.костный каркас/i, 'Искусственные мышцы и усиленные кости'],
-  [/shift tacts/i, 'Изменчивые такты'],
+  [/shift tacts|изменчивые такты|изменчивые линзы/i, 'Изменчивые линзы'],
 ];
 
 export function cyberwareDefinition(item: CyberwareItem): CyberwareItem {
@@ -155,7 +155,7 @@ export function cyberwareHumanityCap(character: Character): number {
 
 export function initializeCyberware<T extends CyberwareItem>(item: T): T {
   const name = item.name;
-  const sp = /heavy subdermal|тяжелая подкожная|тяжёлая подкожная/i.test(name) ? 13 : /subdermal armor|подкожная броня/i.test(name) ? 11 : /skinweave|тканекожа/i.test(name) ? 7 : 0;
+  const sp = /heavy subdermal|тяжелая подкожная|тяжёлая подкожная/i.test(name) ? 13 : /subdermal armor|подкожная броня/i.test(name) ? 11 : /skinweave|тканекожа|плет[её]ная кожа/i.test(name) ? 7 : 0;
   return sp && !item.armorSpCurrent ? { ...item, armorSpCurrent: { head: sp, body: sp } } : item;
 }
 
@@ -205,7 +205,7 @@ export function cyberwareInstallError(character: Character, item: CyberwareItem,
   if (rule.requires?.some(id => !installed.some(entry => providesPrerequisite(entry,id)))) return failure('Сначала установите необходимые импланты из описания.', 'Install the prerequisite implants first.', lang);
   if (rule.requiresSameHost?.some(id => !installed.some(entry => providesPrerequisite(entry,id) && entry.installedIn?.[0] === targets[0]))) return failure('Необходимая опция должна быть в том же основании.', 'The prerequisite option must occupy the same foundation.', lang);
   if (definition.kind === 'upgrade' && same.some(entry => entry.installedIn?.[0] === targets[0])) return failure('Это улучшение уже установлено на выбранном оружии.', 'This upgrade is already installed on the selected weapon.', lang);
-  if (rule.bodyRequirement && cyberwareBody(character) < rule.bodyRequirement) return failure(`Требуется BODY ${rule.bodyRequirement}+.`, `Requires BODY ${rule.bodyRequirement}+.`, lang);
+  if (rule.bodyRequirement && cyberwareBody(character) < rule.bodyRequirement) return failure(`Требуется ТЕЛО ${rule.bodyRequirement}+.`, `Requires BODY ${rule.bodyRequirement}+.`, lang);
   if (rule.muscleGrafts && installed.filter(entry => /grafted muscle|bone lace|искусственные мышцы|мышечно.кост/i.test(entry.name)).length < rule.muscleGrafts) return failure('Не хватает установленных мышечно-костных усилений.', 'Not enough muscle/bone grafts installed.', lang);
   return null;
 }

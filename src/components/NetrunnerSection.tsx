@@ -46,14 +46,20 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
 
   const [showAddProgram, setShowAddProgram] = useState(false);
   const catalog = useCatalogNotice(lang);
+  const PROGRAM_CATEGORY_RU: Record<ProgramCategory, string> = {
+    Booster: 'Усиливающие',
+    Defender: 'Защитные',
+    Attacker: 'Атакующие',
+    'Black ICE': 'Чёрный лёд',
+  };
   const [newProg, setNewProg] = useState<Partial<ProgramItem>>({
-    name: 'Sword',
+    name: lang === 'ru' ? 'Меч' : 'Sword',
     category: 'Attacker',
     atkBonus: 1,
     defBonus: 0,
     rezMax: 0,
     rezCurrent: 0,
-    effect: '3d6 vs Black ICE; 2d6 vs other programs. Derezzes after use.',
+    effect: lang === 'ru' ? '3к6 REZ против чёрного льда, 2к6 REZ против обычных программ. Деактивируется после атаки.' : '3d6 vs Black ICE; 2d6 vs other programs. Derezzes after use.',
     isInstalled: true
   });
 
@@ -217,22 +223,22 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
           <h3 className="text-base font-bold flex items-center gap-2 text-[var(--ui-text)]">
             <Terminal size={16} className="text-[var(--ui-info)]" />
             <span>{lang === 'ru' ? 'Сетевые действия' : 'NET Actions'}</span>
-            <span className="ui-badge info">1d10 + {interfaceRank}</span>
+            <span className="ui-badge info">{lang === 'ru' ? '1к10' : '1d10'} + {interfaceRank}</span>
           </h3>
         </div>
 
         <div className="net-grid">
           {([
-            { icon: Eye, title: lang === 'ru' ? 'Сканер' : 'Scanner', badge: lang === 'ru' ? 'СЛ 8' : 'DV 8', desc: lang === 'ru' ? 'Поиск систем и точек доступа' : 'Find nodes and access points', action: () => onRollInterfaceAction(lang === 'ru' ? 'Сканер (Scanner) — СЛ 8' : 'Scanner Action', 8), tone: 'info' },
-            { icon: Lock, title: lang === 'ru' ? 'Бэкдор' : 'Backdoor', badge: lang === 'ru' ? 'СЛ пароля' : 'Pass DV', desc: lang === 'ru' ? 'Взлом пароля / шлюза' : 'Break through locked gate', action: () => onRollInterfaceAction(lang === 'ru' ? 'Бэкдор (Backdoor)' : 'Backdoor Action'), tone: '' },
-            { icon: Compass, title: lang === 'ru' ? 'Следопыт' : 'Pathfinder', badge: lang === 'ru' ? 'СЛ архит.' : 'Floor DV', desc: lang === 'ru' ? 'Карта архитектуры и Чёрного льда' : 'Map architecture and Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Следопыт (Pathfinder)' : 'Pathfinder Action'), tone: '' },
-            { icon: Sliders, title: lang === 'ru' ? 'Контроль' : 'Control', badge: lang === 'ru' ? 'СЛ узла' : 'Node DV', desc: lang === 'ru' ? 'Управление турелями, камерами' : 'Control turrets, cameras, doors', action: () => onRollInterfaceAction(lang === 'ru' ? 'Контроль (Control)' : 'Control Action'), tone: '' },
-            { icon: Eye, title: lang === 'ru' ? 'Идентификация' : 'Eye-Dee', badge: lang === 'ru' ? 'СЛ файла' : 'File DV', desc: lang === 'ru' ? 'Анализ данных и их ценности' : 'Inspect files and contents', action: () => onRollInterfaceAction(lang === 'ru' ? 'Идентификация (Eye-Dee)' : 'Eye-Dee Action'), tone: '' },
-            { icon: Flame, title: lang === 'ru' ? 'Вирус' : 'Virus', badge: lang === 'ru' ? 'СЛ задачи' : 'Virus DV', desc: lang === 'ru' ? 'Внедрение вируса в ядро' : 'Create persistent effect', action: () => onRollInterfaceAction(lang === 'ru' ? 'Вирус (Virus)' : 'Virus Action'), tone: '' },
-            { icon: LogOut, title: lang === 'ru' ? 'Подкат' : 'Slide', badge: 'vs ICE', desc: lang === 'ru' ? 'Уход от чёрного льда' : 'Flee pursuing Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Подкат (Slide)' : 'Slide Action'), tone: '' },
-            { icon: ShieldCheck, title: lang === 'ru' ? 'Плащ' : 'Cloak', badge: lang === 'ru' ? 'Скрытн.' : 'Stealth', desc: lang === 'ru' ? 'Заметание следов в сети' : 'Hide tracks before logging off', action: () => onRollInterfaceAction(lang === 'ru' ? 'Плащ (Cloak)' : 'Cloak Action'), tone: '' },
-            { icon: Zap, title: lang === 'ru' ? 'Разряд' : 'Zap', badge: '1d6 REZ', desc: lang === 'ru' ? 'Базовая атака по программам' : 'Basic attack on programs / netrunners', action: () => onRollInterfaceAction(lang === 'ru' ? 'Разряд (Zap)' : 'Zap Action'), tone: 'money' },
-            { icon: LogOut, title: lang === 'ru' ? 'Отключение' : 'Jack Out', badge: 'SAFE', desc: lang === 'ru' ? 'Безопасный разрыв соединения' : 'Safe disconnection from Net', action: () => onRollInterfaceAction(lang === 'ru' ? 'Отключение (Jack Out)' : 'Jack Out Action'), tone: 'danger' },
+            { icon: Eye, title: lang === 'ru' ? 'Сканер' : 'Scanner', badge: lang === 'ru' ? 'СЛ 8' : 'DV 8', desc: lang === 'ru' ? 'Поиск систем и точек доступа' : 'Find nodes and access points', action: () => onRollInterfaceAction(lang === 'ru' ? 'Сканер — СЛ 8' : 'Scanner Action', 8), tone: 'info' },
+            { icon: Lock, title: lang === 'ru' ? 'Бэкдор' : 'Backdoor', badge: lang === 'ru' ? 'СЛ пароля' : 'Pass DV', desc: lang === 'ru' ? 'Взлом пароля / шлюза' : 'Break through locked gate', action: () => onRollInterfaceAction(lang === 'ru' ? 'Бэкдор' : 'Backdoor Action'), tone: '' },
+            { icon: Compass, title: lang === 'ru' ? 'Следопыт' : 'Pathfinder', badge: lang === 'ru' ? 'СЛ архит.' : 'Floor DV', desc: lang === 'ru' ? 'Карта архитектуры и чёрного льда' : 'Map architecture and Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Следопыт' : 'Pathfinder Action'), tone: '' },
+            { icon: Sliders, title: lang === 'ru' ? 'Контроль' : 'Control', badge: lang === 'ru' ? 'СЛ узла' : 'Node DV', desc: lang === 'ru' ? 'Управление турелями, камерами' : 'Control turrets, cameras, doors', action: () => onRollInterfaceAction(lang === 'ru' ? 'Контроль' : 'Control Action'), tone: '' },
+            { icon: Eye, title: lang === 'ru' ? 'Идентификация' : 'Eye-Dee', badge: lang === 'ru' ? 'СЛ файла' : 'File DV', desc: lang === 'ru' ? 'Анализ данных и их ценности' : 'Inspect files and contents', action: () => onRollInterfaceAction(lang === 'ru' ? 'Идентификация' : 'Eye-Dee Action'), tone: '' },
+            { icon: Flame, title: lang === 'ru' ? 'Вирус' : 'Virus', badge: lang === 'ru' ? 'СЛ задачи' : 'Virus DV', desc: lang === 'ru' ? 'Внедрение вируса в ядро' : 'Create persistent effect', action: () => onRollInterfaceAction(lang === 'ru' ? 'Вирус' : 'Virus Action'), tone: '' },
+            { icon: LogOut, title: lang === 'ru' ? 'Подкат' : 'Slide', badge: lang === 'ru' ? 'от льда' : 'vs ICE', desc: lang === 'ru' ? 'Уход от чёрного льда' : 'Flee pursuing Black ICE', action: () => onRollInterfaceAction(lang === 'ru' ? 'Подкат' : 'Slide Action'), tone: '' },
+            { icon: ShieldCheck, title: lang === 'ru' ? 'Плащ' : 'Cloak', badge: lang === 'ru' ? 'Скрытн.' : 'Stealth', desc: lang === 'ru' ? 'Заметание следов в сети' : 'Hide tracks before logging off', action: () => onRollInterfaceAction(lang === 'ru' ? 'Плащ' : 'Cloak Action'), tone: '' },
+            { icon: Zap, title: lang === 'ru' ? 'Разряд' : 'Zap', badge: lang === 'ru' ? '1к6 REZ' : '1d6 REZ', desc: lang === 'ru' ? 'Базовая атака по программам' : 'Basic attack on programs / netrunners', action: () => onRollInterfaceAction(lang === 'ru' ? 'Разряд' : 'Zap Action'), tone: 'money' },
+            { icon: LogOut, title: lang === 'ru' ? 'Отключение' : 'Jack Out', badge: lang === 'ru' ? 'БЕЗОП.' : 'SAFE', desc: lang === 'ru' ? 'Безопасный разрыв соединения' : 'Safe disconnection from Net', action: () => onRollInterfaceAction(lang === 'ru' ? 'Отключение' : 'Jack Out Action'), tone: 'danger' },
           ] as const).map(item => {
             const Icon = item.icon;
             return (
@@ -300,7 +306,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-sm text-[var(--ui-text)]">{prog.name}</span>
-                        <span className={`ui-badge ${catClass}`}>{prog.category}</span>
+                        <span className={`ui-badge ${catClass}`}>{lang === 'ru' ? PROGRAM_CATEGORY_RU[prog.category] : prog.category}</span>
                       </div>
                       <p className="text-xs text-[var(--ui-muted)] mt-1">{prog.effect}</p>
                     </div>
@@ -394,7 +400,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                       className="ui-btn primary min-h-[36px] text-xs"
                     >
                       <Flame size={13} />
-                      {lang === 'ru' ? 'Атака' : 'Attack'} (ATK +{prog.atkBonus}){prog.category === 'Attacker' ? ' · 1 NET' : ''}
+                      {lang === 'ru' ? 'Атака' : 'Attack'} ({lang === 'ru' ? 'АТК' : 'ATK'} +{prog.atkBonus}){prog.category === 'Attacker' ? (lang === 'ru' ? ' · 1 сет. действ.' : ' · 1 NET') : ''}
                     </button>
                   )}
                 </div>
@@ -426,7 +432,7 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                   <option value="">{lang === 'ru' ? 'Выберите программу...' : 'Select program...'}</option>
                   {PRESET_PROGRAMS.map((p) => (
                     <option key={p.name} value={p.name}>
-                      {p.name} ({p.category} — {p.effect})
+                      {p.name} ({lang === 'ru' ? PROGRAM_CATEGORY_RU[p.category] : p.category} — {p.effect})
                     </option>
                   ))}
                 </select>
@@ -441,10 +447,10 @@ export const NetrunnerSection: React.FC<NetrunnerSectionProps> = ({
                 <div className="ui-field">
                   <label htmlFor="net-category">{lang === 'ru' ? 'Класс' : 'Class'}</label>
                   <select id="net-category" value={newProg.category} onChange={(e) => setNewProg({ ...newProg, category: e.target.value as ProgramCategory })}>
-                    <option value="Booster">Booster</option>
-                    <option value="Defender">Defender</option>
-                    <option value="Attacker">Attacker</option>
-                    <option value="Black ICE">Black ICE</option>
+                    <option value="Booster">{lang === 'ru' ? 'Усиливающие' : 'Booster'}</option>
+                    <option value="Defender">{lang === 'ru' ? 'Защитные' : 'Defender'}</option>
+                    <option value="Attacker">{lang === 'ru' ? 'Атакующие' : 'Attacker'}</option>
+                    <option value="Black ICE">{lang === 'ru' ? 'Чёрный лёд' : 'Black ICE'}</option>
                   </select>
                 </div>
 

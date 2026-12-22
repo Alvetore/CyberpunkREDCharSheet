@@ -231,7 +231,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 </div>
 
                 <div className="ui-field">
-                  <label htmlFor="dice-dv">{lang === 'ru' ? 'Сложность (DV)' : 'Target DV'}</label>
+                  <label htmlFor="dice-dv">{lang === 'ru' ? 'Сложность (СЛ)' : 'Target DV'}</label>
                   <input
                     id="dice-dv"
                     type="number"
@@ -273,7 +273,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
               {/* Quick DV Presets */}
               <div className="flex items-center gap-1.5 flex-wrap text-xs">
                 <span className="font-medium text-[var(--ui-muted)]">
-                  {lang === 'ru' ? 'Пресеты DV:' : 'DV presets:'}
+                  {lang === 'ru' ? 'Пресеты СЛ:' : 'DV presets:'}
                 </span>
                 {[9, 13, 15, 17, 21, 24, 29].map((dv) => (
                   <button
@@ -296,7 +296,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   className="ui-btn primary min-h-[42px] whitespace-nowrap"
                 >
                   <Dices size={17} />
-                  <span>{lang === 'ru' ? 'Бросить 1d10' : 'ROLL 1D10'}</span>
+                  <span>{lang === 'ru' ? 'Бросить 1к10' : 'ROLL 1D10'}</span>
                 </button>
 
                 <button
@@ -305,7 +305,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   className="ui-btn danger min-h-[42px] text-xs whitespace-nowrap"
                 >
                   <ShieldAlert size={15} />
-                  <span>{lang === 'ru' ? 'Спасбросок' : t.rollDeathSave} (BODY {character.stats.BODY})</span>
+                  <span>{lang === 'ru' ? 'Спасбросок' : t.rollDeathSave} ({lang === 'ru' ? 'ТЕЛО' : 'BODY'} {character.stats.BODY})</span>
                 </button>
               </div>
             </div>
@@ -358,7 +358,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   {lang === 'ru' ? 'Правило Cyberpunk RED (критическая травма)' : 'Cyberpunk RED rule (critical injury)'}
                 </strong>
                 {lang === 'ru'
-                  ? 'Если при броске урона выпадают как минимум две шестёрки (6, 6), цель получает дополнительно +5 урона напрямую в HP и критическую травму.'
+                  ? 'Если при броске урона выпадают как минимум две шестёрки (6, 6), цель получает дополнительно +5 урона напрямую в ПЗ и критическую травму.'
                   : 'If at least two sixes (6, 6) are rolled for damage, the target takes +5 bonus damage directly to HP and suffers a Critical Injury.'}
               </div>
 
@@ -420,7 +420,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                         )}
                         {roll.isSuccess !== undefined && (
                           <span className={`ui-badge ${roll.isSuccess ? 'success' : 'danger'}`}>
-                            {roll.isSuccess ? (lang === 'ru' ? 'Успех' : 'Success') : (lang === 'ru' ? 'Провал' : 'Failure')} (DV {roll.targetDv})
+                            {roll.isSuccess ? (lang === 'ru' ? 'Успех' : 'Success') : (lang === 'ru' ? 'Провал' : 'Failure')} ({lang === 'ru' ? 'СЛ' : 'DV'} {roll.targetDv})
                           </span>
                         )}
                         <span className="text-[var(--ui-muted)] text-[11px] font-mono ml-auto">

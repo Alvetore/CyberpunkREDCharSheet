@@ -215,7 +215,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
   const handleRollBrawlingStrikeAttack = () => {
     onRollCustomCheck?.(
-      lang === 'ru' ? 'Рукопашная атака: Удар (Драка / Brawling) [Полная броня]' : 'Melee Attack: Brawling Strike [Full SP]',
+      lang === 'ru' ? 'Рукопашная атака: Удар (Драка) [Полная броня]' : 'Melee Attack: Brawling Strike [Full SP]',
       brawlingBase + soloPrecisionBonus(character), undefined, undefined, true
     );
   };
@@ -229,7 +229,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
   const handleRollGrab = () => {
     onRollCustomCheck?.(
-      lang === 'ru' ? 'Захват противника (Grab) [ЛВК + Драка vs Драка]' : 'Grapple Check (Grab) [DEX + Brawling vs Brawling]',
+      lang === 'ru' ? 'Захват [ЛВК + Драка против Драки]' : 'Grapple Check (Grab) [DEX + Brawling vs Brawling]',
       brawlingBase + soloPrecisionBonus(character), undefined, undefined, true
     );
   };
@@ -237,7 +237,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
   const handleRollChoke = () => {
     sfx.playCritSuccess();
     const title = lang === 'ru' 
-      ? `Удушение (Choke): -${character.stats.BODY} урона прямо в ПЗ [ПОЛНЫЙ ИГНОР ОС!]` 
+      ? `Удушение: −${character.stats.BODY} урона прямо в ПЗ [без учёта ОС]` 
       : `Choke: -${character.stats.BODY} damage directly to HP [IGNORES ALL SP!]`;
     onRollCustomDamage?.(title, String(body));
   };
@@ -245,7 +245,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
   const handleRollThrow = () => {
     // Core p.177-179: a thrown grappled target takes damage equal to the
     // attacker's BODY directly to HP, ignoring armor and SP ablation.
-    onRollCustomDamage?.(lang === 'ru' ? `Бросок: BODY (${body}) напрямую по HP, цель сбита с ног` : `Throw: BODY (${body}) directly to HP, target Prone`, String(body));
+    onRollCustomDamage?.(lang === 'ru' ? `Бросок: ТЕЛО (${body}) напрямую по ПЗ, цель сбита с ног` : `Throw: BODY (${body}) directly to HP, target Prone`, String(body));
     setIsGrapplingTarget(false);
   };
 
@@ -271,7 +271,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
     if (move.id === 'kip_up') {
       onRollCustomCheck?.(
-        lang === 'ru' ? 'Общий спецприём: Быстрый подъём (Kip Up) [СЛ13]' : 'Universal Move: Kip Up [DV 13]',
+        lang === 'ru' ? 'Общий приём: Восстановление [СЛ13]' : 'Universal Move: Kip Up [DV 13]',
         maBase,
         13
       );
@@ -279,7 +279,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
     }
 
     if (maLvl < 1) return;
-    if (['karate_bone_break', 'taekwondo_pressure_point'].includes(move.id) && effectiveStat(character, 'WILL') < 8) { setCombatAlert(lang === 'ru' ? 'Требуется WILL 8.' : 'Requires WILL 8.'); return; }
+    if (['karate_bone_break', 'taekwondo_pressure_point'].includes(move.id) && effectiveStat(character, 'WILL') < 8) { setCombatAlert(lang === 'ru' ? 'Требуется ВОЛЯ 8.' : 'Requires WILL 8.'); return; }
     if (move.id === 'judo_counter_throw') {
       const check = onRollCustomCheck?.(`${styleData.nameEn}: ${move.nameEn}`, maBase, 15);
       if (check?.isSuccess) onRollCustomDamage?.('Counter Throw · BODY directly to HP · Prone', String(body));
@@ -311,7 +311,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
     if (move.id === 'militech_knife_training') {
       onRollCustomDamage?.(
-        lang === 'ru' ? 'Militech: Усиленный удар боевым ножом (4d6)' : 'Militech: Enhanced Combat Knife (4d6)',
+        lang === 'ru' ? 'Боевая подготовка Militech: Обучение боевому ножу (4к6)' : 'Militech: Enhanced Combat Knife (4d6)',
         '4d6'
       );
       return;
@@ -319,7 +319,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
     if (move.id === 'wrestling_choke') {
       onRollCustomDamage?.(
-        lang === 'ru' ? `Реслинг: Мгновенное удушение (-${body} ПЗ прямо в здоровье [Игнор ОС!])` : `Wrestling: Instant Choke (-${body} direct HP [Ignores SP!])`,
+        lang === 'ru' ? `Реслинг: Удушающий захват (−${body} ПЗ напрямую, без учёта ОС)` : `Wrestling: Instant Choke (-${body} direct HP [Ignores SP!])`,
         String(body)
       );
       return;
@@ -327,7 +327,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
 
     if (move.id === 'yukon_crack_skulls') {
       onRollCustomDamage?.(
-        lang === 'ru' ? `Юкон: Стукни друг о друга (-${body} HP целям в захвате)` : `Yukon: Crack Skulls (-${body} direct HP)`,
+        lang === 'ru' ? `Многорукий ближний бой: Стукни друг о друга (−${body} ПЗ целям в захвате)` : `Yukon: Crack Skulls (-${body} direct HP)`,
         String(body)
       );
       return;
@@ -457,10 +457,10 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
         <div className="ui-section animate-fade-in">
           <div className="ui-heading">
             <h3 className="text-base font-bold text-[var(--ui-text)]">
-              {lang === 'ru' ? 'Таблица сложностей стрельбы (Range DV)' : 'Cyberpunk RED Range DV Table'}
+              {lang === 'ru' ? 'Таблица сложностей стрельбы (СЛ дистанций)' : 'Cyberpunk RED Range DV Table'}
             </h3>
             <span className="text-xs text-[var(--ui-muted)]">
-              {lang === 'ru' ? 'Нажмите DV для броска атаки' : 'Click DV to roll attack'}
+              {lang === 'ru' ? 'Нажмите СЛ для броска атаки' : 'Click DV to roll attack'}
             </span>
           </div>
 
@@ -493,7 +493,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                               setCombatAlert('');
                               onRollWeaponAttack(matchedWeapon, dv, CPR_RANGE_DISTANCES[idx], autofire);
                             }}
-                            title={lang === 'ru' ? `Бросить атаку против DV ${dv} на дистанции ${CPR_RANGE_DISTANCES[idx]}` : `Roll attack vs DV ${dv} at range ${CPR_RANGE_DISTANCES[idx]}`}
+                            title={lang === 'ru' ? `Бросить атаку против СЛ ${dv} на дистанции ${CPR_RANGE_DISTANCES[idx]}` : `Roll attack vs DV ${dv} at range ${CPR_RANGE_DISTANCES[idx]}`}
                             className="ui-btn subtle min-h-[32px] min-w-[34px] px-2 py-1 font-mono text-xs"
                           >
                             {dv}
@@ -622,12 +622,12 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                       {lang === 'ru' ? '2. Удушение (Choke)' : '2. Choke'}
                     </span>
                     <span className="ui-badge danger font-mono">
-                      {lang === 'ru' ? 'Игнор SP!' : 'Bypasses SP!'}
+                      {lang === 'ru' ? 'Игнор ОС!' : 'Bypasses SP!'}
                     </span>
                   </div>
                   <p className="text-xs text-[var(--ui-muted)] mt-1.5 leading-relaxed">
                     {lang === 'ru'
-                      ? `Требует активного захвата. Наносит ${character.stats.BODY} урона (значение ТЕЛО) напрямую в HP без учёта брони. 3 хода подряд = потеря сознания.`
+                      ? `Требует активного захвата. Наносит ${character.stats.BODY} урона (значение ТЕЛО) напрямую в ПЗ без учёта брони. 3 хода подряд = потеря сознания.`
                       : `Requires target grappled. Deals ${character.stats.BODY} damage directly to target HP bypassing all armor! 3 turns = unconscious.`}
                   </p>
                 </div>
@@ -638,7 +638,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                   className="ui-btn danger w-full min-h-[38px] text-xs"
                 >
                   <Flame size={14} />
-                  <span>{lang === 'ru' ? `Удушить (-${character.stats.BODY} HP)` : `Choke (-${character.stats.BODY} direct HP)`}</span>
+                  <span>{lang === 'ru' ? `Удушить (−${character.stats.BODY} ПЗ)` : `Choke (-${character.stats.BODY} direct HP)`}</span>
                 </button>
               </div>
 
@@ -654,7 +654,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                   </div>
                   <p className="text-xs text-[var(--ui-muted)] mt-1.5 leading-relaxed">
                     {lang === 'ru'
-                      ? `Швыряет захваченную цель на землю: цель сбита с ног (Prone) и получает ${body} урона (BODY) напрямую по HP. Захват прекращается.`
+                      ? `Швыряет захваченную цель на землю: цель падает и получает ${body} урона (ТЕЛО) напрямую по ПЗ. Захват прекращается.`
                       : `Throws grappled target to ground: target falls Prone and takes ${body} BODY damage directly to HP. Ends grapple.`}
                   </p>
                 </div>
@@ -704,7 +704,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                         onChange={event => onUpdateCharacter({ ...character, legacyMartialArtsStyle: character.legacyMartialArtsStyle || character.martialArtsStyle || 'Karate', martialArtsLevels: { ...character.martialArtsLevels, [currentMaStyle]: Math.max(0, Math.min(10, Number(event.target.value) || 0)) } })}
                         className="w-14 bg-[var(--ui-canvas)] border border-[var(--ui-line)] rounded px-2 py-0.5 text-center font-mono font-bold text-[var(--ui-text)]"
                       />
-                      <strong className="text-[var(--ui-text)]">DEX ({character.stats.DEX}) + БИ ({maLvl})</strong> = {lang === 'ru' ? 'База' : 'Base'} <strong className="text-[var(--ui-text)] font-mono">{maBase}</strong>
+                      <strong className="text-[var(--ui-text)]">{lang === 'ru' ? 'ЛВК' : 'DEX'} ({character.stats.DEX}) + {lang === 'ru' ? 'БИ' : 'MA'} ({maLvl})</strong> = {lang === 'ru' ? 'База' : 'Base'} <strong className="text-[var(--ui-text)] font-mono">{maBase}</strong>
                     </span>
                     <span>·</span>
                     <span className="text-[var(--ui-info)] font-medium">{t.halfSpNotice}</span>
@@ -893,7 +893,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                     className="ui-btn money w-full min-h-[38px] text-xs"
                   >
                     <RotateCcw size={14} />
-                    <span>{lang === 'ru' ? 'Быстрый подъём (СЛ 13)' : 'Roll Kip Up (DV 13)'}</span>
+                    <span>{lang === 'ru' ? 'Восстановление (СЛ 13)' : 'Roll Kip Up (DV 13)'}</span>
                   </button>
                 </div>
               </div>
@@ -941,13 +941,13 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
           {/* Table 1: BODY Damage Scale */}
           <div className="ui-section space-y-2">
             <h4 className="font-semibold text-sm text-[var(--ui-text)]">
-              {lang === 'ru' ? 'Шкала безоружного урона от Телосложения (BODY)' : 'Unarmed Strike Damage Scale by BODY Stat'}
+              {lang === 'ru' ? 'Шкала безоружного урона от Телосложения (ТЕЛО)' : 'Unarmed Strike Damage Scale by BODY Stat'}
             </h4>
             <div className="overflow-x-auto touch-pan-x">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[var(--ui-line)] text-[var(--ui-muted)] font-mono text-[11px]">
-                    <th className="py-1.5 px-2">{lang === 'ru' ? 'Показатель BODY' : 'BODY Stat'}</th>
+                    <th className="py-1.5 px-2">{lang === 'ru' ? 'Показатель ТЕЛО' : 'BODY Stat'}</th>
                     <th className="py-1.5 px-2">{lang === 'ru' ? 'Урон удара' : 'Damage'}</th>
                     <th className="py-1.5 px-2">{lang === 'ru' ? 'Описание силы' : 'Description'}</th>
                   </tr>
@@ -1131,7 +1131,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                             : (lang === 'ru' ? 'Патроны' : 'Ammo')}
                         </span>
                         <span className="font-orbitron font-bold text-base" style={{ color: isOutOfAmmo ? 'var(--ui-danger)' : 'var(--ui-text)' }}>
-                          {isMelee ? (halvesSP ? '50% SP' : (lang === 'ru' ? 'Полн. SP' : 'Full SP')) : `${weapon.currentAmmo} / ${weapon.magCapacity}`}
+                          {isMelee ? (halvesSP ? (lang === 'ru' ? '50% ОС' : '50% SP') : (lang === 'ru' ? 'Полн. ОС' : 'Full SP')) : `${weapon.currentAmmo} / ${weapon.magCapacity}`}
                         </span>
                       </div>
                     </div>
@@ -1139,7 +1139,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                     {isMelee && (
                       <div className="text-xs text-[var(--ui-money)] font-medium flex items-center gap-1.5">
                         <Swords size={13} />
-                        <span>{halvesSP ? (lang === 'ru' ? 'Игнорирует половину SP брони цели' : 'Halves target armor SP') : (lang === 'ru' ? 'Броня применяется полностью' : 'Full armor applies')}</span>
+                        <span>{halvesSP ? (lang === 'ru' ? 'Игнорирует половину ОС брони цели' : 'Halves target armor SP') : (lang === 'ru' ? 'Броня применяется полностью' : 'Full armor applies')}</span>
                       </div>
                     )}
 
@@ -1202,7 +1202,7 @@ export const WeaponsSection: React.FC<WeaponsSectionProps> = ({
                         className="ui-btn primary min-h-[40px] text-xs"
                       >
                         <Crosshair size={14} />
-                        {weapon.attackRequiresRoll === false ? (lang === 'ru' ? 'Эффект без броска' : 'Effect without attack roll') : isGrenade ? (lang === 'ru' ? 'Бросить (DEX)' : 'Throw (DEX)') : isMelee ? (lang === 'ru' ? 'Атака (DEX)' : 'Attack (DEX)') : t.rollAttack}
+                        {weapon.attackRequiresRoll === false ? (lang === 'ru' ? 'Эффект без броска' : 'Effect without attack roll') : isGrenade ? (lang === 'ru' ? 'Бросить (ЛВК)' : 'Throw (DEX)') : isMelee ? (lang === 'ru' ? 'Атака (DEX)' : 'Attack (DEX)') : t.rollAttack}
                       </button>
 
                       <button

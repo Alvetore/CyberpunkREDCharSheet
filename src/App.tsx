@@ -399,7 +399,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     autofire = autofire || weapon.skillId === 'autofire';
     if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { setAppAlert(`BODY ${weapon.bodyRequirement}+`); return; }
     if (autofire && (weapon.currentAmmo < 10 || targetDv === undefined)) {
-      setAppAlert(lang === 'ru' ? 'Автоогонь требует 10 патронов и DV дистанции.' : 'Autofire needs 10 rounds and a range DV.');
+      setAppAlert(lang === 'ru' ? 'Автоогонь требует 10 патронов и СЛ дистанции.' : 'Autofire needs 10 rounds and a range DV.');
       return;
     }
     const isMelee = weapon.skillId === 'melee_weapon' || weapon.skillId === 'brawling' || weapon.skillId === 'martial_arts' || weapon.category.includes('Melee');
@@ -408,7 +408,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
 
     const result = executeCyberpunkCheck({
       title: lang === 'ru' 
-        ? `Атака (${attackStat}): ${weapon.name}${rangeStr ? ` (${rangeStr})` : weaponPenetration(weapon) === 'half' ? ' [50% SP]' : ''}`
+        ? `Атака (${attackStat}): ${weapon.name}${rangeStr ? ` (${rangeStr})` : weaponPenetration(weapon) === 'half' ? ' [50% ОС]' : ''}`
         : `Attack (${attackStat}): ${weapon.name}${rangeStr ? ` (${rangeStr})` : weaponPenetration(weapon) === 'half' ? ' [Half SP]' : ''}`,
       type: 'attack',
       ignoreCriticalFailure: activeChar.role === 'Solo' && (activeChar.roleAbilities.solo.fumbleRecovery ?? 0) >= 4,
@@ -437,16 +437,16 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
     const owned = activeChar.weapons.find(item => item.id === weapon.id);
     if (!owned || owned.isEquipped === false) return;
     weapon = selectedWeaponProfile(owned);
-    if (weapon.skillId === 'autofire') { setAppAlert(lang === 'ru' ? 'Используйте строку Автоогонь в таблице дистанций: урон зависит от превышения DV.' : 'Use Autofire in the range table: damage depends on the margin over DV.'); return; }
+    if (weapon.skillId === 'autofire') { setAppAlert(lang === 'ru' ? 'Используйте строку Автоогонь в таблице дистанций: урон зависит от превышения СЛ.' : 'Use Autofire in the range table: damage depends on the margin over DV.'); return; }
     if (weapon.bodyRequirement && effectiveStat(activeChar, 'BODY') < weapon.bodyRequirement) { setAppAlert(`BODY ${weapon.bodyRequirement}+`); return; }
     const isMelee = weaponPenetration(weapon) === 'half';
     const title = lang === 'ru' 
-      ? `Урон: ${weapon.name}${isMelee ? ' (Игнорирует 50% SP)' : ''}` 
+      ? `Урон: ${weapon.name}${isMelee ? ' (Игнорирует 50% ОС)' : ''}` 
       : `Damage: ${weapon.name}${isMelee ? ' (Ignores 50% SP)' : ''}`;
     try {
       const result = executeDamageRoll(title, weapon.damage, lang);
       if (weapon.canCrit === false) { result.total -= result.bonusDamage || 0; result.bonusDamage = 0; result.isCritInjury = false; result.summary = `${result.damageDice?.join(' + ')} = ${result.total}`; }
-      if (weapon.armorPenetration === 'ignore') result.title += lang === 'ru' ? ' · Напрямую по HP' : ' · Direct HP';
+      if (weapon.armorPenetration === 'ignore') result.title += lang === 'ru' ? ' · Напрямую по ПЗ' : ' · Direct HP';
       const spot = activeChar.role === 'Solo' && !activeChar.soloSpotWeaknessUsed ? activeChar.roleAbilities.solo.spotWeakness : 0;
       if (spot) {
         result.total += spot;
@@ -475,7 +475,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
   const handleRollCustomDamage = (title: string, formula: string) => {
     try {
       if (/^\d+$/.test(formula)) {
-        addRollResult({ id: crypto.randomUUID(), timestamp: Date.now(), title, type: 'damage', total: Number(formula), rawDamage: Number(formula), summary: `${formula} HP · ${lang === 'ru' ? 'Напрямую, без кубов и абляции' : 'Direct, no dice or ablation'}` });
+        addRollResult({ id: crypto.randomUUID(), timestamp: Date.now(), title, type: 'damage', total: Number(formula), rawDamage: Number(formula), summary: `${formula} ${lang === 'ru' ? 'ПЗ' : 'HP'} · ${lang === 'ru' ? 'Напрямую, без кубов и абляции' : 'Direct, no dice or ablation'}` });
       } else addRollResult(executeDamageRoll(title, formula, lang));
     } catch (error) { setAppAlert(error instanceof Error ? error.message : String(error)); }
   };

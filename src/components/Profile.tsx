@@ -244,13 +244,13 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
     </section>
     <section className="panel">
       <div className="ui-heading">
-        <h2>{ru ? 'Развитие' : 'Progression'} · {c.ip ?? 0} IP</h2>
-        <button onClick={()=>setForm('ip')} aria-haspopup="dialog">{ru ? 'Изменить IP' : 'Adjust IP'}</button>
+        <h2>{ru ? 'Развитие' : 'Progression'} · {c.ip ?? 0} {ru ? 'О.Р.' : 'IP'}</h2>
+        <button onClick={()=>setForm('ip')} aria-haspopup="dialog">{ru ? 'Изменить О.Р.' : 'Adjust IP'}</button>
       </div>
       <small>{ru ? 'Начисления со знаком плюс, расходы со знаком минус. Последние 300 операций.' : 'Positive values earn IP, negative values spend it. Last 300 entries.'}</small>
-      {form==='ip' && <Modal label={ru ? 'Изменить IP' : 'Adjust IP'} onClose={closeForm}>
+      {form==='ip' && <Modal label={ru ? 'Изменить О.Р.' : 'Adjust IP'} onClose={closeForm}>
         <div className="ui-dialog">
-          <h2>{ru ? 'Изменить IP' : 'Adjust IP'}</h2>
+          <h2>{ru ? 'Изменить О.Р.' : 'Adjust IP'}</h2>
           <form onSubmit={e => {
             e.preventDefault();
             if (!reason.trim() || !Number.isSafeInteger(ip) || ip < 0 || !Number(amount)) return;
@@ -260,8 +260,8 @@ export function Profile({ c, lang, update, undo, toNotes }: Props) {
           }}>
             <input type="number" step={1} aria-label="+ / − IP" placeholder="+ / − IP" value={amount} onChange={e => setAmount(e.target.value)} />
             <input maxLength={200} aria-label={ru ? 'За что' : 'Reason'} placeholder={ru ? 'За что' : 'Reason'} value={reason} onChange={e => setReason(e.target.value)} />
-            {ip < 0 && <p role="alert">{ru ? 'Недостаточно IP' : 'Insufficient IP'}</p>}
-            <button className="primary" disabled={!reason.trim() || !Number(amount) || ip < 0 || !Number.isSafeInteger(ip)}>{ru ? 'Записать' : 'Record'} · {ip} IP</button>
+            {ip < 0 && <p role="alert">{ru ? 'Недостаточно О.Р.' : 'Insufficient IP'}</p>}
+            <button className="primary" disabled={!reason.trim() || !Number(amount) || ip < 0 || !Number.isSafeInteger(ip)}>{ru ? 'Записать' : 'Record'} · {ip} {ru ? 'О.Р.' : 'IP'}</button>
             <button type="button" onClick={closeForm}>{cancel}</button>
           </form>
         </div>

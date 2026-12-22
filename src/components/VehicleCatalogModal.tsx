@@ -52,7 +52,7 @@ export const VehicleCatalogModal: React.FC<Props> = ({ character, lang, onUpdate
             <label className="ui-field"><span>{lang === 'ru' ? 'Места (число или описание)' : 'Seats (number or description)'}</span><input aria-label={lang === 'ru' ? 'Места' : 'Seats'} value={vehicle.seats} onChange={event => setVehicle({ ...vehicle, seats: event.target.value })} /></label>
             {([
               ['sdpMax', lang === 'ru' ? 'Прочность ПЗТ' : 'SDP maximum', 1],
-              ['armorSp', lang === 'ru' ? 'Броня SP' : 'Armor SP', 0],
+              ['armorSp', lang === 'ru' ? 'Броня ОС' : 'Armor SP', 0],
               ['costEb', lang === 'ru' ? 'Цена eb' : 'Price eb', 0],
               ['nomadRankReq', lang === 'ru' ? 'Ранг Мото' : 'Moto rank', 0],
             ] as const).map(([key, label, min]) => <label key={key} className="ui-field"><span>{label}</span><input aria-label={label} type="number" min={min} max={key === 'nomadRankReq' ? 10 : undefined} value={vehicle[key] ?? 0} onChange={event => setVehicle({ ...vehicle, [key]: Number(event.target.value) })} /></label>)}

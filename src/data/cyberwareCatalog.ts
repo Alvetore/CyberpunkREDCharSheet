@@ -17,7 +17,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Подкожный имплант, который постоянно считывает и выводит но диодный экран показания пульса, температуры, дыхания, уровень сахара в крови н т.д. Вы можете связать Биомонитор со своим Агентом, чтобы он мог отслеживать ваше состояние.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -39,7 +39,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Красители и пигменты, которые вводятся в кожу, чтобы навсегда изменить её оттенок. Сфера применения варьируется от скрытия дефектов кожи до желания иметь неоново-зеленую кожу. Пигменты, по желанию, могут быть чувствительны к температуре или реагировать на гормональные изменения в организме. Химкожа с техволосами даёт +2 к навыку Уход за Собой за наличие обоих. (Этот бонус действует 1 раз).\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -51,7 +51,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-3",
     "catalogId": "cat-cyber-3",
-    "name": "ЭМИ-нить",
+    "name": "ЭМИ нить",
     "category": "Fashionware",
     "kind": "implant",
     "installLocation": "fashion",
@@ -61,7 +61,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 10,
     "description": "Эти тонкие серебряные линии, популяризованные ЮР, проходят по телу в виде дорожек. Многие считают, что они действуют как клетка Фарадея, защищая вас от радиации и электромагнитного излучения, хотя этим заявлениям нет научных подтверждений. Но выглядят они, конечно, круто. Большинство людей носят ЭМИ-нить как модный тренд.\n\nЦена в источнике: 10eb (дешёвка)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -73,7 +73,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-4",
     "catalogId": "cat-cyber-4",
-    "name": "Светящиеся Тату",
+    "name": "Светотату",
     "category": "Fashionware",
     "kind": "implant",
     "installLocation": "fashion",
@@ -83,7 +83,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Введённые под кожу элементы, которые накапливают свет и проецируют цветные татуировки. Для большой татуировки требуется установить несколько этих имплантов, чтобы завершить её. Установка 3 и более тату, даёт +2 к Навыку Гардероб и Стиль. (Этот бонус действует 1 раз).\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -95,7 +95,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-5",
     "catalogId": "cat-cyber-5",
-    "name": "Изменчивые такты",
+    "name": "Изменчивые линзы",
     "category": "Fashionware",
     "kind": "implant",
     "installLocation": "fashion",
@@ -105,7 +105,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Линзы в глазу, меняющие цвет. Доступны несколько моделей. Линзы могут быть чувствительны к температуре или реагировать на гормональные изменения в организме. Можно выбрать только один цвет и рисунок. Пользователь может деактивировать изменение цвета в любое время по своему желанию без каких-либо действий.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -117,7 +117,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-6",
     "catalogId": "cat-cyber-6",
-    "name": "Подкожные Часы",
+    "name": "Подкожные часы",
     "category": "Fashionware",
     "kind": "implant",
     "installLocation": "fashion",
@@ -127,7 +127,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Имплантированные под кожу светодиодные часы, показывают текущее время и дату.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -149,7 +149,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Разноцветные светящиеся искусственные волосы. Волосы могут быть чувствительны к температуре или реагировать на гормональные изменения в организме, а также по желанию удлиняться, либо втягиваться за счёт встроенного механизма. Техноволосы с Химкожей дают +2 к навыку Уход за Собой за наличие обоих. (Этот бонус действует 1 раз).\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -171,7 +171,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 500,
     "description": "Требуется Биомонитор.\nСистема датчиков устанавливается на теле пользователя для\nсбора точных данных о его здоровье. Эти данные позволяют\nБиомонитору отслеживать состояние тканей, плотность костей и — что наиболее популярно — последние приросты по группам\nмышц.\nЭти данные также используются для ранжирования человека с помощью запатентованной эвристики \"\"Здоровые люди\"\" (ЗЛ), которая отслеживается в режиме реального времени.\nЭтот киберимплант позволяет персонажу сразу узнать свой уровень ПЗ.\n\nЦена в источнике: 500eb(Дорогое)\nПЧ в источнике: Нет",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#style",
     "installRule": {
       "allowedHosts": [
@@ -205,7 +205,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-10",
     "catalogId": "cat-cyber-10",
-    "name": "СоблазнительныеНоготочки \"Вкл-Выкл”",
+    "name": "Ногти Lead Включи-Удиви-Отключи",
     "category": "Fashionware",
     "kind": "implant",
     "installLocation": "fashion",
@@ -263,7 +263,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Проводная искусственная нервная система. Требуется для использования нейроимплантов и смартлинга. Имеет 5 слотов опций.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -282,7 +282,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-13",
     "catalogId": "cat-cyber-13",
-    "name": "Записыватель брейндансов",
+    "name": "Рекордер брейнданса",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -292,7 +292,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Нейролинка.\nПоделись пережитой историей с собственной точки зрения! Записывает Брейндансы на стандартную щепку памяти или на подсоединенный Агент. Брейндансы можно просматривать через очки для брейнданса. Требует нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -304,7 +304,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-14",
     "catalogId": "cat-cyber-14",
-    "name": "Сопроцессор Рефлексов",
+    "name": "Со-процессор рефлексов",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -314,7 +314,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 500,
     "description": "Опция Нейролинка.\nПозволяет пользователю уклоняться от пуль без РЕА 8+\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -326,7 +326,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-15",
     "catalogId": "cat-cyber-15",
-    "name": "Транс Смерти",
+    "name": "DeathTrance",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -348,7 +348,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-16",
     "catalogId": "cat-cyber-16",
-    "name": "Личный порт",
+    "name": "Интерфейсные разъёмы",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -358,7 +358,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Нейролинка.\nРазъём, установленный в запястье или голову, позволяет подключаться и использовать Умное оружие, Кибердеки, тяжёлую технику и управлять транспортом без рук. Если установить несколько личных портов, то можно будет подключаться к нескольким вещам одновременно. Требует нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -380,7 +380,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 500,
     "description": "Опция Нейролинка. Ускоритель\nВсегда работающий Ускоритель, который увеличивает скорость реакции. Даёт +2 к броскам Инициативы. Одновременно может быть установлен только один Ускоритель. Требует нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -403,7 +403,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Нейролинка. Ускоритель\nУскоритель, который даёт кратковременное улучшение, значительно увеличивающее скорость реакции. При активации (Действие), в течение минуты даёт +3 к Инициативе. Повторно активировать можно только через час. Одновременно может быть установлен только один Ускоритель. Требует нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -438,7 +438,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-20",
     "catalogId": "cat-cyber-20",
-    "name": "Бюджетный разъем для щепок",
+    "name": "Бюджетный Разъём для Щепок",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -448,7 +448,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Опция Нейролинка.\nРазъём устанавливается в заднюю часть шеи, в него легко вставляется одно Щепка (которых существует различное множество).\nЧтобы вставить или достать одну Щепку, необходимо потратить Действие.\nЕсли вы впервые вставляете Щепку (которую до этого не использовали), вы теряете Человечность. Если вы ранее использовали Щепку, то Человечность не теряется. Щепка не занимает слот модуля в Нейролинке. Можно установить несколько разъемов, но каждый из них должен оплачивается отдельно.\nВсякий раз, когда вы получаете повреждение в области головы, Разъем для Щепок яростно выбрасывает установленную Щепку. Выброшенная Щепка летит за вами на расстояние до 30 м. Бросьте 1d10.\nПри 1 Щепка уничтожается в полете. Щепку всегда\nлегко обнаружить по её дымящимся раскаленным\nкраям.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -466,7 +466,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-21",
     "catalogId": "cat-cyber-21",
-    "name": "Разъём для Щепок",
+    "name": "Разъём для щепок",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -476,7 +476,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Нейролинка. Разъём устанавливается в заднюю часть шеи, в него легко вставляется одно Щепка (которых существует различное множество).\nЧтобы вставить или достать одну Щепку, необходимо потратить Действие.\nЕсли вы впервые вставляете Щепку (которую до этого не использовали), вы теряете Человечность. Если вы ранее использовали Щепку, то Человечность не теряется. Щепка не занимает слот модуля в Нейролинке.\nМожно установить несколько разъемов, но каждый из них должен оплачивается отдельно. Требует нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -504,7 +504,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 10,
     "description": "Щепка для хранения данных. При установке в Разъём, на можно поместить какую-либо информацию или изучить то, что уже хранится на ней. Требует Разъём для Щепок.\n\nЦена в источнике: 10eb (дешёвка)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -527,7 +527,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Щепка. При установке в Разъём позволяет анализировать вещество. Нужно Действие, чтобы определить точный химический состав вещества. Мгновенно определяет большинство веществ из обширной базы образцов. Требует Разъём для Щепок.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -540,7 +540,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-24",
     "catalogId": "cat-cyber-24",
-    "name": "Усилитель обоняния",
+    "name": "Обонятельный усилитель",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -550,7 +550,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Щепка. При установке в Разъём обоняние пользователя усиливается, что позволяет ему использовать навык Выслеживание, используя запах в дополнение к визуальным подсказкам. Требует Разъём для Щепок.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -563,7 +563,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-25",
     "catalogId": "cat-cyber-25",
-    "name": "Редактор боли",
+    "name": "Подавитель боли",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -573,7 +573,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 1000,
     "description": "Щепка. При установке в Разъём, отключает болевые рецепторы, позволяя игнорировать последствия Тяжёлого Ранения. Требует Разъём для Щепок.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -596,7 +596,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 1000,
     "description": "Щепка. При установке в Разъем чип фиксирует навык, для которого он был создан, у пользователя на значение 3, если только навык пользователя не был уже натренирован выше 3, в этом случае ничего не происходит. Чипы умений для сложности (х2) стоят 1,000еЬ, для всех остальных умений — 500еЬ. Требует Разъём для Щепок.\n\nЦена в источнике: 1000eb (О.дорогое),500eb (Дорогое)\nПЧ в источнике: 7 (2d6)\nВ таблице есть несколько цен; показана первая. Перед покупкой уточните вариант (навык x1/x2 или публичная/частная личность).",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -609,7 +609,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-27",
     "catalogId": "cat-cyber-27",
-    "name": "Тактильное усиление",
+    "name": "Тактильный усилитель",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -619,7 +619,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Щепка. При установке в Разъём усиливает осязательные чувства. Дотронувшись до поверхности, пользователь может почувствовать движение в пределах 20 метров от себя. Пока рука используется в качестве “детектора движения\", её нельзя использовать ни для чего другого. Требует Разъём для Щепок.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#neuron",
     "installRule": {
       "allowedHosts": [
@@ -632,7 +632,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-28",
     "catalogId": "cat-cyber-28",
-    "name": "Позер Чип",
+    "name": "Щепка Позера",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -655,7 +655,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-29",
     "catalogId": "cat-cyber-29",
-    "name": "Поведенческий Чип: Животное",
+    "name": "Поведенческий чип «Животное»",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -678,7 +678,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-30",
     "catalogId": "cat-cyber-30",
-    "name": "Чип переводчик",
+    "name": "Чип перевода",
     "category": "Neuralware",
     "kind": "chip",
     "installLocation": "chip",
@@ -715,7 +715,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Все перечисленные ниже модули устанавливаются в искусственный глаз, которым заменяется мясной. Каждый киберглаз имеет 3 слота для модулей.\nНекоторые модули должны быть сопряжены. (Купленный дважды и установленные в разные глаза. Потеря Человечности рассчитывается отдельно для каждого модуля).\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -733,7 +733,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-32",
     "catalogId": "cat-cyber-32",
-    "name": "Анти-ослепление",
+    "name": "Антиослепление",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -743,7 +743,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберглаза. Пользователь невосприимчив к слепоте или другим эффектам, вызванными яркими вспышками, например, светошумовыми гранатами.\nТребуется два сопряженных Киберглаза.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -766,7 +766,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберглаза. Проецирует крошечный экран в поле зрения для сообщений, видео и т.д. от других киберимплантов и электроники пользователя. “Картинка в картинке\" в реальной жизни. Требуется Киберглаз.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -778,7 +778,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-34",
     "catalogId": "cat-cyber-34",
-    "name": "Сдвиг Цвета",
+    "name": "Сдвиг цвета",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -788,7 +788,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберглаза. Косметическое улучшение, позволяющее сколько угодно раз менять цвета и узоры в глазу (Действие). Глаза могут быть чувствительны к температуре или реагировать на гормональные изменения в организме. Требуется Киберглаз.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -800,7 +800,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-35",
     "catalogId": "cat-cyber-35",
-    "name": "Дартган",
+    "name": "Дротикомёт",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -810,7 +810,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 500,
     "description": "Модуль Киберглаза. Зкзотическое Оружие Дартган, спрятанное внутри киберглаза, рассчитанное на один выстрел. Требуется Киберглаз и 3 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -819,7 +819,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 3
     },
     "weapon": {
-      "name": "Дартган",
+      "name": "Дротикомёт",
       "category": "Very Heavy Pistol",
       "damage": "4d6",
       "standardRof": 1,
@@ -835,7 +835,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-36",
     "catalogId": "cat-cyber-36",
-    "name": "Усилитель Картинки",
+    "name": "Улучшение изображения",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -845,7 +845,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберглаза. Пользователь добавляет +2 к навыкам Внимательности, Чтения по губам и Скрытие/раскрытие объекта при проверках, требующих зрения. Требуется два сопряженных Киберглаза. Многократные установки не дают никаких преимуществ\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -858,7 +858,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-37",
     "catalogId": "cat-cyber-37",
-    "name": "Слабое освещение/ИК/УФ",
+    "name": "ПНВ/ИК/УФ",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -868,7 +868,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберглаза. Снимает штрафы, накладываемые темнотой, дымом, туманом и т.п. до 0. Пользователь может отличить горячее мясо от холодного металла , но не позволяет видеть сквозь укрытия. Требуется два сопряженных Киберглаза и занимает 2 слота опций в каждом глазе.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -881,7 +881,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-38",
     "catalogId": "cat-cyber-38",
-    "name": "Микро-Оптика",
+    "name": "Микрооптика",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -891,7 +891,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберглаза. Микроскоп, позволяющий рассматривать предметы с увеличением до 400х. Требуется Киберглаз.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -903,7 +903,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-39",
     "catalogId": "cat-cyber-39",
-    "name": "Микро-видео",
+    "name": "Микровидео",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -913,7 +913,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 500,
     "description": "Модуль Киберглаза. Записывает видео и аудио но стандартную щепку памяти или связанный агент. Требуется Киберглаз и 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -935,7 +935,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 1000,
     "description": "Модуль Киберглаза. Отображает в пределах 100м от пользователя радиацию в виде голубого свечения над её источником. Требуется Киберглаз.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -947,7 +947,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-41",
     "catalogId": "cat-cyber-41",
-    "name": "Тактический прицел",
+    "name": "Прицельный модуль",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -957,7 +957,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберглаза. Даёт пользователю +1 к проверкам Прицельного выстрела. Множественные установки не суммируются. Требуется Киберглаз.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -969,7 +969,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-42",
     "catalogId": "cat-cyber-42",
-    "name": "Теле-оптика",
+    "name": "Телеоптика",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -979,7 +979,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберглаза. Позволяет видеть детали но расстоянии 800м. При атаке цели но расстоянии 51ми дольше в режиме одиночного огня или прицельного выстрела можете добавить +1 к проверке. Несколько установок не суммируются. Не суммируется со снайперским прицелом. Требуется Киберглаз.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -991,7 +991,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-43",
     "catalogId": "cat-cyber-43",
-    "name": "Виртуальное зрение",
+    "name": "Виртуальность",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -1001,7 +1001,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберглаза. Проецирует изображение киберпространства поверх реального мира. Теперь точно не забудете свои Очки Виртуальности. Требуется два сопряженных Киберглаза.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -1014,7 +1014,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-44",
     "catalogId": "cat-cyber-44",
-    "name": "Укрепленный Корпус Киберглаза",
+    "name": "Усиленный корпус киберглаза",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -1024,7 +1024,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Защита от ЭМИ эффектов\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -1036,7 +1036,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-45",
     "catalogId": "cat-cyber-45",
-    "name": "Спонсируемый Киберглаз",
+    "name": "Спонсируемые Киберглаза",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye-site",
@@ -1046,7 +1046,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 50,
     "description": "Дешевый киберглаз с Хироном и кучей рекламы.\n\nЦена в источнике: 50(Ценное)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#optic",
     "installRule": {
       "allowedHosts": [
@@ -1065,7 +1065,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-46",
     "catalogId": "cat-cyber-46",
-    "name": "Хранилище щепок",
+    "name": "Отсек для Щепки",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -1087,7 +1087,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-47",
     "catalogId": "cat-cyber-47",
-    "name": "Hello Cutie sparkle-ize",
+    "name": "Hello Cutie Sparkle-Ize",
     "category": "Cyberoptics",
     "kind": "implant",
     "installLocation": "eye",
@@ -1107,7 +1107,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "notes": "Одна установка работает фонариком; эффект ослепления требует двух сопряжённых установок."
     },
     "weapon": {
-      "name": "Hello Cutie sparkle-ize",
+      "name": "Hello Cutie Sparkle-Ize",
       "category": "Exotic",
       "damage": "",
       "standardRof": 1,
@@ -1125,7 +1125,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-48",
     "catalogId": "cat-cyber-48",
-    "name": "Комплекс Кибераудио",
+    "name": "Набор кибераудио",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio-site",
@@ -1135,7 +1135,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Комплект Кибераудио незаметно устанавливается во внутреннюю часть черепа.\nИмеет 3 слота для модулей Кибераудио. Можно установить только один Набор Кибераудио.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1164,7 +1164,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Кибераудио. Даёт пользователю +2 к проверке навыка Внимательность, если задействован слух. Требуется Комплект Кибераудио. Установка нескольких модулей не даёт никаких преимуществ.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1176,7 +1176,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-50",
     "catalogId": "cat-cyber-50",
-    "name": "Аудио рекордер",
+    "name": "Диктофон",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1186,7 +1186,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Записывает аудио на стандартную Щепку Памяти или подключённый Агент. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1208,7 +1208,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Устройство пищит, когда находится в 2 метрах от прослушки, жучка или иного подслушивающего устройства. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1220,7 +1220,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-52",
     "catalogId": "cat-cyber-52",
-    "name": "Трекер маячков",
+    "name": "Трекер",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1230,7 +1230,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Отслеживает привязанный маячок на расстоянии до 1,5 километров. В комплект входит привязанный маячок размером с пуговицу. Дополнительный маячок стоит 50еЬ. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1252,7 +1252,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Кибераудио. Полноценный Агент (см. раздел \"снаряжение\"на СТР. 352), управляемый с помощью голоса. Весь контент озвучиваются, но можно вывести на модуль Хирон или на ближайший экран. Щепка Памяти имплантированного Агента не может быть извлечена без хирургического вмешательства. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1274,7 +1274,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Автоматическая коррекция звука. Пользователь невосприимчив к оглушению или другим эффектом, вызванными громкими звуками, например светошумовыми гранатами. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1286,7 +1286,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-55",
     "catalogId": "cat-cyber-55",
-    "name": "Коммуникатор",
+    "name": "Радиокоммуникатор",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1296,7 +1296,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Позволяет общаться по радиосвязи в радиусе 1 километра. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1308,7 +1308,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-56",
     "catalogId": "cat-cyber-56",
-    "name": "Радиосканер/проигрыватель",
+    "name": "Радиосканер / музыкальный плеер",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1318,7 +1318,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 50,
     "description": "Модуль Кибераудио. С помощью действия, можно сканировать все радиочастоты в радиусе километра, которые сейчас работают, и настроиться на них. Чтобы слушать самую крутую музыку, Проигрыватель можно подключать к Дата Пулу или включить её с Щепки. Для прослушивания зашифрованных радиостанций нужен \"Шифратор/ Дешифратор\". Требуется Комплект Кибераудио.\n\nЦена в источнике: 50eb (ценное)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1330,7 +1330,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-57",
     "catalogId": "cat-cyber-57",
-    "name": "Радар детектор",
+    "name": "Радар-детектор",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1340,7 +1340,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 500,
     "description": "Модуль Кибераудио. Начинает пищать, если в радиусе 100 метров замечает активный радар. Требуется Комплект Кибераудио.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1362,7 +1362,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Кибераудио. Позволяет шифровать исходящие сообщения, чтобы их нельзя было понять без дешифровки. Дешифратор также входит в комплект без дополнительной оплаты. Требуется Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1374,7 +1374,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-59",
     "catalogId": "cat-cyber-59",
-    "name": "Анализатор голосового стресса",
+    "name": "Анализатор голосового напряжения",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio",
@@ -1384,7 +1384,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Кибераудио. Дает +2 к Навыкам “Проницательность” и “Допрос”. Потратив Действие, можно на минуту активировать функцию “Детектор лжи”. В течении этого времени ГМ скрытно бросает за игрока все проверки “Проницательность” и “Допрос”, и когда фиксирует ложь, подает один звуковой сигнал, или когда сам того захочет если бросок был неудачным. Остерегайтесь ложных, положительных и отрицательных результатов. Требуется Комплект Кибераудио. Установка нескольких модулей не дает преимущества.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1396,7 +1396,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-60",
     "catalogId": "cat-cyber-60",
-    "name": "Комплект КиберАудио по скидке",
+    "name": "Дешёвый Комплект Кибераудио",
     "category": "Cyberaudio",
     "kind": "implant",
     "installLocation": "audio-site",
@@ -1406,7 +1406,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Комплект Кибераудио с большим и заметным внеш-\nним компонентом, установленным вокруг ушей поль-\nзователя. Он имеет всего 1 слот для опции\nКибераудио. У пользователя может быть установлен\nтолько один Комплект Кибераудио.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#audio",
     "installRule": {
       "allowedHosts": [
@@ -1425,7 +1425,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-61",
     "catalogId": "cat-cyber-61",
-    "name": "Автоинъектор Бодивейт",
+    "name": "АвтоИнъектор Bodyweight",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1457,7 +1457,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Вокальный синтезатор. +2 к навыку актёрского мастерство и +2 к навыку Актерское мастерство и +2 к навыку Игра на инструменте (пение). Установка нескольких имплантов не даёт никаких преимуществ.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1479,7 +1479,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 500,
     "description": "Вживленные клыки во рту пользователя.\nЛёгкое оружие ближнего боя отличного качество (1d6 урона, 2 СКА), которое можно прятать без проверки.\nПузырёк с Ядом или Биотоксином (приобретается отдельно, см. список снаряжения но СТР. 355), можно (без проверки) надежно хранить и прятать во рту рядом с клыками. Содержимое пузырька применяется к Вампирам бесшумно и в любой момент (Действие не тратится). Каждое применение тратит весь пузырёк, эффект длится 30 минут.\nУстановка Вампиров включает в себя полную переработку рта пользователя, что предотвращает случайное отравление клыками на полпути к куску пиццы или от критической неудачи.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1505,7 +1505,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-64",
     "catalogId": "cat-cyber-64",
-    "name": "Водительский Ошейник",
+    "name": "Браслет Гонщика",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1515,7 +1515,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Иммунитет к Критической Травме \"Перелом Шеи”\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1537,7 +1537,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 1000,
     "description": "Пользователь может дышать под водой\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1559,7 +1559,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 1000,
     "description": "Увеличивает ТЕЛ пользователя на 2.\nЭто увеличение ТЕЛ влияет на ПЗ, Порог Ранения и Спасбросок от Смерти. Повторная установка суммируется. Нельзя повысить ТЕЛ выше 10.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1571,7 +1571,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-67",
     "catalogId": "cat-cyber-67",
-    "name": "Контрацептив",
+    "name": "Контрацептивный имплант",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1581,7 +1581,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 10,
     "description": "Предотвращает нежелательную беременность.\n\nЦена в источнике: 10eb (дешёвка)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1593,7 +1593,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-68",
     "catalogId": "cat-cyber-68",
-    "name": "Киберзмея",
+    "name": "Киберзмей",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1603,7 +1603,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 1000,
     "description": "Оружие. Жутковатое щупальце, расположенное в горле/пищеводе.\nОчень Тяжелое Оружие Ближнего Боя (4d6, 1 СКА), можно успешно скрыть без проверки.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1612,7 +1612,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 1
     },
     "weapon": {
-      "name": "Киберзмея",
+      "name": "Киберзмей",
       "category": "Very Heavy Melee",
       "damage": "4d6",
       "standardRof": 1,
@@ -1683,7 +1683,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Вы становитесь невосприимчивы к воздействию токсичных газов, дыма и всех других опасностей, которые вы вдыхаете.\nПри желании можно выключить назальные фильтры не тратя Действие.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1695,7 +1695,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-72",
     "catalogId": "cat-cyber-72",
-    "name": "Наноматрица Травматической Реакции",
+    "name": "Наноматрица реагирования на травмы",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1705,7 +1705,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 1000,
     "description": "Внутренний Киберимплант. Один раз в день, в качестве\nдействия, активируйте восстановление вашей Тканекожи или Подкожной Брони до полного ОС. Требуется Тканекожа или Подкожная Броня.\nКаждая дополнительная установка увеличивает ежедневное использование на 1\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1739,7 +1739,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-74",
     "catalogId": "cat-cyber-74",
-    "name": "Независимая подача воздуха",
+    "name": "Независимый запас воздуха",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1749,7 +1749,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 1000,
     "description": "Баллона хватает но 30 минут, повторное наполнение из окружающей среды занимает 1 час. Другой вариант — заменить пустой баллон на полный (50еЬ) потратив Действие.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1806,7 +1806,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-76",
     "catalogId": "cat-cyber-76",
-    "name": "Полуночница сексуальный имплант",
+    "name": "Сексуальный имплант Полуночница",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1816,7 +1816,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Будь Венерой, будь огнем. Будь желанием.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1828,7 +1828,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-77",
     "catalogId": "cat-cyber-77",
-    "name": "Мр. Перчик Сексуальный имплант",
+    "name": "Сексуальный имплант Мистер Перчик",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1838,7 +1838,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Всю ночь, каждую ночь. И оно никогда не узнает.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1850,7 +1850,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-78",
     "catalogId": "cat-cyber-78",
-    "name": "Связыватель токсинов",
+    "name": "Связыватели токсинов",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1860,7 +1860,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Добавляет пользователю + 2 к Навыку “Сопротивление Пыткам/Норкотикам\". Установка нескольких имплантов не даёт никаких преимуществ.\n\nЦена в источнике: 100eb (премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1872,7 +1872,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-79",
     "catalogId": "cat-cyber-79",
-    "name": "Радар/Сканер",
+    "name": "Радар/сонар-имплант",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1882,7 +1882,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 1000,
     "description": "Постоянно сканирует местность в радиусе 50 метров от пользователя, в т.ч. под водой. Сканирование не показывает ничего за укрытием или закрытой дверью.\nПользователь получает звуковой сигнал от мастера вместе с направлением его источника всякий роз, когда при сканировании обнаруживается новый движущийся объект.\nНельзя получить эффект дважды.\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1926,7 +1926,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 500,
     "description": "После стабилизации, за каждый день отдыха, благодаря этому импланту, восполняется здоровье равное удвоенному ТЕЛ (вместо обычного темпа), большую часть дня надо отдыхать, заниматься можно только легкой активностью, пока Здоровье полностью не восполнится.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1938,7 +1938,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-82",
     "catalogId": "cat-cyber-82",
-    "name": "Экранирование Внутренних имплантов",
+    "name": "Внутренние Киберимпланты с Укрепленным Экранированием",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1948,7 +1948,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 1000,
     "description": "Все внутренние кибер-импланты пользователя укреплены в соответствии с военными стандартами и не могут быть выведены из строя, отключены или уничтожены электрическим током, Микроволновкой или ЭМИ-импульсом, а также любым программным воздействием (кроме Черного ЛЬДА).\n\nЦена в источнике: 1000eb (О.дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#internal",
     "installRule": {
       "allowedHosts": [
@@ -1960,7 +1960,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-83",
     "catalogId": "cat-cyber-83",
-    "name": "Хотсвап крепление Лицевой Панели",
+    "name": "Крепление для Хотсвапа Лицевой Панели",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -1982,7 +1982,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-84",
     "catalogId": "cat-cyber-84",
-    "name": "Sycust Киберпозвоночник",
+    "name": "Киберпозвоночник Sycust",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -2004,7 +2004,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-85",
     "catalogId": "cat-cyber-85",
-    "name": "КиберПроводник Zetatech, Встроенный",
+    "name": "Киберпроводник Zetatech, встроенный",
     "category": "Internal",
     "kind": "implant",
     "installLocation": "internal",
@@ -2068,7 +2068,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-87",
     "catalogId": "cat-cyber-87",
-    "name": "Боевая Челюсть",
+    "name": "Боевые челюсти",
     "category": "External",
     "kind": "implant",
     "installLocation": "external",
@@ -2087,7 +2087,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 2
     },
     "weapon": {
-      "name": "Боевая Челюсть",
+      "name": "Боевые челюсти",
       "category": "Very Heavy Melee",
       "damage": "4d6",
       "standardRof": 1,
@@ -2104,7 +2104,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-88",
     "catalogId": "cat-cyber-88",
-    "name": "Кироши ОптиЩит",
+    "name": "Kiroshi OptiShield",
     "category": "External",
     "kind": "implant",
     "installLocation": "external",
@@ -2158,7 +2158,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Размер 5x10 см с молнией Realskinn™.\nСодержимое можно успешно скрыть без проверки.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#external",
     "installRule": {
       "allowedHosts": [
@@ -2180,7 +2180,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 1000,
     "description": "Тело и голова бронированы всегда на уровне ОС 11.\nВаша ОС определяется самым высоким предметом брони. Кроме того, всякий раз, когда ваша получает урон в каком-либо месте, все ваши предметы брони в этом месте получают урон одновременно (например, тканекожа головы и шлем).\nКогда вы успешно завершаете 1 день отдыха (исцеления), наномашины, присутствующие в подкожной броне, восстанавливают 1 ОС тела и головы.\n\nЦена в источнике: 1000eb (О.Дорогое)\nПЧ в источнике: 14 (4d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#external",
     "installRule": {
       "allowedHosts": [
@@ -2192,7 +2192,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-92",
     "catalogId": "cat-cyber-92",
-    "name": "Сайкаст плетеная кожа",
+    "name": "Sycust FleshWeave",
     "category": "External",
     "kind": "implant",
     "installLocation": "external",
@@ -2224,7 +2224,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Кобура внутри тело пользователя, может хранить оружие, которое может быть скрыто. Его можно скрыть без проверки. Оружие можно вытащить из скрытой кобуры без действия, если оно имплантировано в легкодоступное место на теле. Вы можете достать его из бедра, если только вы не носите штанов.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#external",
     "installRule": {
       "allowedHosts": [
@@ -2236,7 +2236,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-94",
     "catalogId": "cat-cyber-94",
-    "name": "Тканекожа",
+    "name": "Плетёная кожа",
     "category": "External",
     "kind": "implant",
     "installLocation": "external",
@@ -2246,7 +2246,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Тело и голова бронированы всегда на уровне ОС 7.\nВаша ОС определяется самым высоким предметом брони. Кроме того, всякий раз, когда ваша получает урон в каком-либо месте, все ваши предметы брони в этом месте получают урон одновременно (например, тканекожа головы и шлем).\nКогда вы успешно завершаете 1 день отдыха (исцеления), наномашины, присутствующие в коже, восстанавливают 1 ОС тела и головы.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#external",
     "installRule": {
       "allowedHosts": [
@@ -2258,7 +2258,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-95",
     "catalogId": "cat-cyber-95",
-    "name": "Тяжелая Подкожная Броня",
+    "name": "Тяжёлая подкожная броня",
     "category": "External",
     "kind": "implant",
     "installLocation": "external",
@@ -2293,7 +2293,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Замена руки. Не обязательно в паре. Имеет 4 слота для опций киберруки или киберконечности. Изначально поставляется с предустановленной Стандартной Кистью, которая не требует Потери Человечности и не занимает слот киберруки.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2312,7 +2312,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-97",
     "catalogId": "cat-cyber-97",
-    "name": "Нео-Советская КиберРука",
+    "name": "Киберрука из Нео-Советов",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm-site",
@@ -2322,7 +2322,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Замена руки. Не обязательно парная. Нео-Советская Киберрука имеет 3 слота опций Киберруки или Киберконечности и поставляется со Стандартной Кистью, которая не провоцирует Потерю Человечности и не занимает слот для опций Киберруки. Без ТЕЛ 8 или выше, вы получаете -1 ко всем броскам, которые требуют использования этой руки.\nВсе опции, установленные в руке, всегда видны невооруженным глазом, когда она раскрыта, из-за ее неэффективной и выпуклой конструкции. Сюда входят и те варианты оружия, которые считались бы скрытыми в другой Киберруке.\nНео-Советская Киберрука всегда распознается как Киберрука, даже с покрытием РеалскинTM.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2342,7 +2342,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-98",
     "catalogId": "cat-cyber-98",
-    "name": "Радлайн Киберрука-Дугомет “Блицкриг”",
+    "name": "Киберрука-Дугомёт Radline Blitzkrieg",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm-site",
@@ -2368,7 +2368,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "repeatHumanityFree": true
     },
     "weapon": {
-      "name": "Радлайн Киберрука-Дугомет “Блицкриг”",
+      "name": "Киберрука-Дугомёт Radline Blitzkrieg",
       "category": "Shotgun",
       "damage": "4d6",
       "standardRof": 1,
@@ -2385,7 +2385,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-99",
     "catalogId": "cat-cyber-99",
-    "name": "Стандартная Кисть",
+    "name": "Стандартная кисть",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -2395,7 +2395,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Напоминает обычную Кисть. При установке в мясную руку не учитывается при подсчете количества киберимплантов. Не занимает слот опций киберруки.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2409,7 +2409,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-100",
     "catalogId": "cat-cyber-100",
-    "name": "КиберКисть с модульными пальцами",
+    "name": "Киберрука с Модульными Пальцами",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -2419,7 +2419,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Опция Киберруки.\nМожет быть установлен в качестве единственного киберимпланта в мясной руке. Вмещает до 5 Киберпальцев.\nКаждая покупка поставляется с пятью стандартными Киберпальцами.\nДополнительные Киберпальцы продаются отдельно.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2438,7 +2438,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-101",
     "catalogId": "cat-cyber-101",
-    "name": "КиберКисть Энтузиаста с Модульными пальцами",
+    "name": "Киберрука Enthusiast с Модульными Пальцами",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2448,7 +2448,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "4d6",
     "costEb": 500,
     "description": "Боргирование. Опция Киберруки.\nТребует 2 слота опций. Содержит место для 8 киберпальцев. В комплект поставки входят 8 стандартных киберпальцев.\nДополнительные киберпальцы продаются отдельно. Пальцы установленные в эту кисть причинают ПЧ от установки, но не влияют на МАКС ЧЕЛ пользователя.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 14(4d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2468,7 +2468,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-102",
     "catalogId": "cat-cyber-102",
-    "name": "Профессиональная Киберкисть Dynalar",
+    "name": "Профессиональная киберрука Dynalar",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -2501,7 +2501,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Киберруки. Армированные костяшки. Среднее Оружие Ближнего Боя (2d6, 2 СКА), можно скрыть без проверки. При использовании, рука не может что-то держать. Может быть установлен в качестве единственного киберимпланта в мясной руке.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2538,7 +2538,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Кибердека намертво устанавливается в Киберруку. Необходимую для установки Кибердеку должен предоставить пользователь. Помимо того, что теперь ты никогда не потеряешь свою Кибердеку, в ней также появляется +1 дополнительный слот, в который можно установить Программы или Оборудование. При попытке выдернуть Кибердеку из Киберруки, она ломается без возможности починить, но программы и оборудование которые были на ней, можно восстановить. Требуется Киберрука и 3 слота модулей.\nДля работы кибердеки требуются Личный Порт и Нейролинк.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2550,7 +2550,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-105",
     "catalogId": "cat-cyber-105",
-    "name": "Обновленная Интегрированная Кибердека",
+    "name": "Обновлённая интегрированная кибердека",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2560,7 +2560,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Киберруки.\nДобавляет Кибердеке, ранее уже интегрированной в киберруку пользователя, один дополнительный слот, который можно использовать для Программ или Оборудования.\nМожно обновить только Кибердеку интегрированную\nв киберруку, установленную на той же киберруке.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2579,7 +2579,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-106",
     "catalogId": "cat-cyber-106",
-    "name": "Рукохват",
+    "name": "Подкожный захват",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2589,7 +2589,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Киберруки. Потратив Действие, пользователь запускает крюк, который закрепится на любом прочном объекте на расстоянии до 30 метров. Трос выдерживает вес в два раза больше веса пользователя и имеет 10ПЗ.\nПользователь игнорирует штрафы передвижения, взбираясь по тросу. Трос можно отпустить, не тратя Действие, даже при подъёме. Во время использования рука не может что-то держать. Неэффективен как оружие, нельзя использовать для Захвата противника. Требуется Киберрука.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2611,7 +2611,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Сканер с помощью датчиков и контактов диагностирует травмы и заболевания, помогая в экстренных ситуациях, не требующих навыка “Хирургия\". Добавляет пользователю +2 к Навыкам: Первая Помощь и Парамедик. Требуется Киберрука и 2 слота модулей. Множественная установка не даёт никаких преимуществ.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2633,7 +2633,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Одноручный гранатомет с одной гранатой в магазине, установленный в киберруку и несовместимый со всеми оружейными модификациями, кроме коннектора Смартлинка. Гранатомет можно успешно спрятать без проверки, а также открыть и закрыть без действия. Пока оружие \"вскинуто\", пользователь не может ничего держать в этой руке. Требуется Киберрука и 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2658,7 +2658,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-109",
     "catalogId": "cat-cyber-109",
-    "name": "Выкидное оружие ближнего боя",
+    "name": "Выкидное холодное оружие",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2668,7 +2668,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Одноручное легкое, среднее или тяжелое оружие ближнего боя (которое не обязательно должно быть скрываемым до установки) устанавливается в Киберруку так, чтобы его можно было успешно скрыть без проверки, а также достать и убрать без действия. Пока оружие \"вскинуто\", пользователь не может ничего держать в этой руке. Требуется Киберрука и 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2692,7 +2692,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Пуленепробиваемый щит, который скрыт, внутри киберруки. Его можно достать или сложить без действия, если у щита больше 0 ПЗ. Когда щит вынут из руки, вы не можете использовать эту руку ни для чего другого, и не можете держать в руке ничего, кроме щита. Пуленепробиваемый щит, установленный внутри киберруки, легко снимается и заменяется другим пуленепробиваемым щитом для удобства чистки и ремонта. Требуется Киберрука и 3 слота модулей. См. раздел \"Использование щитов\" на СТР. 183.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2704,7 +2704,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-111",
     "catalogId": "cat-cyber-111",
-    "name": "Выкидное оружие дальнего боя",
+    "name": "Выкидное дальнобойное оружие",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2714,7 +2714,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Одноручное дальнобойное оружие (которое не обязательно должно быть скрываемым до установки), выбранное пользователем, устанавливается в Киберруку (вместе с любыми оружейными модулями, прикрепленными к нему) так, что его можно успешно скрыть без проверки, а также достать и убрать без действия. Пока оружие \"вскинуто\", пользователь не может ничего держать в этой руке. Требуется Киберрука и 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2738,7 +2738,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 100,
     "description": "Модуль Киберруки. Киберруку можно установить в свободное гнездо или снять с помощью действия. При первой установке новой Киберруки, при помощи быстросменного крепления или иным способом, вы всегда теряете человечность. Прикрепление киберруки, которую вы уже использовали с помощью быстросменного крепления к этому не приводит. Требуется Киберрука.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2761,7 +2761,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Модуль Киберруки. Искусственные ногти из углеродного стекла. Лёгкое оружие ближнего боя (1d6, 2 СКА), можно спрятать без проверки, о также выдвинуть или убрать без действия. Можно установить в мясную руку как единственный киберимплант.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2798,7 +2798,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Вариант киберруки. Удлиняемые когти из углеродного стекла. Среднее оружие ближнего боя (2d6, 2 СКА), которое можно прятать без проверки. При использовании рука должна быть свободна. Можно установить в мясную руку как единственный киберимплант.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2825,7 +2825,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-115",
     "catalogId": "cat-cyber-115",
-    "name": "Плечевая камера",
+    "name": "Наплечная камера",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -2835,7 +2835,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Выдвижная камера на плече, отслеживает всё независимо от пользователя, записывает аудио и видео на встроенную щепку или связанный агент. Можно достать или спрятать без проверки и действия. Требуется Киберрука и 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2847,7 +2847,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-116",
     "catalogId": "cat-cyber-116",
-    "name": "Слайсы да Кубики",
+    "name": "Резать и рубить",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -2857,7 +2857,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Моноструна, имплантированная в большой палец. Среднее оружие ближнего боя (2d6, 2 СКА), которое можно прятать без проверки. Нельзя ничего держать в руке при использовании. Можно установить в мясную руку как единственный киберимплант.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2867,7 +2867,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 1
     },
     "weapon": {
-      "name": "Слайсы да Кубики",
+      "name": "Резать и рубить",
       "category": "Medium Melee",
       "damage": "2d6",
       "standardRof": 2,
@@ -2894,7 +2894,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Киберруки. Подкожная пластина под ладонью для подключения умного оружия. Альтернатива личному порту. Можно установить, как единственный имплант в мясной руке. Требуется Нейролинк, занимает слот в импланте Нейролинк\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2926,7 +2926,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Диагностирует механизмы и электронику, помогая пользователю в ремонте и техобслуживании. Пользователь добавляет +2 к навыкам Знание Техники, Кибертехника, Автомобильные Технологии, Морские Технологии, Авиационные Технологии, Злектроника/Безопасность и Оружейник. Требуется Киберрука и 2 слота модулей. Многократная установка этой опции не дает никаких дополнительных преимуществ.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2948,7 +2948,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Модуль Киберруки. В пальцах находятся отвертка, гаечный ключ, небольшая дрель и т.д. Теперь никуда без Мультитула! Можно установить в мясную руку как единственный киберимплант.\n\nЦена в источнике: 100eb (Премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2961,7 +2961,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-120",
     "catalogId": "cat-cyber-120",
-    "name": "Когти росомахи",
+    "name": "Когти",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -2971,7 +2971,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Модуль Киберруки. Выдвижные когти из углеродного стекла на костяшках пальцев. Тяжелое оружие ближнего боя (3d6, 2 СКА), которое можно спрятать без проверки. При использовании, кок оружие, нельзя ничего держать в руке. Можно установить в мясную руку как единственный киберимплант.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -2981,7 +2981,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 1
     },
     "weapon": {
-      "name": "Когти росомахи",
+      "name": "Когти",
       "category": "Heavy Melee",
       "damage": "3d6",
       "standardRof": 2,
@@ -2998,7 +2998,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-121",
     "catalogId": "cat-cyber-121",
-    "name": "Лампа-Вспышка",
+    "name": "Импульсная лампа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3008,7 +3008,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Киберруки. Требуется 2 слота для Опций.\nВ качестве действия пользователь может заставить цель\nс функционирующими мясными глазами или кибероптикой в радиусе 25 м сделать проверку СЛ15 Сопротивления\nпыткам/наркотикам.\nДля этого действия проверка не требуется. Если цель терпит\nнеудачу, она получает критическое повреждение \"\"Повреждение Глаза\"\" на 1 минуту. Достаточная защита, например, Антиослепление Киберглаз, защищает от этого эффекта.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -3017,7 +3017,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 2
     },
     "weapon": {
-      "name": "Лампа-Вспышка",
+      "name": "Импульсная лампа",
       "category": "Exotic",
       "damage": "",
       "standardRof": 1,
@@ -3035,7 +3035,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-122",
     "catalogId": "cat-cyber-122",
-    "name": "Выкидной Сеткомет",
+    "name": "Выкидной Сеткомёт",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3045,7 +3045,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 500,
     "description": "Опция Киберруки. Требует 3 слота опций.\nНа Киберруку устанавливается Экзотический одноручный Сеткомет. Сеткомет содержит 1 сеть в своем магазине и стреляет с 1 СКА, используя навык Тактическое оружие и таблицу Дальность Стрельбы из Дробовика, за исключением того, что он не может поразить цель на расстоянии более 25 м. Сеткомет можно успешно спрятать без Проверки, а также\nвытащить и спрятать без Действия. Пока оружие \"\"вскинуто\"\", пользователь не может держать что-либо в этой руке.\nПри попадании сеть захватывает цель. Одновременно цель может быть схвачена только одной сетью. Пока цель захвачена сетью, она не может использовать свое Перемещение, а также не может использовать оружие, требующее двух рук, и получает -2 ко всем физическим действиям до тех пор, пока остается в сети. Сеть имеет 15 ПЗ и безвозвратно уничтожается, когда достигает 0 ПЗ. Внешняя стрельба из Оружия Дальнего Боя в развернутую сеть наносит одинаковый урон и сети, и захваченной ею цели. Для высвобождения из сети требуется проверка Акробатики СЛ13, которую может выполнить только\nцель внутри сети, или проверка Рукопашного Боя СЛ13, которую может пройти любой. Успех любого из них безвозвратно разрушает сеть. Сменные сети стоят 50eb (Ценное) каждая.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -3054,7 +3054,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 3
     },
     "weapon": {
-      "name": "Выкидной Сеткомет",
+      "name": "Выкидной Сеткомёт",
       "category": "Shotgun",
       "damage": "",
       "standardRof": 1,
@@ -3081,7 +3081,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "2d6",
     "costEb": 1000,
     "description": "Опция Киберруки.\nТребует 3 слота опций. В Киберруку устанавливается дробовик с 2 патронами в магазине, несовместимый со всеми модификациями оружия, кроме Коннектора Смартлинка. Дробовик можно успешно спрятать без Проверки, а также вытащить и убрать без Действия. Пока оружие \"\"поднято\"\", пользователь не может держать что-либо в этой руке.\n\nЦена в источнике: 1000eb (Оч.Дорогое)\nПЧ в источнике: 7 (2d6)",
-    "sourceBook": "ЧерныйХром",
+    "sourceBook": "Чёрный хром",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#arm",
     "installRule": {
       "allowedHosts": [
@@ -3116,7 +3116,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-124",
     "catalogId": "cat-cyber-124",
-    "name": "Цепной потрошитель",
+    "name": "ChainRipp",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3135,7 +3135,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 4
     },
     "weapon": {
-      "name": "Цепной потрошитель",
+      "name": "ChainRipp",
       "category": "Very Heavy Melee",
       "damage": "4d6",
       "standardRof": 1,
@@ -3152,7 +3152,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-125",
     "catalogId": "cat-cyber-125",
-    "name": "Киберматрикс Гэнг Джаззлер",
+    "name": "Cybermatrix Gang Jazzler",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, arm-site",
@@ -3172,7 +3172,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 1
     },
     "weapon": {
-      "name": "Киберматрикс Гэнг Джаззлер",
+      "name": "Cybermatrix Gang Jazzler",
       "category": "Exotic",
       "damage": "",
       "standardRof": 1,
@@ -3190,7 +3190,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-126",
     "catalogId": "cat-cyber-126",
-    "name": "Псайберстаф УотчМэн",
+    "name": "Psiberstuff Watch-Man",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3212,7 +3212,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-127",
     "catalogId": "cat-cyber-127",
-    "name": "Рейвен МикроКибернетикс МикроВалдо",
+    "name": "МикроВальдо Raven Microcybernetics",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3332,7 +3332,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-132",
     "catalogId": "cat-cyber-132",
-    "name": "Газомет от Стремительной охраны ИНК",
+    "name": "Газовый Распылитель Pursuit Security Inc.",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3351,7 +3351,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 2
     },
     "weapon": {
-      "name": "Газомет от Стремительной охраны ИНК",
+      "name": "Газовый Распылитель Pursuit Security Inc.",
       "category": "Shotgun",
       "damage": "",
       "standardRof": 1,
@@ -3368,7 +3368,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-133",
     "catalogId": "cat-cyber-133",
-    "name": "Интегрированный КиберСканер",
+    "name": "Интегрированный киберсканер",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -3459,7 +3459,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 100,
     "description": "Имплант ноги. Не обязательно устанавливать пару. В Киберноге имеется 3 слота для модулей Киберноги или Киберконечностей. Оно поставляется с предустановленной Стандартной Стопой (не занимает слот в киберноге, не вредит Человечности).\nБольшинство опций должно быть приобретено дважды (установлено в обе ноги) и синхронизировано. (Каждый модуль покупается отдельно. Потеря Человечности рассчитывается отдельно для каждого модуля).\n\nЦена в источнике: 100eb(премиум)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3477,7 +3477,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-137",
     "catalogId": "cat-cyber-137",
-    "name": "Визард Технолоджис Киберноги Романовой",
+    "name": "Киберноги Romanova Wyzard Technologies",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg-site",
@@ -3527,7 +3527,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-138",
     "catalogId": "cat-cyber-138",
-    "name": "Rocklin Augmentics Skydrivers",
+    "name": "Скайдайверы Rocklin Augmentics",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg-site",
@@ -3563,7 +3563,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-139",
     "catalogId": "cat-cyber-139",
-    "name": "Стандартная Стопа",
+    "name": "Стандартная стопа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg, leg-site",
@@ -3573,7 +3573,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6/2",
     "costEb": 100,
     "description": "Напоминает обычную Стопу. При установке в мясную ногу не учитывается при подсчете количество киберимплантов, установленных в ноги. Не занимает слов в киберноге.\n\nЦена в источнике: 100eb(премиум)\nПЧ в источнике: 2 (1d6/2)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3587,7 +3587,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-140",
     "catalogId": "cat-cyber-140",
-    "name": "Цепкая подошва",
+    "name": "Цепкая стопа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg",
@@ -3597,7 +3597,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Модуль Киберноги. Подошвы покрыты самым технологичным сцепляющим материалом. Обычный штраф передвижения, для лазания не учитывается. Требуется две сопряжённые Киберноги.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3610,7 +3610,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-141",
     "catalogId": "cat-cyber-141",
-    "name": "Прыжковый ускоритель",
+    "name": "Усилитель прыжка",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg",
@@ -3620,7 +3620,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Гидравлические ноги, отменяющие штраф к прыжком. Требуется две сопряженные киберноги, занимает 2 слота модулей.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3633,7 +3633,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-142",
     "catalogId": "cat-cyber-142",
-    "name": "Стопа скейт",
+    "name": "Роликовая стопа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg",
@@ -3643,7 +3643,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Стопа с колесиками. Можно скрыть. Увеличивает скорость на 6 м при использовании действия “бег\". Требуется две сопряженные киберноги.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3656,7 +3656,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-143",
     "catalogId": "cat-cyber-143",
-    "name": "Коготь",
+    "name": "Когтистая стопа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg, leg-site",
@@ -3666,7 +3666,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Клинок в стопе. Лёгкое оружие ближнего боя. Можно скрыть без проверки. Можно установить, как единственный имплант в мясной ноге.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3676,7 +3676,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "slots": 1
     },
     "weapon": {
-      "name": "Коготь",
+      "name": "Когтистая стопа",
       "category": "Light Melee",
       "damage": "1d6",
       "standardRof": 2,
@@ -3693,7 +3693,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-144",
     "catalogId": "cat-cyber-144",
-    "name": "Ласты",
+    "name": "Перепончатая стопа",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg",
@@ -3703,7 +3703,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 500,
     "description": "Тонкая перепонка между пальцами. Отменяет штраф при плавании. Требуется две сопряженные киберноги.\n\nЦена в источнике: 500eb (Дорогое)\nПЧ в источнике: 3 (1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#leg",
     "installRule": {
       "allowedHosts": [
@@ -3716,7 +3716,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-145",
     "catalogId": "cat-cyber-145",
-    "name": "Идеальная Киберстопа",
+    "name": "Киберстопа Perfect Fit",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg, leg-site",
@@ -3763,7 +3763,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-147",
     "catalogId": "cat-cyber-147",
-    "name": "Стопа-Трансформер",
+    "name": "Стопа-трансформер",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "leg",
@@ -3785,7 +3785,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-148",
     "catalogId": "cat-cyber-148",
-    "name": "Закаленноеэкранирование",
+    "name": "Закалённое экранирование",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3795,7 +3795,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "1d6",
     "costEb": 1000,
     "description": "Опция покрытия киберконечности.\nКонечность и установленные опции не могут быть выведены из строя с помощью ЭМИ или противопрограммным чёрным льдом. Требуется кибернога или киберрука.\n\nЦена в источнике: 1,000еЬ (0. дорогое)\nПЧ в источнике: 3\n(1d6)",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#coat",
     "installRule": {
       "allowedHosts": [
@@ -3808,7 +3808,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-149",
     "catalogId": "cat-cyber-149",
-    "name": "Пластиковоепокрытие",
+    "name": "Пластиковое покрытие",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3818,7 +3818,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 100,
     "description": "Опция покрытия киберконечности.\nПластиковое покрытие для конечности, доступное в большом разнообразии цветов и узоров. Требуется кибернога или киберрука, не занимает слот.\n\nЦена в источнике: l00eb\n(Премиум)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#coat",
     "installRule": {
       "allowedHosts": [
@@ -3831,7 +3831,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-150",
     "catalogId": "cat-cyber-150",
-    "name": "ПокрытиеРеалскин™",
+    "name": "Покрытие Realskinn",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3841,7 +3841,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 500,
     "description": "Опция покрытия киберконечности.\nПокрытие из искусственной кожи для конечности. Требуется кибернога или киберрука, не занимает слот\n\nЦена в источнике: 500еЬ\n(Дорогое)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#coat",
     "installRule": {
       "allowedHosts": [
@@ -3854,7 +3854,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-151",
     "catalogId": "cat-cyber-151",
-    "name": "ПокрытиеСуперхром®",
+    "name": "Покрытие Superchrome",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3864,7 +3864,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     "humanityCostFormula": "0",
     "costEb": 1000,
     "description": "Опция покрытия киберконечности.\nБлестящее металлическое покрытие для конечности. +2 к Гардеробу и стилю. Требуется кибернога или киберрука, не занимает слот.\n\nЦена в источнике: 1,000еЬ (0. дорогое)\nПЧ в источнике: Нет",
-    "sourceBook": "“КорБук”",
+    "sourceBook": "Основная книга",
     "sourceUrl": "https://alec-leon.github.io/data-pool/chrome/implants/#coat",
     "installRule": {
       "allowedHosts": [
@@ -3900,7 +3900,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-153",
     "catalogId": "cat-cyber-153",
-    "name": "ОБНОВЛЕННАЯ УСИЛЕННАЯ КИБЕРКОНЕЧНОСТЬ",
+    "name": "Обновлённая усиленная конечность",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3923,7 +3923,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-154",
     "catalogId": "cat-cyber-154",
-    "name": "Экстра-Сочленение конечности",
+    "name": "Доп. Крепление Киберконечности",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm, leg",
@@ -3947,7 +3947,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-155",
     "catalogId": "cat-cyber-155",
-    "name": "Берсерк",
+    "name": "Имплант Берсерк",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -3969,7 +3969,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-156",
     "catalogId": "cat-cyber-156",
-    "name": "ИнтраЛЕД",
+    "name": "Интра-ЛЁД",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neuroport",
@@ -4039,7 +4039,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-158",
     "catalogId": "cat-cyber-158",
-    "name": "Мега-Диск",
+    "name": "Мегадиск",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -4188,7 +4188,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-162",
     "catalogId": "cat-cyber-162",
-    "name": "Система запуска снарядов",
+    "name": "Система Запуска Снарядов",
     "category": "Cyberlimb",
     "kind": "implant",
     "installLocation": "arm",
@@ -4208,7 +4208,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
     },
     "borgware": true,
     "weapon": {
-      "name": "Система запуска снарядов",
+      "name": "Система Запуска Снарядов",
       "category": "Rocket Launcher",
       "damage": "8d6",
       "standardRof": 1,
@@ -4242,7 +4242,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-163",
     "catalogId": "cat-cyber-163",
-    "name": "Слот Нейропорта для Кибердеки",
+    "name": "Порт Нейропорта для Кибердеки",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neuroport",
@@ -4269,7 +4269,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-164",
     "catalogId": "cat-cyber-164",
-    "name": "Эксперементальный Сандевистан Девида",
+    "name": "Экспериментальный Сандевистан Дэвида",
     "category": "Neuralware",
     "kind": "implant",
     "installLocation": "neural",
@@ -4293,7 +4293,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-165",
     "catalogId": "cat-cyber-165",
-    "name": "Гидравлический Таран",
+    "name": "Гидравлический рычаг",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "gorilla",
@@ -4319,7 +4319,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-166",
     "catalogId": "cat-cyber-166",
-    "name": "Пневматические приводы",
+    "name": "Пневматический привод",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "gorilla",
@@ -4345,7 +4345,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-167",
     "catalogId": "cat-cyber-167",
-    "name": "Вольфрамовое укрепление",
+    "name": "Усиление из вольфрама",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "gorilla",
@@ -4368,7 +4368,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
       "notes": "Модуль улучшения, не самостоятельный имплант. В источнике не указаны отдельные ПЧ и предел числа модулей; сверяйте допустимую комбинацию с EMK."
     },
     "weapon": {
-      "name": "Вольфрамовое укрепление",
+      "name": "Усиление из вольфрама",
       "category": "Heavy Melee",
       "damage": "3d6",
       "standardRof": 2,
@@ -4405,7 +4405,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-168",
     "catalogId": "cat-cyber-168",
-    "name": "Двухсторонняя заточка",
+    "name": "Второе лезвие",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "mantis",
@@ -4457,7 +4457,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-170",
     "catalogId": "cat-cyber-170",
-    "name": "Обтекаемость",
+    "name": "Оптимизация",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "mantis",
@@ -4483,7 +4483,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-171",
     "catalogId": "cat-cyber-171",
-    "name": "Колючая проволока",
+    "name": "Шипованная струна",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "monowire",
@@ -4535,7 +4535,7 @@ export const CYBERWARE_CATALOG: CatalogCyberwareItem[] = [
   {
     "id": "cat-cyber-173",
     "catalogId": "cat-cyber-173",
-    "name": "Раскалённые лезвия",
+    "name": "Термо-лезвие",
     "category": "Cyberlimb",
     "kind": "upgrade",
     "installLocation": "monowire",

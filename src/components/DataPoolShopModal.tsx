@@ -104,7 +104,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
         type: 'armor',
         categoryLabel: a.location === 'shield' ? (lang === 'ru' ? 'Щит' : 'Shield') : a.location === 'head' ? (lang === 'ru' ? 'Шлем' : 'Helmet') : (lang === 'ru' ? 'Броня' : 'Armor'),
         costEb: a.costEb,
-        description: a.notes || (lang === 'ru' ? `SP: ${a.spMax}, Штраф: ${a.penalty}` : `SP: ${a.spMax}, Penalty: ${a.penalty}`),
+        description: a.notes || (lang === 'ru' ? `ОС: ${a.spMax}, Штраф: ${a.penalty}` : `SP: ${a.spMax}, Penalty: ${a.penalty}`),
         armorData: a
       });
     });
@@ -446,7 +446,7 @@ export const DataPoolShopModal: React.FC<DataPoolShopModalProps> = ({
                               </span>
                             )}
                             <span className="ui-badge">
-                              {item.armorData.location === 'shield' ? (lang === 'ru' ? 'Щит (HP)' : 'Shield (HP)') : item.armorData.location === 'head' ? (lang === 'ru' ? 'Голова' : 'Head') : (lang === 'ru' ? 'Тело' : 'Body')}
+                              {item.armorData.location === 'shield' ? (lang === 'ru' ? 'Щит (ПЗ)' : 'Shield (HP)') : item.armorData.location === 'head' ? (lang === 'ru' ? 'Голова' : 'Head') : (lang === 'ru' ? 'Тело' : 'Body')}
                             </span>
                           </>
                         )}

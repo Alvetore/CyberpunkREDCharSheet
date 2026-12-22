@@ -497,7 +497,7 @@ export const VehiclesSection: React.FC<VehiclesSectionProps> = ({
                     </div>
 
                     <div className="ui-inset py-2 px-2.5">
-                      <div className="text-[var(--ui-muted)] flex items-center gap-1"><Shield size={12} /><span>{lang === 'ru' ? 'Броня SP' : 'Armor SP'}</span></div>
+                      <div className="text-[var(--ui-muted)] flex items-center gap-1"><Shield size={12} /><span>{lang === 'ru' ? 'Броня ОС' : 'Armor SP'}</span></div>
                       <div className="font-semibold text-[var(--ui-info)] mt-0.5 font-mono">
                         {vehicle.armorSp !== undefined && vehicle.armorSp > 0 ? `${vehicle.armorSp} SP` : '0 SP'}
                       </div>
@@ -640,7 +640,7 @@ export const VehiclesSection: React.FC<VehiclesSectionProps> = ({
                     type="text"
                     value={customUpgradeText}
                     onChange={(e) => setCustomUpgradeText(e.target.value)}
-                    placeholder={lang === 'ru' ? 'Например: Бронестекла IV класса (+5 SP)' : 'e.g. Heavy Plating (+5 SP)'}
+                    placeholder={lang === 'ru' ? 'Например: Бронестёкла (+15 ПЗ)' : 'e.g. Heavy Plating (+5 SP)'}
                   />
                 </div>
               ) : (
