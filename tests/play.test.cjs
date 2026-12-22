@@ -5,6 +5,7 @@ const { createEmptyCharacter } = load('src/data/initialData');
 const { GameView } = load('src/components/GameView.tsx');
 const { SectionNav } = load('src/components/SectionNav.tsx');
 const { Profile } = load('src/components/Profile.tsx');
+const { BugReportLink } = load('src/components/BugReportLink.tsx');
 const { averageColorFromPixels } = load('src/utils/portraitColor.ts');
 const { DATAPOOL_GEAR, DATAPOOL_CYBERWARE } = load('src/data/datapoolCatalog');
 const { record, recordChange, summarize } = load('src/utils/journal');
@@ -224,4 +225,21 @@ test('Sheet SectionNav exposes Dossier as an in-sheet tab and Profile allows man
   colorInput.props.onChange({ target: { value: '#2E8B57' } });
   assert.equal(updated.accent, '#2e8b57');
   assert.ok(imported(updated));
+});
+
+test('BugReportLink renders localized label and safe Telegram chat target', () => {
+  const ruTree = mount(BugReportLink, { lang: 'ru' }).render();
+  const ruLink = nodes(ruTree, n => n.type === 'a')[0];
+  assert.ok(ruLink);
+  assert.equal(ruLink.props.href, 'https://t.me/AlvetorChat');
+  assert.equal(ruLink.props.target, '_blank');
+  assert.equal(ruLink.props.rel, 'noopener noreferrer');
+  assert.match(ruLink.props.className, /no-print/);
+  assert.equal(label(ruLink).trim(), 'Нашел ошибку / Что-то поломалось');
+
+  const enTree = mount(BugReportLink, { lang: 'en' }).render();
+  const enLink = nodes(enTree, n => n.type === 'a')[0];
+  assert.ok(enLink);
+  assert.equal(enLink.props.href, 'https://t.me/AlvetorChat');
+  assert.equal(label(enLink).trim(), 'Found a bug / Something broke');
 });

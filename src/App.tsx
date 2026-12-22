@@ -53,6 +53,7 @@ import { Profile } from './components/Profile';
 import { DataPoolShopModal } from './components/DataPoolShopModal';
 import { VehiclesSection } from './components/VehiclesSection';
 import { SectionNav, NavigationTab } from './components/SectionNav';
+import { BugReportLink } from './components/BugReportLink';
 
 export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}={}) => {
   const { characters, setCharacters, replaceCollection, status, saving, recovery, documentVersion } = useCharacterCollection();
@@ -872,12 +873,13 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
       )}
 
       {/* Footer */}
-      {!playing && <footer className="border-t border-zinc-900 bg-zinc-950 py-3 text-center text-xs text-zinc-400 font-mono no-print">
-        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+      <footer className="app-footer py-3 text-center text-xs font-mono no-print">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3">
           <span>CYBERPUNK RED &copy; R. Talsorian Games.</span>
-          <span className="hidden sm:inline">{ru?'Локальное хранение · Автосохранение':'Local storage · Autosave'}</span>
+          <BugReportLink lang={lang} />
+          <span className="hidden md:inline">{ru ? 'Локальное хранение · Автосохранение' : 'Local storage · Autosave'}</span>
         </div>
-      </footer>}
+      </footer>
       <PrintSheet c={activeChar} lang={lang}/>
     </div>
   );

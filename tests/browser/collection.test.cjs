@@ -248,6 +248,33 @@ test('Boosty stays in the top bar and opens independently in both layouts', asyn
   assert.equal(await link.isVisible(), false);
 });
 
+test('Telegram bug report button sits in the footer in both layouts and opens safely', async t => {
+  const p = await openSheet(t);
+  const target = 'https://t.me/AlvetorChat';
+  await p.context().route(target, route => route.fulfill({ contentType: 'text/html', body: 'Telegram' }));
+  const link = p.locator('footer').getByRole('link', { name: /Нашел ошибку \/ Что-то поломалось/ });
+  assert.equal(await link.innerText(), 'Нашел ошибку / Что-то поломалось');
+  assert.equal(await link.getAttribute('href'), target);
+  const popup = p.waitForEvent('popup');
+  await link.click();
+  const destination = await popup;
+  assert.equal(destination.url(), target);
+  assert.equal(await destination.evaluate(() => window.opener), null);
+  await destination.close();
+  assert.equal(p.url(), origin);
+  for (const width of [1280, 768, 390, 320]) {
+    await p.setViewportSize({ width, height: 820 });
+    assert.ok(await p.locator('footer').evaluate(el => el.scrollWidth <= el.clientWidth), 'footer width ' + width);
+    assert.ok(await link.isVisible());
+  }
+  await click(p, 'Игра');
+  await link.waitFor();
+  assert.ok(await link.isVisible());
+  await click(p, 'Лист');
+  await p.emulateMedia({ media: 'print' });
+  assert.equal(await link.isVisible(), false);
+});
+
 test('mobile sheet keeps skill filters, logs a single balance edit and separates stored gear',async t=>{
   const p=await openSheet(t);
   await p.setViewportSize({width:390,height:844});

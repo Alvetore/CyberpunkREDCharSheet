@@ -286,7 +286,7 @@ html:not(.light) .game input[type=checkbox] { color-scheme:dark; }
   }
 }
 @media(max-width:799px) {
-  .game { padding-bottom:calc(65px + env(safe-area-inset-bottom)); }
+  .game { padding-bottom:12px; }
   .game-top { border-bottom:1px solid var(--line); margin-bottom:12px; }
   .game>nav { position:fixed; inset:auto 0 0; justify-content:center; gap:0;
     background:var(--panel); padding:5px 2px calc(5px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
