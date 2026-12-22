@@ -279,6 +279,7 @@ export interface GearItem {
   sourceUrl?: string;
   priceLabel?: string;
   billingPeriod?: 'monthly';
+  isActive?: boolean;
   wornOn?: 'eyes' | 'ears' | 'left-arm' | 'right-arm';
 }
 

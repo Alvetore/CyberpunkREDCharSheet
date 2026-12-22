@@ -1,9 +1,16 @@
 import { Modal } from './Modal';
 import React, { useState } from 'react';
-import { Character, GearItem, Weapon } from '../types/character';
+import { Character, GearItem, RollResult, Weapon } from '../types/character';
 import { Language, translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
 import { GearCatalogBrowser } from './GearCatalogBrowser';
+import {
+  HOUSING_GROUPS,
+  HOUSING_OPTIONS,
+  findHousingOption,
+  housingLabel,
+  housingMeta,
+} from '../data/housingCatalog';
 import { AMMUNITION_CATALOG } from '../data/ammunitionCatalog';
 import { GRENADE_CATALOG } from '../data/grenadeCatalog';
 import { gearCyberwareDevice, wearCyberwareGear } from '../utils/gearCyberware';
@@ -11,6 +18,8 @@ import { useCatalogNotice } from './CatalogNotice';
 import { addEquipmentToBackpack, BackpackEquipment, backpackCyberware, isSameGrenadeType, mergeGrenadeStack } from '../utils/backpack';
 import { BackpackEquipmentSection } from './BackpackEquipmentSection';
 import { addGearToInventory, gearErrorMessage, gearPrice } from '../utils/gear';
+import { isAgentApp } from '../utils/agentApps';
+import { AgentAppsSection } from './AgentAppsSection';
 import {
   ChevronDown,
   Coins,
@@ -27,6 +36,7 @@ import {
 interface GearSectionProps {
   character: Character;
   onUpdateCharacter: (char: Character) => void;
+  onAddRollResult?: (roll: RollResult) => void;
   lang: Language;
   onShop: () => void;
 }
@@ -46,28 +56,18 @@ const LIFESTYLES: { id: string; nameRu: string; nameEn: string }[] = [
   { id: 'fresh_food', nameRu: 'На свежей еде (1 500 eb/мес)', nameEn: 'Fresh Food (1,500 eb/mo)' }
 ];
 
-const HOUSING_OPTIONS: { id: string; nameRu: string; nameEn: string }[] = [
-  { id: 'street', nameRu: 'Жизнь на улице (0 eb)', nameEn: 'Living on the Street (0 eb)' },
-  { id: 'vehicle', nameRu: 'Жизнь на улице в транспорте (0 eb)', nameEn: 'Living in your Vehicle (0 eb)' },
-  { id: 'cube', nameRu: 'Куб-отель (500 eb/мес)', nameEn: 'Cube Hotel (500 eb/mo)' },
-  { id: 'cargo', nameRu: 'Грузовой контейнер (1 000 eb/мес)', nameEn: 'Cargo Container (1,000 eb/mo)' },
-  { id: 'studio', nameRu: 'Квартира-студия (1 500 eb/мес)', nameEn: 'Studio Apartment (1,500 eb/mo)' },
-  { id: 'two_bed', nameRu: 'Двуспальная квартира (2 500 eb/мес)', nameEn: 'Two-Bedroom Apartment (2,500 eb/mo)' },
-  { id: 'corp_conapt', nameRu: 'Корпоративный конапт (Корпорация)', nameEn: 'Corporate Conapt (Corporate)' },
-  { id: 'upscale_conapt', nameRu: 'Улучшенный конапт (7 500 eb/мес)', nameEn: 'Upscale Conapt (7,500 eb/mo)' },
-  { id: 'penthouse', nameRu: 'Роскошный пентхаус (15 000 eb/мес)', nameEn: 'Luxury Penthouse (15,000 eb/mo)' }
-];
-
 export const GearSection: React.FC<GearSectionProps> = ({
   character,
   onUpdateCharacter,
+  onAddRollResult,
   lang, onShop
 }) => {
   const t = translations[lang];
   const [place,setPlace]=useState('all');
   const [query,setQuery]=useState('');
   const places=[['',lang==='ru'?'При себе':'Carried'],['home',lang==='ru'?'Дома':'Home'],['vehicle',lang==='ru'?'В транспорте':'Vehicle']];
-  const visibleGear=character.gear.filter(g=>(place==='all'||(g.storage??'')===place)
+  const physicalGear = character.gear.filter(g => !isAgentApp(g));
+  const visibleGear=physicalGear.filter(g=>(place==='all'||(g.storage??'')===place)
     && [g.name,g.category,g.notes].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const groups = places.map(([id,text])=>({
     id, text, items:visibleGear.filter(item=>(item.storage??'')===id)
@@ -83,7 +83,7 @@ export const GearSection: React.FC<GearSectionProps> = ({
   const [error, setError] = useState('');
   const catalog = useCatalogNotice(lang);
   const [selectedEquipment, setSelectedEquipment] = useState<BackpackEquipment | undefined>();
-  const backpackCount = character.gear.length + character.weapons.filter(item => item.isEquipped === false).length + (character.spareArmor?.length ?? 0) + backpackCyberware(character).length;
+  const backpackCount = physicalGear.length + character.weapons.filter(item => item.isEquipped === false).length + (character.spareArmor?.length ?? 0) + backpackCyberware(character).length;
 
   const [newItem, setNewItem] = useState<Partial<GearItem>>({
     name: '',
@@ -279,32 +279,52 @@ export const GearSection: React.FC<GearSectionProps> = ({
             </div>
 
             {/* Housing */}
-            <div className="ui-inset">
-              <div className="flex items-center gap-1.5 font-semibold text-xs text-[var(--ui-info)] mb-1.5">
-                <Home size={14} />
-                <span>{t.housing}</span>
-              </div>
-              <select
-                value={(() => {
-                  const matched = HOUSING_OPTIONS.find(h => h.nameRu === character.housing || h.nameEn === character.housing);
-                  return matched ? (lang === 'ru' ? matched.nameRu : matched.nameEn) : character.housing;
-                })()}
-                onChange={(e) => onUpdateCharacter({ ...character, housing: e.target.value })}
-                className="w-full bg-[var(--ui-panel)] border border-[var(--ui-line)] rounded-lg px-2.5 py-2 text-sm text-[var(--ui-text)]"
-              >
-                {character.housing && !HOUSING_OPTIONS.some(h => h.nameRu === character.housing || h.nameEn === character.housing) && (
-                  <option value={character.housing}>{character.housing}</option>
-                )}
-                {HOUSING_OPTIONS.map((h) => {
-                  const val = lang === 'ru' ? h.nameRu : h.nameEn;
-                  return (
-                    <option key={h.id} value={val}>
-                      {val}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
+            {(() => {
+              const matchedHousing = findHousingOption(character.housing);
+              const housingValue = matchedHousing ? housingLabel(matchedHousing, lang) : character.housing;
+              return (
+                <div className="ui-inset">
+                  <div className="flex items-center gap-1.5 font-semibold text-xs text-[var(--ui-info)] mb-1.5">
+                    <Home size={14} />
+                    <span>{t.housing}</span>
+                  </div>
+                  <select
+                    aria-label={t.housing}
+                    value={housingValue}
+                    onChange={(e) => {
+                      const next = findHousingOption(e.target.value);
+                      onUpdateCharacter({
+                        ...character,
+                        housing: e.target.value,
+                        rentDueEb: next ? next.rentEb : character.rentDueEb,
+                      });
+                    }}
+                    className="w-full bg-[var(--ui-panel)] border border-[var(--ui-line)] rounded-lg px-2.5 py-2 text-sm text-[var(--ui-text)]"
+                  >
+                    {character.housing && !matchedHousing && (
+                      <option value={character.housing}>{character.housing}</option>
+                    )}
+                    {HOUSING_GROUPS.map((group) => (
+                      <optgroup key={group.id} label={lang === 'ru' ? group.labelRu : group.labelEn}>
+                        {HOUSING_OPTIONS.filter((h) => h.group === group.id).map((h) => {
+                          const val = housingLabel(h, lang);
+                          return (
+                            <option key={h.id} value={val}>
+                              {val}
+                            </option>
+                          );
+                        })}
+                      </optgroup>
+                    ))}
+                  </select>
+                  {matchedHousing && (
+                    <div className="mt-1.5 text-[11px] text-[var(--ui-muted)] leading-snug">
+                      {housingMeta(matchedHousing, lang)}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
           </div>
         </details>
@@ -337,10 +357,10 @@ export const GearSection: React.FC<GearSectionProps> = ({
           </label>
           <select aria-label={lang==='ru'?'Место хранения':'Storage'} className="bg-[var(--ui-canvas)] border border-[var(--ui-line)] px-3 py-2 rounded-lg text-[var(--ui-text)]" value={place} onChange={e=>setPlace(e.target.value)}>
             <option value="all">{lang==='ru'?'Все места':'All places'}</option>
-            {places.map(([id,text])=><option key={id} value={id}>{text} ({character.gear.filter(g=>(g.storage??'')===id).length})</option>)}
+            {places.map(([id,text])=><option key={id} value={id}>{text} ({physicalGear.filter(g=>(g.storage??'')===id).length})</option>)}
           </select>
         </div>
-        {groups.length === 0 && (character.gear.length ? <div className="ui-heading">
+        {groups.length === 0 && (physicalGear.length ? <div className="ui-heading">
           <p role="status">{lang==='ru'?'Нет совпадений':'No matches'}</p>
           <button className="ui-btn" onClick={()=>{setPlace('all');setQuery('');}}>{lang==='ru'?'Сбросить':'Clear'}</button>
         </div> : <p>{lang==='ru'?'Рюкзак пуст':'Backpack is empty'}</p>)}
@@ -518,6 +538,14 @@ export const GearSection: React.FC<GearSectionProps> = ({
         </div>
         </section>)}
       </div>
+
+      {/* Agent Apps Subsection (DLC: All About Agents) */}
+      <AgentAppsSection
+        character={character}
+        onUpdateCharacter={onUpdateCharacter}
+        onAddRollResult={onAddRollResult}
+        lang={lang}
+      />
 
       {/* Add Gear Modal */}
       <BackpackEquipmentSection character={character} lang={lang} onUpdateCharacter={onUpdateCharacter} />

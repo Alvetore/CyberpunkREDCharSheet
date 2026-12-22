@@ -5,6 +5,7 @@ const { Modal } = load('src/components/Modal.tsx');
 const { createEmptyCharacter } = load('src/data/initialData.ts');
 const { DATAPOOL_GEAR, DATAPOOL_WEAPONS, DATAPOOL_ARMORS, DATAPOOL_CYBERWARE } = load('src/data/datapoolCatalog.ts');
 const { GEAR_CATALOG, GEAR_SECTIONS } = load('src/data/gearCatalog.ts');
+const { HOUSING_OPTIONS, HOUSING_GROUPS, findHousingOption, housingLabel, housingMeta } = load('src/data/housingCatalog.ts');
 const { CatalogBrowser } = load('src/components/CatalogBrowser.tsx');
 const { GearCatalogBrowser } = load('src/components/GearCatalogBrowser.tsx');
 const { GearSection } = load('src/components/GearSection.tsx');
@@ -119,4 +120,36 @@ test('shop gear sections filter offers and purchase preserves catalog provenance
   button(view.render(),'Medical equipment').props.onClick();
   nodes(view.render(),n=>n.type==='input'&&n.props.placeholder==='Search items...')[0].props.onChange({target:{value:'Сумка Медтеха'}});
   button(view.render(),'Buy').props.onClick();assert.equal(updated.cashEb,900);assert.equal(updated.gear[0].catalogId,'cat-gear-87');assert.ok(updated.gear[0].sourceUrl);
+});
+
+test('housing catalog includes Beaverville, DLC rent reduction, owned, vehicle and temporary options with legacy migration',()=>{
+  assert.equal(HOUSING_GROUPS.length,4);
+  assert.equal(new Set(HOUSING_OPTIONS.map(h=>h.id)).size,HOUSING_OPTIONS.length);
+  const house=findHousingOption('corp_beaverville_house');
+  const mansion=findHousingOption('corp_beaverville_mcmansion');
+  const cubeReduced=findHousingOption('cube_reduced');
+  const vehicleLiving=findHousingOption('vehicle_living_space');
+  const ownedMansion=findHousingOption('beaverville_mcmansion_owned');
+  assert.equal(house.buyEb,200000);assert.equal(house.rentEb,0);assert.match(house.nameRu,/Корпоративный дом в Бивервилле/);
+  assert.equal(mansion.buyEb,500000);assert.equal(mansion.rentEb,0);assert.match(mansion.nameRu,/Корпоративный особняк в Бивервилле/);
+  assert.equal(cubeReduced.rentEb,100);assert.match(cubeReduced.nameRu,/Кубический отель — снижение аренды/);
+  assert.equal(vehicleLiving.rentEb,0);assert.match(vehicleLiving.nameRu,/Место для жилья/);
+  assert.equal(ownedMansion.rentEb,0);assert.equal(ownedMansion.buyEb,500000);
+  assert.equal(findHousingOption('Куб-отель (500 eb/мес)').id,'cube');
+  assert.equal(findHousingOption('Двуспальная квартира (2 500 eb/мес)').id,'two_bed');
+  assert.equal(findHousingOption('Улучшенный конапт (7 500 eb/мес)').id,'upscale_conapt');
+  assert.equal(findHousingOption('Жизнь на улице в транспорте (0 eb)').id,'vehicle');
+  assert.equal(findHousingOption('Cargo Container (1000 eb/мес)').id,'cargo');
+  assert.equal(findHousingOption('Корпоративный конапт (Корпорация)').id,'corp_conapt');
+  assert.match(housingMeta(house,'ru'),/200[\s\u00a0]000 eb/);
+
+  let updated;
+  const view=mount(GearSection,{character:{...fresh(),housing:'Куб-отель (500 eb/мес)',rentDueEb:500},lang:'ru',onUpdateCharacter:c=>updated=c});
+  const select=nodes(view.render(),n=>n.type==='select'&&n.props['aria-label']==='Тип жилья')[0];
+  assert.equal(select.props.value,housingLabel(findHousingOption('cube'),'ru'));
+  select.props.onChange({target:{value:housingLabel(cubeReduced,'ru')}});
+  assert.equal(updated.housing,housingLabel(cubeReduced,'ru'));
+  assert.equal(updated.rentDueEb,100);
+  view.props.character=updated;
+  assert.match(label(view.render()),/Нет места лучше дома/);
 });

@@ -16,6 +16,7 @@ import { NotesPanel } from './NotesPanel';
 import { SupportLink } from './SupportLink';
 import { ConfirmModal } from './ConfirmModal';
 import { gearCyberwareDevice } from '../utils/gearCyberware';
+import { isAgentApp } from '../utils/agentApps';
 
 type Props = {
   c: Character; characters: Character[]; lang: Language; saved: boolean;
@@ -138,7 +139,7 @@ export function GameView({ c, characters, lang, saved, onSelect, onSheet, onShop
       { id: 'role', name: roleName(c.role, lang), detail: ru ? 'Способности роли' : 'Role abilities', run: () => go('role') },
       ...roleActions,
       ...Object.keys(c.stats).map(k => ({ id: 'stat:' + k, name: k, detail: ru ? 'Характеристика' : 'Attribute', base: effectiveStat(c, k as StatKey), type: 'stat' as const })),
-      ...c.gear.filter(g => !g.storage && !gearCyberwareDevice(g)).map(g => ({
+      ...c.gear.filter(g => !g.storage && !gearCyberwareDevice(g) && !isAgentApp(g)).map(g => ({
         id: 'item:' + g.id, name: g.name, detail: (ru ? 'В рюкзаке · ' : 'Backpack · ') + g.quantity,
         run: () => {
           if (g.quantity < 1) { setError(ru ? 'Предмет закончился' : 'Out of stock'); return; }

@@ -4,6 +4,7 @@ import { effectiveSP, effectiveStat, maxHP, skillBase } from '../utils/rules';
 import { calculateHumanityStats } from '../utils/roleUtils';
 import { emptyLifepath } from '../utils/lifepath';
 import { localPortrait } from './Profile';
+import { displayAgentAppName, isAgentApp } from '../utils/agentApps';
 
 export function PrintSheet({ c, lang }: { c: Character; lang: 'ru' | 'en' }) {
   const ru = lang === 'ru';
@@ -34,7 +35,11 @@ export function PrintSheet({ c, lang }: { c: Character; lang: 'ru' | 'en' }) {
     </div>
     <h2>{ru ? 'Имущество' : 'Inventory'}</h2>
     <p>{ru ? 'Наличные' : 'Cash'} {c.cashEb} eb · {ru ? 'Банк' : 'Bank'} {c.bankEb} eb · {c.lifestyle} · {c.housing} · {c.rentDueEb} eb</p>
-    <div className="paper-cols">{c.gear.map(g => <p key={g.id}>{g.quantity} × {g.name} {g.storage === 'home' ? (ru ? '(дома)' : '(home)') : g.storage ? (ru ? '(транспорт)' : '(vehicle)') : ''}</p>)}</div>
+    <div className="paper-cols">{c.gear.filter(g => !isAgentApp(g)).map(g => <p key={g.id}>{g.quantity} × {g.name} {g.storage === 'home' ? (ru ? '(дома)' : '(home)') : g.storage ? (ru ? '(транспорт)' : '(vehicle)') : ''}</p>)}</div>
+    {c.gear.some(isAgentApp) && <>
+      <h2>{ru ? 'Приложения для Агента' : 'Agent Apps'}</h2>
+      <div className="paper-cols">{c.gear.filter(isAgentApp).map(app => <p key={app.id}>{displayAgentAppName(app, lang)}{app.isActive === false ? (ru ? ' (откл.)' : ' (off)') : ''}{app.billingPeriod === 'monthly' ? ` · ${app.costEb} eb/${ru ? 'мес.' : 'mo.'}` : ''}</p>)}</div>
+    </>}
     {c.vehicles?.map(v => <p key={v.id}>{v.name} · SDP {v.sdpCurrent}/{v.sdpMax} · {v.upgrades?.join(', ')}</p>)}
     <h2>{ru ? 'Жизненный путь' : 'Lifepath'}</h2>
     {path.map((key, i) => c.lifepath[key] && <p key={key}><b>{labels[i]}</b>　{String(c.lifepath[key])}</p>)}

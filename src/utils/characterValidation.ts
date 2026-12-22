@@ -134,7 +134,7 @@ export function isCharacter(value: unknown): value is Character {
     friendEntries:relationships,loveAffairEntries:relationships,
     enemyEntries:entries => Array.isArray(entries) && entries.length <= 100 && entries.every(row => isRecord(row) && ['who','why','resources','response'].every(key => text(row[key]))),
   })) return false;
-  if (!character.gear.every(item => optionalFields(item as unknown as Record<string,unknown>, { catalogId:text,sourceUrl:text,priceLabel:text,billingPeriod:period => period === 'monthly', wornOn:site => ['eyes','ears','left-arm','right-arm'].includes(site as string) }))) return false;
+  if (!character.gear.every(item => optionalFields(item as unknown as Record<string,unknown>, { catalogId:text,sourceUrl:text,priceLabel:text,billingPeriod:period => period === 'monthly', isActive:boolean, wornOn:site => ['eyes','ears','left-arm','right-arm'].includes(site as string) }))) return false;
   if (!optionalFields(character.cyberdeck as unknown as Record<string,unknown>, { isOwned:boolean })) return false;
   if(character.gear.some(g=>g.storage!==undefined&&(!['home','vehicle'].includes(g.storage)||g.wornOn)))return false;
   const wornDevices=character.gear.filter(item=>item.wornOn&&gearCyberwareDevice(item));

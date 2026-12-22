@@ -5,6 +5,7 @@ import { Language, translations } from '../locales/i18n';
 import { sfx } from '../utils/audio';
 import { beatsDv, executeCyberpunkCheck } from '../utils/dice';
 import { calculateHumanityStats } from '../utils/roleUtils';
+import { getAgentSummary } from '../utils/agentApps';
 import { RollResult } from '../types/character';
 import { 
   X, 
@@ -38,6 +39,7 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
 }) => {
 
   const stats = calculateHumanityStats(character);
+  const hasEncourager = getAgentSummary(character).hasEncourager;
   const [deductCost, setDeductCost] = useState(true);
   const [lastTherapyResult, setLastTherapyResult] = useState<{
     type: 'standard' | 'extreme' | 'manual';
@@ -246,6 +248,14 @@ export const TherapyModal: React.FC<TherapyModalProps> = ({
                 : 'Therapy allows you to recover Humanity lost from psychological trauma and cyberware installation. Each installed cyberware lowers max Humanity by 2 (borgware by 4). Therapy restores Humanity up to this cap.'}
             </p>
           </div>
+
+          {hasEncourager && (
+            <div className="ui-alert money text-xs leading-relaxed">
+              {lang === 'ru'
+                ? 'На Агенте установлено приложение «Вдохновитель» (DLC «Все об агентах»): при использовании ≥1 часа за неделю до терапии бросьте 1d10 — чёт завершает терапию на 1 день раньше, нечёт добавляет +1 день.'
+                : 'Agent app "Encourager" active (All About Agents DLC): if used ≥1 hour in the week before therapy, roll 1d10 — even finishes 1 day early, odd adds +1 day.'}
+            </div>
+          )}
 
           {/* Current Status Overview */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">

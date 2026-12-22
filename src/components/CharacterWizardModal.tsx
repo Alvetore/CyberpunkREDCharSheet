@@ -5,6 +5,7 @@ import { Character, StatKey, RoleType, Skill, Weapon, CyberwareItem } from '../t
 import { roleName } from '../locales/roles';
 import { Language, translations } from '../locales/i18n';
 import { CPR_SKILLS, CPR_CRITICAL_INJURIES, PRESET_PROGRAMS, createEmptyCharacter } from '../data/initialData';
+import { findHousingOption, housingLabel } from '../data/housingCatalog';
 import { isCharacter } from '../utils/characterValidation';
 import { CPR_ROLE_PACKAGES, RolePackage } from '../data/roleTemplates';
 import { DATAPOOL_CYBERWARE } from '../data/datapoolCatalog';
@@ -470,8 +471,11 @@ export const CharacterWizardModal: React.FC<CharacterWizardModalProps> = ({
       cashEb: startingCash,
       bankEb: 0,
       lifestyle: 'Good Prepak (600 eb/мес)',
-      housing: 'Cargo Container (1000 eb/мес)',
-      rentDueEb: 1000,
+      housing: (() => {
+        const startHousing = findHousingOption(role === 'Exec' ? 'corp_conapt' : 'cargo');
+        return startHousing ? housingLabel(startHousing, lang) : 'Контейнер (1 000 eb/мес)';
+      })(),
+      rentDueEb: role === 'Exec' ? 0 : 1000,
       createdAt: Date.now(),
       updatedAt: Date.now()
     };

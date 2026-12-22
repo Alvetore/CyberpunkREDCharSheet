@@ -709,6 +709,7 @@ export const App: React.FC<{offlineEnabled?:boolean}> = ({offlineEnabled=false}=
                   key={`${documentVersion}:${activeChar.id}`}
                   character={activeChar}
                   onUpdateCharacter={handleUpdateActiveCharacter}
+                  onAddRollResult={addRollResult}
                   lang={lang}
                 />
               )}
